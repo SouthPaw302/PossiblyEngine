@@ -1,0 +1,22 @@
+const assert=require("node:assert/strict"),path=require("node:path");
+const [root,fixture]=process.argv.slice(2);
+const {seeded}=require(path.join(root,"src/prng.js"));
+const {stableHash}=require(path.join(root,"src/io.js"));
+const {DevelopmentalMemory,normalizeRecord}=require(path.join(root,"src/memory.js"));
+(async()=>{
+ const a=seeded("possible"),b=seeded("possible"),c=seeded("different");
+ const samples=Array.from({length:100},()=>a());
+ assert.deepEqual(samples,Array.from({length:100},()=>b()));
+ assert.notDeepEqual(samples,Array.from({length:100},()=>c()));
+ assert(samples.every(x=>x>=0&&x<1));
+ assert.equal(stableHash({a:1,b:2}),stableHash({b:2,a:1}));
+ const m=new DevelopmentalMemory({recordsPath:path.join(fixture,"records.jsonl"),episodesPath:path.join(fixture,"episodes.jsonl"),clock:()=>new Date("2026-01-01T00:00:00Z")});
+ const base={type:"fact",provenance:{source:"synthetic fixture"},importance:.5};
+ await m.save({...base,id:"1",truth_class:"verified",text:"stellar parallax distance"});
+ await m.save({...base,id:"2",truth_class:"canon",text:"stellar parallax fictional"});
+ assert.throws(()=>normalizeRecord({...base,truth_class:"unknown",text:"x"}));
+ assert.throws(()=>normalizeRecord({type:"fact",truth_class:"verified",text:"x"}));
+ assert.deepEqual((await m.retrieve("stellar parallax")).map(x=>x.id),["1"]);
+ assert.equal((await m.retrieve("stellar parallax",{includeCanon:true})).length,2);
+ console.log(JSON.stringify([{module:"Lume seeded PRNG and stable hash",cases:4,passed:true},{module:"Lume typed memory",cases:4,passed:true}]));
+})().catch(e=>{console.error(e);process.exit(1)});

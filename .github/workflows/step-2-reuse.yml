@@ -1,0 +1,28 @@
+name: Step 2 reusable module portability
+on:
+  push:
+    paths:
+      - 'research/reuse/**'
+      - '.github/workflows/step-2-reuse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-probes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python research/reuse/probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step-2-reuse-receipt
+          path: out/reuse-proof.json

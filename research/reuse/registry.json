@@ -1,0 +1,292 @@
+{
+  "schema": "possibly.reuse.audit.v1",
+  "scope": "shortlisted public first-party modules; no private source, weights, or assets included; pinned metadata only",
+  "records": [
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "general/reusable/tools/model_registry.py",
+      "git_blob_sha1": "532c71522098691a807b68015801399ab99f5204",
+      "bytes": 5899,
+      "api": "ModelRegistry.resolve / resolve_capability",
+      "dependencies": "stdlib; optional onnxruntime; explicit root",
+      "disposition": "isolated_test",
+      "limit": "availability/fallback only, not inference; wrapper must check weights"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "general/reusable/tools/model_provision.py",
+      "git_blob_sha1": "ace9a0b38fe87a7f299a59cab3345083e2d45c9c",
+      "bytes": 3264,
+      "api": "provision(model_id, repo_root, force)",
+      "dependencies": "registry; urllib; filesystem/network",
+      "disposition": "adapter",
+      "limit": "only approved artifact and digest; avoid automatic download"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "studio/model_runtime.py",
+      "git_blob_sha1": "995e202fe988b18bb214275884a8d85161845d10",
+      "bytes": 4515,
+      "api": "select / music_analysis",
+      "dependencies": "core_adapter, upstream compatibility path",
+      "disposition": "service",
+      "limit": "legacy root remains; invoke authoritative GodRender runtime, not copied"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "general/reusable/fx_v2/fx_resolver.py",
+      "git_blob_sha1": "9f59ff0c877c2d4f65919f3929b3fd874898bc5c",
+      "bytes": 6417,
+      "api": "resolve(context, registry_path, recipes_path)",
+      "dependencies": "stdlib, registry and recipes",
+      "disposition": "isolated_test",
+      "limit": "recommendation not pixel processing; context exclusions and gate status"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "general/reusable/render_runtime/render_scene.mjs",
+      "git_blob_sha1": "b0e6e90ceac62a128f1be153e48aae790975153e",
+      "bytes": 4182,
+      "api": "CLI composition to media",
+      "dependencies": "aivideoedit-render-core; runtime opt-in; Chromium/FFmpeg",
+      "disposition": "service",
+      "limit": "requires approved production backend, separate graphical verification"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "scripts/plan_render_shards.py",
+      "git_blob_sha1": "257218fde83c082408c843375e02446033808dda",
+      "bytes": 2649,
+      "api": "plan_shards / validate_plan",
+      "dependencies": "stdlib",
+      "disposition": "isolated_test",
+      "limit": "strict coverage; no actual render dispatch"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "scripts/render_lineage.py",
+      "git_blob_sha1": "c578ef1f8bfb2574c8d049f322f1817fec7b123e",
+      "bytes": 16136,
+      "api": "build_bundle / verify_bundle / receipt_identity",
+      "dependencies": "Git; media bundle; engine toolchain",
+      "disposition": "adapter",
+      "limit": "preserve lineage; no claims of director approval"
+    },
+    {
+      "repository": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "scripts/render_quality.py",
+      "git_blob_sha1": "b3b2b4d1d0cf4ca6da71e92c41ff8976f2707ee5",
+      "bytes": 21535,
+      "api": "QualityCollector / inspect_source_media",
+      "dependencies": "frame arrays; manifests; media; NumPy/OpenCV in paths",
+      "disposition": "adapter",
+      "limit": "technical evidence only; not artistic approval"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/memory.js",
+      "git_blob_sha1": "4bd15591f5e1655fe7df3abcd432486a3581e30c",
+      "bytes": 4216,
+      "api": "DevelopmentalMemory.save / retrieve; normalizeRecord",
+      "dependencies": "Node built-ins; ./io; optional embed callback",
+      "disposition": "isolated_test",
+      "limit": "typed provenance; JSONL storage not concurrency-safe database; no evidence truth verification"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/events.js",
+      "git_blob_sha1": "0bf27a15b453f2efdac79180a097b4ef00f2eae4",
+      "bytes": 794,
+      "api": "EventBridge.emit / snapshot",
+      "dependencies": "Lume embodiment StateEngine",
+      "disposition": "adapter",
+      "limit": "identity-specific lifecycle; not generic event bus as-is"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/replay.js",
+      "git_blob_sha1": "6780f8f48f0dd153fa8d01110f25bf6523cbc3e7",
+      "bytes": 2272,
+      "api": "buildReplayEnvelope / runReplaySuite",
+      "dependencies": "io; compilePolicy; injected clients/evaluator",
+      "disposition": "adapter",
+      "limit": "model replay envelope; not general physics replay"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/prng.js",
+      "git_blob_sha1": "a59363d68cd78f7b61de310e5b6f49d5fbfa4b67",
+      "bytes": 388,
+      "api": "seeded(seed)",
+      "dependencies": "./io SHA256",
+      "disposition": "isolated_test",
+      "limit": "deterministic randomness; not cryptographic"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/experiment-engine.js",
+      "git_blob_sha1": "ec3e6da85e08afce97458ee473a7c3aa2e849e1b",
+      "bytes": 10732,
+      "api": "ExperimentEngine.propose / runEpisode / promote / rollback",
+      "dependencies": "io; field transform; evaluation; approval signing",
+      "disposition": "service",
+      "limit": "identity/promotion policies remain upstream; do not grant engine authority"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/evaluation.js",
+      "git_blob_sha1": "4330aeb2b1b54807abc21e9f5b1f25a35c0e27ad",
+      "bytes": 4556,
+      "api": "evaluatePair / deterministicMetrics",
+      "dependencies": "io; optional judge",
+      "disposition": "adapter",
+      "limit": "model judging not physical validator"
+    },
+    {
+      "repository": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "src/io.js",
+      "git_blob_sha1": "02acf77bf7f42ac7e01fc67b3635c4c3078e6f15",
+      "bytes": 1618,
+      "api": "stableHash / atomicJson / appendJsonl",
+      "dependencies": "Node fs/crypto/path",
+      "disposition": "isolated_test",
+      "limit": "readJsonl silently discards malformed lines; not evidence integrity by itself"
+    },
+    {
+      "repository": "SouthPaw302/NeuralMesh",
+      "revision": "789a3858d4d03757a48df8230f8b72ba293aa96c",
+      "path": "neural_mesh/registry.py",
+      "git_blob_sha1": "7e8adb44f320170807d734b6918d838d133ff3d8",
+      "bytes": 3893,
+      "api": "stage(parent_file,candidate_file,decision_file,evaluation_file,...)",
+      "dependencies": "mesh, phase24, phase25",
+      "disposition": "service",
+      "limit": "stages memory promotion proposal; NOT worker scheduler"
+    },
+    {
+      "repository": "SouthPaw302/NeuralMesh",
+      "revision": "789a3858d4d03757a48df8230f8b72ba293aa96c",
+      "path": "embedded/models.py",
+      "git_blob_sha1": "0d8bd2348c8172f2911286bef09c4d6bf80122ee",
+      "bytes": 2042,
+      "api": "lock / download",
+      "dependencies": "huggingface_hub; model manifest",
+      "disposition": "adapter",
+      "limit": "base lock covers selected graph; pin tokenizer separately"
+    },
+    {
+      "repository": "SouthPaw302/NeuralMesh",
+      "revision": "789a3858d4d03757a48df8230f8b72ba293aa96c",
+      "path": "embedded/expanded-models.py",
+      "git_blob_sha1": "334826e1f82263afe7fc7e183ba53a256b882119",
+      "bytes": 2264,
+      "api": "lock / download",
+      "dependencies": "huggingface_hub; expanded manifest",
+      "disposition": "adapter",
+      "limit": "graph and supporting artifacts; preserve hash checks"
+    },
+    {
+      "repository": "SouthPaw302/Alchul",
+      "revision": "b2971c2156b388f6762dadbcd68ba0e57a6febc3",
+      "path": "godot/scripts/m11_t16_evolutionary_lab.gd",
+      "git_blob_sha1": "def9a4db5691e349faabd7bfcfe4b6c096e2e8bf",
+      "bytes": 12093,
+      "api": "model_summary / set_evolutionary_focus",
+      "dependencies": "T13 skinned lab; scene and rig",
+      "disposition": "service",
+      "limit": "native renderer scene-specific"
+    },
+    {
+      "repository": "SouthPaw302/Alchul",
+      "revision": "b2971c2156b388f6762dadbcd68ba0e57a6febc3",
+      "path": "godot/tools/m11_t16_evolutionary_models.py",
+      "git_blob_sha1": "eac62b0bf9d5ae85a989615640df98bd7952b313",
+      "bytes": 10647,
+      "api": "build / ensemble / verify_sources",
+      "dependencies": "stdlib; two source JSONs",
+      "disposition": "isolated_test",
+      "limit": "hypothetical sensitivity, not calibrated probability or empirical evolution"
+    },
+    {
+      "repository": "SouthPaw302/Alchul",
+      "revision": "b2971c2156b388f6762dadbcd68ba0e57a6febc3",
+      "path": "godot/scripts/t22_era_registry.gd",
+      "git_blob_sha1": "ab2c52183f485dd103ebb07bd8d12006188e64df",
+      "bytes": 2573,
+      "api": "era / allows / scene_for",
+      "dependencies": "Godot RefCounted; era/worldbook data and scenes",
+      "disposition": "adapter",
+      "limit": "domain-specific temporal gates; generalize contract only"
+    },
+    {
+      "repository": "SouthPaw302/Alchul",
+      "revision": "b2971c2156b388f6762dadbcd68ba0e57a6febc3",
+      "path": "godot/data/m11_t11_reproductive_constraints.json",
+      "git_blob_sha1": "9460ef0ce3963a6d9ff1de2e134618db95a376f1",
+      "bytes": 4544,
+      "api": "domain JSON contract",
+      "dependencies": "Alchul domain assumptions",
+      "disposition": "reference",
+      "limit": "fictional dimensionless screening; never real biological viability"
+    },
+    {
+      "repository": "SouthPaw302/Alchul",
+      "revision": "b2971c2156b388f6762dadbcd68ba0e57a6febc3",
+      "path": "godot/data/m11_t07_skeletal_reference.json",
+      "git_blob_sha1": "a8e1981132bb9e2cdfd8635728289c66eb180ea6",
+      "bytes": 21548,
+      "api": "source fixture",
+      "dependencies": "none",
+      "disposition": "test_fixture",
+      "limit": "synthetic fictional domain input; no asset republication"
+    },
+    {
+      "repository": "SouthPaw302/Alchul",
+      "revision": "b2971c2156b388f6762dadbcd68ba0e57a6febc3",
+      "path": "godot/data/m11_t16_evolutionary_profiles.json",
+      "git_blob_sha1": "090f83fb6dda02292598de25f674eb8a53bcfcbd",
+      "bytes": 7311,
+      "api": "source fixture",
+      "dependencies": "none",
+      "disposition": "test_fixture",
+      "limit": "synthetic fictional domain input; no asset republication"
+    },
+    {
+      "repository": "SouthPaw302/Origo",
+      "revision": "0cd55e76193e056dcf55e4490058e0b4398a2ebc",
+      "path": "src/models/musicModelRegistry.ts",
+      "git_blob_sha1": "a811e395df65629abdb8b33e17da1307adde639d",
+      "bytes": 6837,
+      "api": "phraseModel.load / unload / generateFromSession",
+      "dependencies": "browser Worker; project types and session",
+      "disposition": "adapter",
+      "limit": "optional audio specialist, not generic solver"
+    },
+    {
+      "repository": "SouthPaw302/Origo",
+      "revision": "0cd55e76193e056dcf55e4490058e0b4398a2ebc",
+      "path": "src/models/phraseModelWorker.ts",
+      "git_blob_sha1": "765e7213858a7fa838e92279a6cafb170252e637",
+      "bytes": 4260,
+      "api": "init / generate message protocol",
+      "dependencies": "@magenta/music; remote Basic RNN checkpoint",
+      "disposition": "defer",
+      "limit": "weight revision/license not pinned; optional only"
+    }
+  ]
+}

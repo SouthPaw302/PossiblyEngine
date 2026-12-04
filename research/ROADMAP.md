@@ -3,7 +3,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | Step | Objective | Status / evidence |
 |---|---|---|
 | 1 | Personal repository inventory | VERIFIED within scope: 36 repos, 11 trees inspected. |
-| 2 | Reusable module audit | PARTIAL: source paths identified; interface, tests and portability checks remain. |
+| 2 | Reusable module audit | PARTIAL: pinned interface/dependency registry and isolated portability probes committed; Step 2 workflow must pass. Service integration remains in later numbered steps. |
 | 3 | Model inventory and locks | PARTIAL: ten model families, inherited revisions and checksums; remaining checkpoint licenses/runtime verification. |
 | 4 | Drive research and asset inventory | PARTIAL: major folders and 16 additional probes; recursive inventory and permissions audit remain. |
 | 5 | External engines and scientific literature | PARTIAL: candidates identified; runtime comparisons remain. |
