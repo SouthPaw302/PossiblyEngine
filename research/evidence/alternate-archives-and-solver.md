@@ -1,0 +1,4 @@
+# Verified prior run: Gaia and Z3
+- https://github.com/SouthPaw302/PossiblyEngine/actions/runs/47421241957: ARI DR4 14 rows, SHA256 f2910a08b65c18e3fbd6d7dbe08ee702e59a23874e0816650d8d9feef9231bf7; ESA DR3 4 rows, SHA256 2793fa29a43a5ec575966e857751cd15c5e017448e49589f69714787a744a3ad. VOTable rows 14 and 4. AIP HTTP 405; full workflow failed due to that job, CPU and Godot passed. Raw data deliberately not published.
+- https://github.com/SouthPaw302/PossiblyEngine/actions/runs/47421241964: Z3 4.15.4 exact search ambiguous [(2,-1,-3),(2,-1,3)], unique [(2,-1,3)], contradictory []; brute .066724 ms, Z3 7.812214 ms for tiny test. pip check clean; installed metadata artifact is not a completed licensing audit.
+- Owner directed Gaia deferral, so no more automatic Gaia queries; independent datasets now take priority.

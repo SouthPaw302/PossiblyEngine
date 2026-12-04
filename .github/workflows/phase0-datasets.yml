@@ -1,0 +1,47 @@
+name: Phase 0 independent datasets and native graphics
+on:
+  push:
+    paths:
+      - 'research/datasets/**'
+      - 'research/godot/hyg_render.gd'
+      - '.github/workflows/phase0-datasets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hyg-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python research/datasets/hyg_intake.py
+      - run: |
+          curl -fL --retry 2 -o godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+          xvfb-run -a -s '-screen 0 1280x720x24' ./Godot_v4.4.1-stable_linux.x86_64 --path research/godot --rendering-method gl_compatibility --resolution 960x540 --script res://hyg_render.gd -- "$PWD/out/hyg/state.json" "$PWD/out/hyg/render.png"
+      - run: |
+          pip install Pillow==12.3.0
+          python - <<'PY'
+          from PIL import Image
+          im=Image.open('out/hyg/render.png').convert('RGB')
+          colors=im.getcolors(im.width*im.height)
+          assert len(colors)>10 and sum(n for n,c in colors if max(c)>100)>100
+          print("Nonblank native capture:",im.size,len(colors),"colors")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hyg-derived-state-and-native-render-CC-BY-SA-4.0
+          path: out/hyg/
+  exoplanets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python research/datasets/exoplanet_intake.py

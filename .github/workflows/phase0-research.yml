@@ -2,7 +2,11 @@ name: Phase 0 reproducibility and interoperability
 on:
   push:
     paths:
-      - 'research/**'
+      - 'research/experiments/benchmark.py'
+      - 'research/experiments/integration.py'
+      - 'research/experiments/test_gaia_intake.py'
+      - 'research/godot/state_smoke.gd'
+      - 'research/requirements.txt'
       - '.github/workflows/phase0-research.yml'
   workflow_dispatch:
 permissions:
@@ -27,27 +31,6 @@ jobs:
         with:
           name: phase0-replay
           path: out/
-  gaia-live:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - archive: aip
-            release: DR4
-          - archive: ari
-            release: DR4
-          - archive: esa
-            release: DR3
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - run: python research/experiments/gaia_intake.py --archive ${{ matrix.archive }} --release ${{ matrix.release }}
-      - run: python research/experiments/gaia_export.py out/gaia/${{ matrix.release }}/${{ matrix.archive }}/state.json
-      # No public raw data artifact until redistribution terms are reviewed.
   godot-native:
     runs-on: ubuntu-latest
     timeout-minutes: 10
