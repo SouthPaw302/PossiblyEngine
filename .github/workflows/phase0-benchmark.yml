@@ -1,0 +1,49 @@
+name: Phase 0 synthetic distributed benchmark
+on:
+  push:
+    paths:
+      - '.github/workflows/phase0-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Serial reference
+        shell: bash
+        run: |
+          python - <<'PY'
+          import time,json
+          t=time.perf_counter()
+          N=1000000
+          count=0; checksum=0
+          for i in range(N):
+              x=i%100-50; y=(i//100)%100-50; z=i//10000-50
+              if 12<=x*x+y*y+z*z<=20 and x>=0:
+                  count+=1; checksum+=i
+          print(json.dumps(dict(n=N,count=count,checksum=checksum,seconds=time.perf_counter()-t)))
+          assert count>0
+          PY
+  shard:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - name: Evaluate independent shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python - <<'PY'
+          import os,time,json
+          s=int(os.environ['SHARD']); t=time.perf_counter()
+          count=0; checksum=0
+          for i in range(s*50000,(s+1)*50000):
+              x=i%100-50; y=(i//100)%100-50; z=i//10000-50
+              if 12<=x*x+y*y+z*z<=20 and x>=0:
+                  count+=1; checksum+=i
+          print(json.dumps(dict(shard=s,n=50000,count=count,checksum=checksum,seconds=time.perf_counter()-t)))
+          PY
