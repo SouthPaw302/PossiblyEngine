@@ -1,0 +1,30 @@
+name: Phase 0 exact solver and dependency evidence
+on:
+  push:
+    paths:
+      - 'research/experiments/exact_solver.py'
+      - 'research/experiments/dependency_audit.py'
+      - '.github/workflows/phase0-solvers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r research/requirements.txt z3-solver==4.15.4.0
+      - run: |
+          mkdir -p out
+          python research/experiments/exact_solver.py | tee out/exact.json
+          python research/experiments/dependency_audit.py > out/dependencies.json
+          pip check
+          pip freeze > out/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase0-solver-audit
+          path: out/
