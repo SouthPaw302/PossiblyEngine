@@ -1,0 +1,27 @@
+name: Step 3 model inventory and lock audit
+on:
+  push:
+    paths:
+      - 'research/models/audit_locks.py'
+      - 'research/models/additional-candidates.json'
+      - '.github/workflows/step-3-model-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python research/models/audit_locks.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step-3-model-lock-audit
+          path: out/model-lock-audit.json

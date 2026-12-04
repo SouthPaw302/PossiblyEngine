@@ -1,0 +1,154 @@
+{
+  "schema": "possibly.model-candidates.v1",
+  "scope": "additional configured routes, not necessarily distinct model families or deployable weights",
+  "sources": [
+    {
+      "repo": "SouthPaw302/GodRender",
+      "revision": "03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb",
+      "path": "general/reusable/intelligence/MODEL_REGISTRY.json",
+      "blob": "ecc3b2c96db134db70d3e871bf1ee3ff9662babe",
+      "entries": [
+        {
+          "id": "music-beat-onnx-v1",
+          "family": "Beat This!",
+          "capability": "beat and downbeat analysis",
+          "runtime": "onnxruntime",
+          "upstream": "mosynthkey/beat_this_cpp",
+          "revision": "07ab790a9ec2eda8093d52d249e3ec4f0510ee72",
+          "artifact": "onnx/beat_this.onnx",
+          "git_blob_sha1": "e2363cec9872bacf8867945b71ddaed879089995",
+          "bytes": 83077778,
+          "license_declared_in_registry": "MIT",
+          "status": "inherited lock; exact weight terms and live test pending"
+        },
+        {
+          "id": "music-beat-micro-dsp-v1",
+          "runtime": "builtin_python",
+          "status": "deterministic fallback, not neural model"
+        }
+      ]
+    },
+    {
+      "repo": "SouthPaw302/Lume",
+      "revision": "c3adbb189f4a0b328fde029aa96daf916d782657",
+      "path": "config/models.json",
+      "blob": "8595a58e0f3c73f87d897533db5178b7877702a5",
+      "entries": [
+        {
+          "role": "companion",
+          "family": "qwen",
+          "status": "existing",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "triage",
+          "family": "lfm2.5",
+          "status": "existing",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "embedding",
+          "family": "all-MiniLM-L6-v2 ONNX q4",
+          "status": "existing; distinct artifact from NeuralMesh q8",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "shadow",
+          "family": "SmolLM2-360M-Instruct",
+          "status": "planned_download",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "vision",
+          "family": "Qwen3-VL-2B",
+          "status": "planned_download",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "speechToText",
+          "family": "faster-whisper-tiny.en int8",
+          "status": "existing; distinct runtime from ONNX",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "textToSpeech",
+          "family": "piper-en_US-amy-medium",
+          "status": "existing",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "audioEvents",
+          "family": "YAMNet",
+          "status": "deferred",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "retrievalNext",
+          "family": "EmbeddingGemma",
+          "status": "benchmark",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "toolDecision",
+          "family": "FunctionGemma",
+          "status": "benchmark",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "generationOpen",
+          "family": "Gemma-4-E2B-E4B",
+          "status": "benchmark; family label only, exact model unresolved",
+          "lock": "not established by route config"
+        },
+        {
+          "role": "typedDecision",
+          "family": "open-jev-style",
+          "status": "benchmark; no concrete checkpoint",
+          "lock": "not established by route config"
+        }
+      ]
+    },
+    {
+      "repo": "SouthPaw302/Origo",
+      "revision": "0cd55e76193e056dcf55e4490058e0b4398a2ebc",
+      "path": "src/models/phraseModelWorker.ts",
+      "blob": "765e7213858a7fa838e92279a6cafb170252e637",
+      "entries": [
+        {
+          "family": "Magenta MusicRNN Basic RNN",
+          "runtime": "@magenta/music browser worker",
+          "checkpoint": "https://storage.googleapis.com/magentadata/js/checkpoints/music_rnn/basic_rnn",
+          "status": "unpinned checkpoint; no live inference verified"
+        }
+      ]
+    }
+  ],
+  "external_candidates": [
+    {
+      "family": "CLIP / SigLIP",
+      "role": "visual retrieval",
+      "step": 15
+    },
+    {
+      "family": "Depth Anything V2 Small",
+      "role": "depth prior",
+      "step": 17
+    },
+    {
+      "family": "diffusion posterior sampling / ControlNet",
+      "role": "constrained image prior",
+      "step": 17
+    },
+    {
+      "family": "TripoSR / TRELLIS",
+      "role": "3D reconstruction candidates",
+      "step": 17
+    },
+    {
+      "family": "V-JEPA / DreamerV3",
+      "role": "predictive world models",
+      "step": 18
+    }
+  ],
+  "policy": "Candidate names do not authorize download or redistribution; choose exact revisions, validate licenses and benchmark at designated steps. No private endpoint details or weights included."
+}

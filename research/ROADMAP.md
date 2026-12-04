@@ -4,7 +4,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 |---|---|---|
 | 1 | Personal repository inventory | VERIFIED within scope: 36 repos, 11 trees inspected. |
 | 2 | Reusable module audit | VERIFIED within shortlisted audit scope: 24 modules and 2 fixtures pinned; all 26 source identities checked; 6 portability probe groups, 34 cases passed in run 47427926059. Service integration and licensing remain in later numbered steps. |
-| 3 | Model inventory and locks | PARTIAL: ten model families, inherited revisions and checksums; remaining checkpoint licenses/runtime verification. |
+| 3 | Model inventory and locks | PARTIAL: ten NeuralMesh locked families plus GodRender/Lume/Origo configured candidates catalogued; exact-revision metadata and support-lock audit committed, CI pending. Runtime tests and license clearance assigned to later steps. |
 | 4 | Drive research and asset inventory | PARTIAL: major folders and 16 additional probes; recursive inventory and permissions audit remain. |
 | 5 | External engines and scientific literature | PARTIAL: candidates identified; runtime comparisons remain. |
 | 6 | Dependencies and licenses | PARTIAL: installed metadata, pip freeze/check passed in run 47421241964; full distribution and asset/model terms review remains. |
