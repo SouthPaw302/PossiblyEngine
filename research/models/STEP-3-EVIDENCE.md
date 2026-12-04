@@ -1,0 +1,5 @@
+# Step 3 acceptance evidence
+Run https://github.com/SouthPaw302/PossiblyEngine/actions/runs/47428414377
+Commit faa3f365d85868153f509edcd2964b112fbc2d84; job 145374922222 succeeded.
+10/10 exact revisions resolved; 12/12 remote ONNX LFS digest and size matches; 68 support files downloaded and hashed; zero audit issues. Artifact 15892216020 contains the detailed JSON audit (not model weights). Remote metadata is not local byte verification. Only MiniLM had the earlier bounded CPU inference proof.
+Exact pinned card declarations: MiniLM Apache-2.0, BERT NER MIT, Whisper Tiny EN Apache-2.0. No declaration found by this audit in the pinned cards for SST2, SmolLM2, ViT, Qwen Math, Qwen Coder, DistilBERT SQuAD and OPUS-MT. Missing declaration does not prove proprietary status; resolve upstream and converted-weight terms in Step 6; all redistribution remains on hold pending review. Model provenance registry includes additional configured routes, not live readiness. Further model accuracy and resource tests remain Steps 15–18.
