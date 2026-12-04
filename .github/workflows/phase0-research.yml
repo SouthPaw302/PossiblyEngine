@@ -1,0 +1,55 @@
+name: Phase 0 reproducibility and interoperability
+on:
+  push:
+    paths:
+      - 'research/**'
+      - '.github/workflows/phase0-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r research/requirements.txt
+      - run: |
+          mkdir -p out
+          python research/experiments/benchmark.py > out/benchmark.json
+          python research/experiments/integration.py > out/integration.json
+          python -m unittest discover -s research/experiments -p 'test_*.py'
+          cat out/benchmark.json out/integration.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase0-replay
+          path: out/
+  gaia-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python research/experiments/gaia_intake.py
+      # Do not publish raw Gaia products via public workflow artifacts pending release terms.
+  godot-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: cpu-replay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase0-replay
+          path: out
+      - name: Fetch pinned Godot release for smoke test
+        run: |
+          curl -fL --retry 2 -o godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - run: ./Godot_v4.4.1-stable_linux.x86_64 --headless --path research/godot --script res://state_smoke.gd -- "$PWD/out/possibly_phase0_state.json"
