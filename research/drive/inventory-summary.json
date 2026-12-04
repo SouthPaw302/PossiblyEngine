@@ -1,0 +1,74 @@
+{
+  "schema": "possibly.drive.inventory.summary.v1",
+  "date": "2026-12-04",
+  "status": "partial_recursive_coverage",
+  "counting": "47 explicitly listed priority folders, direct-child file metadata, no page cursor outstanding in those listings. Counts include archive copies, not unique contents. Reported size includes native document metadata. No file bytes copied.",
+  "totals": {
+    "folders": 47,
+    "files": 282,
+    "reported_bytes": 4323722553
+  },
+  "groups": [
+    {
+      "group": "Alchul",
+      "folders": 13,
+      "files": 97,
+      "reported_bytes": 165195110
+    },
+    {
+      "group": "GodRender",
+      "folders": 6,
+      "files": 37,
+      "reported_bytes": 172375670
+    },
+    {
+      "group": "AIVideoEdit",
+      "folders": 8,
+      "files": 11,
+      "reported_bytes": 260645050
+    },
+    {
+      "group": "Scientific reconstruction",
+      "folders": 17,
+      "files": 127,
+      "reported_bytes": 3667835006
+    },
+    {
+      "group": "NeuralMesh",
+      "folders": 1,
+      "files": 2,
+      "reported_bytes": 3301376
+    },
+    {
+      "group": "ONNX staging",
+      "folders": 1,
+      "files": 7,
+      "reported_bytes": 50893594
+    },
+    {
+      "group": "World concept",
+      "folders": 1,
+      "files": 1,
+      "reported_bytes": 3476747
+    }
+  ],
+  "checks": {
+    "direct_permission_samples": 8,
+    "owner_only_reported": 8,
+    "full_permissions_audit": false,
+    "binary_sha256_cross_reference": "one existing geometry asset checksum matches repository provenance"
+  },
+  "constraints": [
+    "Legacy search omits some binary assets and databases; mounted Drive recursive listing not supported.",
+    "Deep production and reconstruction branches remain to be traversed using direct listings.",
+    "No private asset identifiers, paths, media, model bytes, databases, or links published.",
+    "No redistribution clearance; default to private/hold."
+  ],
+  "candidate_reuse": [
+    "Geometry and materials: six source packages, 40 PBR texture images in two batches; Godot-ready packages.",
+    "Cinematic pipeline: source media, effect receipts, rendered proofs and delivery packages; rejected/unreviewed media must not be treated as accepted.",
+    "Scientific reconstruction: structured observations, decoder checkpoints, statistical controls, native render outputs and provenance; use only authorized private adapters and applicable dataset terms.",
+    "Persistent knowledge: two SQLite files confirmed by metadata only; do not copy raw personal memory into public engine.",
+    "Audio processing: staged ONNX input archives, not additional model weights."
+  ]
+}

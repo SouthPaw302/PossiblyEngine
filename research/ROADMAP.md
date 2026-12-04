@@ -5,7 +5,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 1 | Personal repository inventory | VERIFIED within scope: 36 repos, 11 trees inspected. |
 | 2 | Reusable module audit | VERIFIED within shortlisted audit scope: 24 modules and 2 fixtures pinned; all 26 source identities checked; 6 portability probe groups, 34 cases passed in run 47427926059. Service integration and licensing remain in later numbered steps. |
 | 3 | Model inventory and locks | VERIFIED inventory scope: 10/10 exact revisions resolved, 12/12 remote ONNX LFS digests matched, 68 support files hashed, zero audit issues, run 47428414377. Three pinned cards declare licenses; seven lack declarations. Full weight downloads/inference and licensing clearance remain later steps; no redistribution approval. |
-| 4 | Drive research and asset inventory | PARTIAL: major folders and 16 additional probes; recursive inventory and permissions audit remain. |
+| 4 | Drive research and asset inventory | PARTIAL: 47 priority folders, 282 direct file entries, 4.32 GB reported; 8 owner-only permission samples, representative geometry provenance matched. Public-safe inventory summary in research/drive/. Full recursive file-level inventory and per-file permission audit remain; Drive recursive listing unsupported. |
 | 5 | External engines and scientific literature | PARTIAL: candidates identified; runtime comparisons remain. |
 | 6 | Dependencies and licenses | PARTIAL: installed metadata, pip freeze/check passed in run 47421241964; full distribution and asset/model terms review remains. |
 | 7 | CPU and distributed computing | VERIFIED: serial/local replay; 21/21 distributed jobs, aggregate counts and checksums agree. |
