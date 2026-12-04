@@ -3,7 +3,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | Step | Objective | Status / evidence |
 |---|---|---|
 | 1 | Personal repository inventory | VERIFIED within scope: 36 repos, 11 trees inspected. |
-| 2 | Reusable module audit | PARTIAL: pinned interface/dependency registry and isolated portability probes committed; Step 2 workflow must pass. Service integration remains in later numbered steps. |
+| 2 | Reusable module audit | VERIFIED within shortlisted audit scope: 24 modules and 2 fixtures pinned; all 26 source identities checked; 6 portability probe groups, 34 cases passed in run 47427926059. Service integration and licensing remain in later numbered steps. |
 | 3 | Model inventory and locks | PARTIAL: ten model families, inherited revisions and checksums; remaining checkpoint licenses/runtime verification. |
 | 4 | Drive research and asset inventory | PARTIAL: major folders and 16 additional probes; recursive inventory and permissions audit remain. |
 | 5 | External engines and scientific literature | PARTIAL: candidates identified; runtime comparisons remain. |
@@ -36,4 +36,4 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Next unstarted integration: **13**, with outstanding research steps 2–6 still open. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Next research step in numerical order: **3**. Next unstarted rendering integration: **13**. Research steps 3–6 remain open. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
