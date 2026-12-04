@@ -1,18 +1,39 @@
-# Phase 0 — numbered research and exit criteria
-Status vocabulary: VERIFIED = executed or source checked within stated scope; PARTIAL = incomplete evidence; PENDING = no execution; BLOCKED = external prerequisite.
-| Step | Work | Status / exit criterion |
+# PossiblyEngine — numbered research roadmap
+Use whole-number step identifiers only, across research and implementation. Historical decimal identifiers in earlier commits and evidence remain historical references. Status reflects evidence rather than percentage estimates. No additional scope added by renumbering.
+| Step | Objective | Status / evidence |
 |---|---|---|
-| 0.01 | Project and source inventory | VERIFIED: 36 repositories enumerated, 11 trees inspected; broader portfolio not exhaustively audited |
-| 0.02 | Reusable module audit | PARTIAL: inspect callable interfaces, tests and portability of shortlisted modules |
-| 0.03 | Model inventory and locks | PARTIAL: 10 NeuralMesh roles and inherited revision/hash locks catalogued in research/models/registry.json; checkpoint license/runtime verification pending |
-| 0.04 | Drive archives and research | PARTIAL: major folders identified; 16 additional selected folder metadata probes performed; several expected asset folders returned no visible entries; recursive manifest and permissions audit required; never publish private references |
-| 0.05 | External engines and scientific research | PARTIAL: Gaia Sky, Godot, OpenSpace, inverse rendering, constraint solvers; compare interfaces and benchmark |
-| 0.06 | Dependency and license audit | PARTIAL: direct licenses identified; 0.06.1 installed metadata, pip freeze and pip check passed run 47421241964; legal and full distribution review remain |
-| 0.07 | CPU and distributed baseline | VERIFIED: historical local measurements; actual 21/21 Actions jobs, equal aggregate count and checksum; source replay now passed in CI run 47420283012 |
-| 0.08 | Competing solver architectures | VERIFIED on synthetic examples only: exact algebra, grid, numerical least squares, Gaussian posterior; 0.08.1 Z3 ambiguous/unique/unsatisfiable exact search passed run 47421241964 |
-| 0.09 | Real Gaia DR4 intake | VERIFIED bounded intake: ARI DR4 14 records, ESA DR3 4 records, VOTable export passed run 47421241957. Further Gaia work DEFERRED by owner; not a critical path. 0.09.3 HYG static catalogue and 0.09.4 NASA exoplanet independent intake now prioritized |
-| 0.10 | Rendering interoperability | PARTIAL: JSON to raster/vector prototype; native Godot headless state consumer passed in run 47420283012; 0.10.2 VOTable export passed on real DR3 and DR4; live Gaia Sky deferred. 0.10.3 HYG Godot graphical experiment committed, CI pending; GodRender remains pending |
-| 0.11 | Neural/model benchmarks | PARTIAL: 0.11.1 pinned MiniLM CPU ranking/latency/RSS workflow committed; passed run 47420587849, 5.603 ms warm batch; other model tests and license gates remain |
-| 0.12 | Consolidated architecture and research closeout | PENDING: evidence linked, remaining blockers explicit, architecture selected by measurements |
-## Phase 1 (only after Phase 0 review)
-1.01 State and evidence contract; 1.02 exact and probabilistic solver API; 1.03 virtual navigation UX; 1.04 domain adapters; 1.05 validation and deployment. Do not begin production until reviewed.
+| 1 | Personal repository inventory | VERIFIED within scope: 36 repos, 11 trees inspected. |
+| 2 | Reusable module audit | PARTIAL: source paths identified; interface, tests and portability checks remain. |
+| 3 | Model inventory and locks | PARTIAL: ten model families, inherited revisions and checksums; remaining checkpoint licenses/runtime verification. |
+| 4 | Drive research and asset inventory | PARTIAL: major folders and 16 additional probes; recursive inventory and permissions audit remain. |
+| 5 | External engines and scientific literature | PARTIAL: candidates identified; runtime comparisons remain. |
+| 6 | Dependencies and licenses | PARTIAL: installed metadata, pip freeze/check passed in run 47421241964; full distribution and asset/model terms review remains. |
+| 7 | CPU and distributed computing | VERIFIED: serial/local replay; 21/21 distributed jobs, aggregate counts and checksums agree. |
+| 8 | Mathematical solver architectures | VERIFIED synthetic baseline: exact algebra, numerical least squares, posterior grid, Z3 unique/ambiguous/unsatisfiable cases. |
+| 9 | Gaia data and Gaia Sky interchange | DEFERRED further work by owner. Bounded DR3 (4 rows), DR4 (14 rows), and VOTable export passed; live Gaia Sky runtime not verified. |
+| 10 | HYG stellar catalogue | VERIFIED bounded experiment: 119626 source rows, 109400 usable positions, 1900 within 20 pc, 224 of these magnitude <=6; run 47422269811. |
+| 11 | NASA exoplanet catalogue | VERIFIED bounded experiment: 128 planet records, 74 hosts, 121 semi-major axes available; run 47422269811. |
+| 12 | Native Godot rendering | VERIFIED: synthetic headless state consumer and real HYG catalogue graphical capture (1900 markers, 960x540, nonblank check); run 47422269811. Interactive UI not built. |
+| 13 | GodRender cinematic integration | PENDING: integrate state-driven camera/scene into authoritative renderer and verify actual output. |
+| 14 | MiniLM model benchmark | VERIFIED bounded ranking smoke: warm batch 5.603 ms, pinned weight SHA-256, run 47420587849. |
+| 15 | Visual embedding models | PENDING: CPU inference, measured resource use and ranking tests. |
+| 16 | Mathematical specialist models | PENDING: compare with deterministic solvers on held-out problems. |
+| 17 | Constraint-guided image generation | PENDING: optional model/backend research, verify constraints and resource requirements. |
+| 18 | Neural versus deterministic navigation | PENDING: accuracy, time, resources, uncertainty and failure comparison. |
+| 19 | Earth and geography datasets | PENDING: evaluate SRTM, Copernicus, OpenStreetMap. |
+| 20 | Molecular datasets | PENDING: evaluate PDB and PubChem. |
+| 21 | Evolution and biological datasets | PENDING: evaluate Paleobiology Database and GBIF. |
+| 22 | Visual reconstruction datasets | PENDING: evaluate COCO, ShapeNet, Objaverse and usage terms. |
+| 23 | Synthetic mathematical worlds | PARTIAL: existing synthetic spatial proof; broader procedural geometry and simulation comparisons remain. |
+| 24 | Research consolidation | PENDING: close remaining research gates, choose architecture based on evidence, report deferred work. |
+
+## Implementation (after research review)
+| Step | Objective |
+|---|---|
+| 25 | State and evidence contract |
+| 26 | Exact and probabilistic solver API |
+| 27 | Virtual Navigator interface |
+| 28 | Domain adapters |
+| 29 | Validation and deployment |
+
+Next unstarted integration: **13**, with outstanding research steps 2–6 still open. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
