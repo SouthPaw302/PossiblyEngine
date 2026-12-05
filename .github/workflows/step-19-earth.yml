@@ -1,0 +1,58 @@
+name: Step 19 bounded Earth dataset intake
+on:
+  push:
+    branches: [main]
+    paths: ['research/earth/*.py','research/earth/sources.json','.github/workflows/step-19-earth.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [srtm,copernicus,osm]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==1.26.4 rasterio==1.4.3 pyproj==3.7.2
+          mkdir -p "out/earth/${{ matrix.source }}"
+          python -m pip freeze > "out/earth/${{ matrix.source }}/requirements.txt"
+          python -m pip check
+      - run: python research/earth/intake.py --source "${{ matrix.source }}" --output "out/earth/${{ matrix.source }}" --cache "$RUNNER_TEMP/earth"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-${{ matrix.source }}
+          path: out/earth/${{ matrix.source }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: intake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==1.26.4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: earth-*
+          path: out/earth
+      - run: python research/earth/aggregate.py out/earth
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earth-comparison
+          path: out/earth/comparison.json
+          retention-days: 7
