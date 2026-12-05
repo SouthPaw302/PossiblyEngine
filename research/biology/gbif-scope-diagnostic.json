@@ -1,0 +1,87 @@
+{
+  "run_id": 47499144670,
+  "commit": "f081bea587534b59b1fd8c54c308c7ea77d1f51c",
+  "diagnostic": {
+    "admitted_license_decisions": {},
+    "admitted_species_counts": {},
+    "dataset_licenses": {
+      "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": {
+        "classified": "CC-BY-4.0",
+        "raw": "http://creativecommons.org/licenses/by/4.0/legalcode"
+      },
+      "50c9509d-22c7-4a22-a47d-8c48425ef4a7": {
+        "classified": "CC-BY-NC-4.0",
+        "raw": "http://creativecommons.org/licenses/by-nc/4.0/legalcode"
+      }
+    },
+    "excluded": {
+      "invalid_scope": 60
+    },
+    "license_guard_checks": 9,
+    "queries": [
+      {
+        "end_of_records": false,
+        "match_receipt": {
+          "bytes": 446,
+          "content_type": "application/json",
+          "download_ms": 462.66718800000103,
+          "final_url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true",
+          "retrieved_utc": "2026-12-05T08:27:00.234178+00:00",
+          "sha256": "cad4dbcda99a03e7355586b6e134cdf8c03f7de2fa5084c795e04f541fa8229c",
+          "url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true"
+        },
+        "provider_match_count": 4093687,
+        "receipt": {
+          "bytes": 204843,
+          "content_type": "application/json",
+          "download_ms": 670.8061950000008,
+          "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0",
+          "retrieved_utc": "2026-12-05T08:27:01.255267+00:00",
+          "sha256": "9574a7c50e75f29a298bd7a1d3e628a90f65c9ae4ba9f8b7cd333460cfa4a372",
+          "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0"
+        },
+        "returned": 30,
+        "species": "Anas platyrhynchos",
+        "taxon_key": 9761484
+      },
+      {
+        "end_of_records": false,
+        "match_receipt": {
+          "bytes": 430,
+          "content_type": "application/json",
+          "download_ms": 283.01660500000025,
+          "final_url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true",
+          "retrieved_utc": "2026-12-05T08:27:02.944715+00:00",
+          "sha256": "f981989652d64803c3cbfe0a0907ad7532f4ca92410c732aff60d8b08ba95360",
+          "url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true"
+        },
+        "provider_match_count": 1704552,
+        "receipt": {
+          "bytes": 221138,
+          "content_type": "application/json",
+          "download_ms": 843.7064329999977,
+          "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0",
+          "retrieved_utc": "2026-12-05T08:27:04.138624+00:00",
+          "sha256": "0c2b6dab04bfbfda82ff6fdbc93f75625f7457a5396725fd390b40ceae44b28d",
+          "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0"
+        },
+        "returned": 30,
+        "species": "Corvus corax",
+        "taxon_key": 2482492
+      }
+    ],
+    "record_license_counts": {
+      "CC-BY-4.0": 46,
+      "CC0-1.0": 14
+    },
+    "returned": 60
+  },
+  "references": [
+    "https://techdocs.gbif.org/en/openapi/v1/occurrence",
+    "https://techdocs.gbif.org/en/data-processing/",
+    "https://fmipt.fieldmuseum.org/ipt/resource.do?r=fm_birds",
+    "https://www.gbif.org/dataset/830fd460-f762-11e1-a439-00145eb45e9a",
+    "https://www.gbif.org/dataset/84b018de-f762-11e1-a439-00145eb45e9a",
+    "https://www.gbif.org/dataset/a82d2421-be5a-4779-babc-da0b634a7ba8"
+  ]
+}
