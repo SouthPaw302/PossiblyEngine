@@ -6,4 +6,4 @@ Fixture: 12 distinct synthetic shape/color identities (4 shapes × 3 colors), 12
 
 Initial run 47485026443: ViT, SigLIP2 and deterministic passed; CLIP failed on a strict MIT API metadata assertion. Exact CLIP revision's published card identifies the upstream model without an explicit license in its front matter; the Hub UI displays MIT, which may be inferred. Repair: verify pinned README hash, exact declared base, allowed absent/MIT declarations in both raw card and API, reject conflicting/unexpected explicit terms, retain redistribution hold. The upstream MIT code license is not converted-weight clearance. No bypass for a conflicting license. Re-run all four jobs to compare the same fixture.
 
-Status: repair submitted, CI evidence pending. Step 15 remains open until all jobs and aggregate evidence succeed. No new research phases.
+Status: VERIFIED bounded comparison, run 47485619155, all five jobs successful. See EVIDENCE.md and results.json. Step 16 is next; not initiated. No new research phases.
