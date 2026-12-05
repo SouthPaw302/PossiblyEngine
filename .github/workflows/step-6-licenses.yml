@@ -1,0 +1,89 @@
+name: Step 6 license and dependency evidence
+on:
+  push:
+    paths:
+      - 'research/licenses/audit.py'
+      - '.github/workflows/step-6-licenses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: baseline
+            py: '3.13'
+            deps: 'numpy==2.3.5 scipy==1.17.0 Pillow==12.3.0 z3-solver==4.15.4.0'
+          - group: models
+            py: '3.12'
+            deps: 'numpy==1.26.4 onnxruntime==1.21.0 tokenizers==0.21.1'
+          - group: constraints
+            py: '3.11'
+            deps: 'ortools==9.12.4544 z3-solver==4.15.4.0'
+          - group: catalogue
+            py: '3.11'
+            deps: 'numpy==1.26.4 duckdb==1.2.2 pyarrow==19.0.1'
+          - group: physics
+            py: '3.11'
+            deps: 'numpy==1.26.4 scipy==1.13.1 astropy==7.0.1 rebound==4.4.7'
+          - group: geometry
+            py: '3.11'
+            deps: 'numpy==1.26.4 usd-core==25.5 trimesh==4.6.8'
+          - group: rendering
+            py: '3.11'
+            deps: 'numpy==1.26.4 mitsuba==3.6.4 Pillow==11.2.1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.py }}
+      - name: Resolve isolated environment
+        run: |
+          python -m venv .audit-venv
+          source .audit-venv/bin/activate
+          mkdir -p audit-output
+          python -m pip install --report audit-output/install-report.json ${{ matrix.deps }}
+          python -m pip check
+          python research/licenses/audit.py packages
+          python -m pip freeze > audit-output/requirements-resolved.txt
+      - name: Query vulnerability database with separate tooling
+        run: |
+          python -m pip install pip-audit
+          set +e
+          pip-audit -r audit-output/requirements-resolved.txt --no-deps --disable-pip --format json --output audit-output/vulnerabilities.json
+          rc=$?
+          echo "STEP6_VULN_EXIT=$rc"
+          if [ -s audit-output/vulnerabilities.json ]; then
+            python - <<'PY'
+          import json
+          d=json.load(open("audit-output/vulnerabilities.json"))
+          print("STEP6_VULN="+json.dumps({"dependencies":len(d.get("dependencies",[])),"findings":[{"name":p["name"],"version":p["version"],"vulns":[{"id":v["id"],"fix_versions":v.get("fix_versions",[])} for v in p.get("vulns",[])]} for p in d.get("dependencies",[]) if p.get("vulns")],"skipped":[p["name"] for p in d.get("dependencies",[]) if p.get("skip_reason")]}))
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step6-${{ matrix.group }}
+          path: audit-output/
+  model-terms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python research/licenses/audit.py models
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step6-model-terms
+          path: audit-output/
