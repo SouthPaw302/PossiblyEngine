@@ -18,7 +18,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 14 | MiniLM model benchmark | VERIFIED bounded ranking smoke: warm batch 5.603 ms, pinned weight SHA-256, run 47420587849. |
 | 15 | Visual embedding models | VERIFIED bounded synthetic retrieval: 4/4 CPU benchmarks and aggregation passed, run 47485619155. Deterministic 34/36 top-1; SigLIP2 33/36; CLIP and ViT 30/36 each. No natural-image or cross-modal validation. |
 | 16 | Mathematical specialist models | VERIFIED bounded CPU comparison: runs 47486088461 and 47486964460; exact 24/24, Coder strict 3/24, Math strict 0/24 but manual review 19/24 correct completed boxed answers at 512 tokens; five truncated. Typed solvers authoritative. No broad capability claim. |
-| 17 | Constraint-guided image generation | PARTIAL: exact image-state search verified (1 unique, 3 ambiguous, 0 contradictory); run 47487907843. Diffusion checkpoint verified but legacy attention key loading failed; compatibility repair submitted. No diffusion generation verified yet. |
+| 17 | Constraint-guided image generation | VERIFIED bounded CPU comparison, run 47488072827: exact candidate counts 1/3/0, all 4 jobs passed, 48 legacy attention keys mapped strictly across 328 tensors. Guided DDIM raw observed-pixel MAE 0.695 vs 86.298 unguided; final projection zero known-pixel error, 0/8 proposals exact-grammar admissible. No photorealism or general inverse-render validation. |
 | 18 | Neural versus deterministic navigation | PENDING: accuracy, time, resources, uncertainty and failure comparison. |
 | 19 | Earth and geography datasets | PENDING: evaluate SRTM, Copernicus, OpenStreetMap. |
 | 20 | Molecular datasets | PENDING: evaluate PDB and PubChem. |
@@ -36,4 +36,4 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **17**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **18**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.

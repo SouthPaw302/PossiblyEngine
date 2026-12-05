@@ -1,0 +1,461 @@
+{
+  "exact_counts": [
+    1,
+    3,
+    0
+  ],
+  "fixture_sha256": "9dde81f962b553fbfc1429f682810b804ec3ed0042a3d5cc1a9bc9e1a0979e4a",
+  "policy": "exact finite grammar is authoritative only within its stated domain; diffusion samples are proposals, zero known-pixel error after projection is by construction, not proof of geometry",
+  "status": "PASS_BOUNDED_COMPARISON",
+  "summary": {
+    "guided": {
+      "distinct_projected_rasters": 4,
+      "exact_grammar_admissions": 0,
+      "mean_hidden_truth_mae": 52.75358009338379,
+      "mean_projected_known_mae": 0,
+      "mean_projected_nearest_grammar_mae": 30.50943946838379,
+      "mean_raw_known_mae": 0.6951497495174408,
+      "mean_raw_pixel_violations": 261.75,
+      "median_ms": 2308.2980649999954,
+      "samples": 4
+    },
+    "unconditional": {
+      "distinct_projected_rasters": 4,
+      "exact_grammar_admissions": 0,
+      "mean_hidden_truth_mae": 81.36930274963379,
+      "mean_projected_known_mae": 0,
+      "mean_projected_nearest_grammar_mae": 49.895833015441895,
+      "mean_raw_known_mae": 86.29784965515137,
+      "mean_raw_pixel_violations": 384,
+      "median_ms": 2310.657695999993,
+      "samples": 4
+    }
+  },
+  "run_id": 47488072827,
+  "commit": "b0b6c2af641c12654983fde96ea65764562aa798",
+  "artifacts": {
+    "comparison": 15919591431,
+    "exact": 15919610713,
+    "diffusion17": 15919646245,
+    "diffusion18": 15918689849
+  },
+  "jobs": [
+    {
+      "job_id": 145574246741,
+      "result": {
+        "fixture_sha256": "9dde81f962b553fbfc1429f682810b804ec3ed0042a3d5cc1a9bc9e1a0979e4a",
+        "mode": "exact",
+        "peak_rss_kib": 45740,
+        "rows": [
+          {
+            "candidate_ids": [
+              14
+            ],
+            "candidates": [
+              {
+                "grammar_valid": true,
+                "hidden_truth_mae": 0,
+                "id": 14,
+                "known_mae": 0,
+                "known_pixel_violations": 0,
+                "nearest_admissible_index": 0,
+                "nearest_admissible_mae": 0,
+                "pixel_sha256": "9153ab05ef843be31cd909198d3cfbfc96bf2edc4a1df19d75f6cab3b415a864",
+                "png_sha256": "aa9b88b02fce23e220b2e0a14d49929ba8ab87ee94b73d15a60a8aa54cb66409"
+              }
+            ],
+            "case": "unique",
+            "elapsed_ms": 0.19797300001300755,
+            "status": "UNIQUE_IN_GRAMMAR"
+          },
+          {
+            "candidate_ids": [
+              12,
+              13,
+              14
+            ],
+            "candidates": [
+              {
+                "grammar_valid": true,
+                "hidden_truth_mae": 11.165364265441895,
+                "id": 12,
+                "known_mae": 0,
+                "known_pixel_violations": 0,
+                "nearest_admissible_index": 0,
+                "nearest_admissible_mae": 0,
+                "pixel_sha256": "89e2035bd6203a9513a78f1a0c2e50d471da7040d3d37e404d2c2bac9fe3444d",
+                "png_sha256": "128b6363b82fa297d8a5e70584c668ee351b5c72cb05c0661e6caf642fd0b1c6"
+              },
+              {
+                "grammar_valid": true,
+                "hidden_truth_mae": 5.16796875,
+                "id": 13,
+                "known_mae": 0,
+                "known_pixel_violations": 0,
+                "nearest_admissible_index": 1,
+                "nearest_admissible_mae": 0,
+                "pixel_sha256": "dcc4156beb35e9aa5b79797ab7daae3ce83e10b6fd82cadcd69c41c87e8e0cf1",
+                "png_sha256": "e3178373b605cd57bdf95d4e72032b8dbabfc01038506164197dbb582f80e1d8"
+              },
+              {
+                "grammar_valid": true,
+                "hidden_truth_mae": 0,
+                "id": 14,
+                "known_mae": 0,
+                "known_pixel_violations": 0,
+                "nearest_admissible_index": 2,
+                "nearest_admissible_mae": 0,
+                "pixel_sha256": "9153ab05ef843be31cd909198d3cfbfc96bf2edc4a1df19d75f6cab3b415a864",
+                "png_sha256": "aa9b88b02fce23e220b2e0a14d49929ba8ab87ee94b73d15a60a8aa54cb66409"
+              }
+            ],
+            "case": "ambiguous",
+            "elapsed_ms": 0.3973609999547989,
+            "status": "AMBIGUOUS_IN_GRAMMAR"
+          },
+          {
+            "candidate_ids": [],
+            "candidates": [],
+            "case": "inconsistent",
+            "elapsed_ms": 0.18758499993509758,
+            "status": "UNSAT_IN_GRAMMAR"
+          }
+        ],
+        "seed": 0,
+        "status": "PASS_EXECUTION"
+      },
+      "identity": null,
+      "mapping": null
+    },
+    {
+      "job_id": 145574246877,
+      "result": {
+        "download_ms": 1007.7202350000007,
+        "fixture_sha256": "9dde81f962b553fbfc1429f682810b804ec3ed0042a3d5cc1a9bc9e1a0979e4a",
+        "load_ms": 225.72031700000394,
+        "mode": "diffusion",
+        "peak_rss_kib": 667600,
+        "rows": [
+          {
+            "case": "unique",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 1945.8314780000023,
+            "mode": "unconditional",
+            "model_calls": 32,
+            "nearest_candidate_id": 14,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 92.7421875,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 69.556640625,
+              "pixel_sha256": "7880d76ba99ce7fe70a3f694afef8a67092d6366239c45920932572f654a60db",
+              "png_sha256": "62e597c250d526d250d899aec1525024d61148bdb36b0a9fb9fc5b1b959acc32"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 92.7421875,
+              "known_mae": 95.65234375,
+              "known_pixel_violations": 256,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 93.4697265625,
+              "pixel_sha256": "72ec36b41488559ce57216548071d835d8e86f11f98cb34483a20f688a85b6ce",
+              "png_sha256": "e53ac5e18cea88548bc9b253b01a03913bc705c4a59dd9b5feff4d50f113593e"
+            }
+          },
+          {
+            "case": "unique",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 1962.2633210000017,
+            "mode": "guided",
+            "model_calls": 32,
+            "nearest_candidate_id": 14,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 51.34157943725586,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 38.50618362426758,
+              "pixel_sha256": "658d28eaa961e4990c12e906e727b5c471225ceb557d5d541908d9bce731d099",
+              "png_sha256": "fc971e7611e67d0715e84ae239e1c8f51b2a0d11d27060548e90839083042168"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 51.34157943725586,
+              "known_mae": 1.0677083730697632,
+              "known_pixel_violations": 253,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 38.77311325073242,
+              "pixel_sha256": "b201ce4b8ee22fdcc22ceb2c5a6422e1a1fa85dceea10be429756c39d159ed12",
+              "png_sha256": "f0ebdcc7a4439181de8e3a4cbd14d40be52e5e5a18d28e2fcaf074c9a1439e1e"
+            }
+          },
+          {
+            "case": "ambiguous",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 1929.4531740000025,
+            "mode": "unconditional",
+            "model_calls": 32,
+            "nearest_candidate_id": 12,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 79.84114837646484,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 35.224609375,
+              "pixel_sha256": "9e48e27d42fa48048cf2f476cab9e922ba2ce1804517e0a8cda3e098f3b8ecb3",
+              "png_sha256": "00518c82ddffea3a62a953c68ac7bae4a86a8ced54547e696d7eb0dbdd7447b3"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 79.84114837646484,
+              "known_mae": 107.09830474853516,
+              "known_pixel_violations": 512,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 88.77376556396484,
+              "pixel_sha256": "72ec36b41488559ce57216548071d835d8e86f11f98cb34483a20f688a85b6ce",
+              "png_sha256": "e53ac5e18cea88548bc9b253b01a03913bc705c4a59dd9b5feff4d50f113593e"
+            }
+          },
+          {
+            "case": "ambiguous",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 1963.7168489999935,
+            "mode": "guided",
+            "model_calls": 32,
+            "nearest_candidate_id": 12,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 60.05208206176758,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 24.85025978088379,
+              "pixel_sha256": "a28a3f3eb918d77fab76942f6db3d2026b9d8bccfbf951ce2aba9f26c692fb83",
+              "png_sha256": "e4e406616c16ca20ba974af29e851505f286a0ee0a819473a73eb2eddf0e22e3"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 60.05208206176758,
+              "known_mae": 0.3151041567325592,
+              "known_pixel_violations": 274,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 25.0078125,
+              "pixel_sha256": "4c468fdddb2d91afba1dda860ec23954b069cf3169e09ad47cbe05c72b0a4b48",
+              "png_sha256": "046d663775e0fcf7bcbba4307a832b4f857a4cb16f9a673fc9e67a6a98232e60"
+            }
+          },
+          {
+            "case": "inconsistent",
+            "model_calls": 0,
+            "status": "REJECTED_UNSAT_IN_GRAMMAR"
+          }
+        ],
+        "seed": 17,
+        "status": "PASS_EXECUTION"
+      },
+      "identity": {
+        "repository": "google/ddpm-cifar10-32",
+        "revision": "f77b74ade923236dca60b4a3d8d8a15432d61a35",
+        "declared_license": "apache-2.0",
+        "files": {
+          "diffusion_pytorch_model.safetensors": {
+            "sha256": "1558dbe3fb093b0857d473e376b711eeda1b186c557be5e85b3a56300cd49f0f",
+            "bytes": 143020084
+          },
+          "config.json": {
+            "sha256": "49579448cd5728fb83f14186de12464eee143d2f5dccb11b8e13744d712eae9d",
+            "bytes": 699
+          },
+          "scheduler_config.json": {
+            "sha256": "da5d9d26605d2aab854e8f2f2b26d3a407618de17b948bdb7d3846fb0561c7d3",
+            "bytes": 256
+          },
+          "README.md": {
+            "sha256": "a5552a1a9ca743db1788cc714841ef44366e91437e2fde1c85aea7152f11e317",
+            "bytes": 2977
+          }
+        },
+        "redistribution": "hold; checkpoint and output-specific terms review before deployment",
+        "device": "cpu",
+        "scheduler": "DDIM deterministic eta=0",
+        "steps": 32
+      },
+      "mapping": {
+        "renamed_count": 48,
+        "tensor_count": 328,
+        "missing": 0,
+        "unexpected": 0,
+        "strict": true
+      }
+    },
+    {
+      "job_id": 145574246928,
+      "result": {
+        "download_ms": 2111.271719000001,
+        "fixture_sha256": "9dde81f962b553fbfc1429f682810b804ec3ed0042a3d5cc1a9bc9e1a0979e4a",
+        "load_ms": 239.4052360000103,
+        "mode": "diffusion",
+        "peak_rss_kib": 668552,
+        "rows": [
+          {
+            "case": "unique",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 2675.483913999983,
+            "mode": "unconditional",
+            "model_calls": 32,
+            "nearest_candidate_id": 14,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 73.42057037353516,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 55.0654296875,
+              "pixel_sha256": "3fb761522b043f5dbf6cdd71beb3711345d555114a4b071e9535ec11d865a8ab",
+              "png_sha256": "e286199fae4a2a94b6f37f525a8a52ae25efbb6af58ea73ca6a1b6fc1ab74191"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 73.42057037353516,
+              "known_mae": 74.52213287353516,
+              "known_pixel_violations": 256,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 73.69596099853516,
+              "pixel_sha256": "404671ecd33f9695f302ab30a417fab10292ffd529b7ab3a25b15b50d8381614",
+              "png_sha256": "f5a1b5cd2ecaad7fc03d9a81237fc3bfb88180327637222eabf2ad1ce382164d"
+            }
+          },
+          {
+            "case": "unique",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 2708.3703239999863,
+            "mode": "guided",
+            "model_calls": 32,
+            "nearest_candidate_id": 14,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 35.48394012451172,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 26.61295509338379,
+              "pixel_sha256": "f5126b76018e81976b77b5e754e11ef3da7e33e67f87a6ab473c27a9ab4c1bbe",
+              "png_sha256": "415a7bf596aaf58da7579a4f07786a7558d9b1ae88c2dc12ae12473b7c1770c9"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 35.48394012451172,
+              "known_mae": 1.0625,
+              "known_pixel_violations": 248,
+              "nearest_admissible_index": 0,
+              "nearest_admissible_mae": 26.87858009338379,
+              "pixel_sha256": "dbe91db2e60fe889e82edc84e37424b0875db506f133026c4d9aafb756b92b79",
+              "png_sha256": "12ca0f5dcbe6274e749416a5f2eb0c208643b2eee820fd1f43daeab7c618e8e4"
+            }
+          },
+          {
+            "case": "ambiguous",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 2682.3077200000116,
+            "mode": "unconditional",
+            "model_calls": 32,
+            "nearest_candidate_id": 14,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 79.47330474853516,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 2,
+              "nearest_admissible_mae": 39.73665237426758,
+              "pixel_sha256": "15d446f6603ef34b9da7d0628afe55fea3534b3722e58c56b8a301cf14a7c588",
+              "png_sha256": "be6d555180d9efcef1ae6012a125f5f628b2abdb3e74db41f43e95033dbb83a1"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 79.47330474853516,
+              "known_mae": 67.91861724853516,
+              "known_pixel_violations": 512,
+              "nearest_admissible_index": 2,
+              "nearest_admissible_mae": 73.69596099853516,
+              "pixel_sha256": "404671ecd33f9695f302ab30a417fab10292ffd529b7ab3a25b15b50d8381614",
+              "png_sha256": "f5a1b5cd2ecaad7fc03d9a81237fc3bfb88180327637222eabf2ad1ce382164d"
+            }
+          },
+          {
+            "case": "ambiguous",
+            "disposition": "unverified_generated_proposal",
+            "elapsed_ms": 2652.879280999997,
+            "mode": "guided",
+            "model_calls": 32,
+            "nearest_candidate_id": 14,
+            "projected": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 64.13671875,
+              "known_mae": 0,
+              "known_pixel_violations": 0,
+              "nearest_admissible_index": 2,
+              "nearest_admissible_mae": 32.068359375,
+              "pixel_sha256": "1d6f098f7cb1fc737bff647681d6c2c4b84c624aa4b29c870c44783e9856be8d",
+              "png_sha256": "cd5e88008d6a8c7c0359ce0c3c38c0c16504b0202909600fa3faaf7e8e395f68"
+            },
+            "raw": {
+              "grammar_valid": false,
+              "hidden_truth_mae": 64.13671875,
+              "known_mae": 0.3352864682674408,
+              "known_pixel_violations": 272,
+              "nearest_admissible_index": 2,
+              "nearest_admissible_mae": 32.23600387573242,
+              "pixel_sha256": "a00e129e2ef49dfa9c04413dcbd13e088d0f9d8f2a42c0a67eedca37edaf71ea",
+              "png_sha256": "5089cfdef43e65b22f9537a4be80d2078ec0993154e62e8c87a0de8cdce230df"
+            }
+          },
+          {
+            "case": "inconsistent",
+            "model_calls": 0,
+            "status": "REJECTED_UNSAT_IN_GRAMMAR"
+          }
+        ],
+        "seed": 18,
+        "status": "PASS_EXECUTION"
+      },
+      "identity": {
+        "repository": "google/ddpm-cifar10-32",
+        "revision": "f77b74ade923236dca60b4a3d8d8a15432d61a35",
+        "declared_license": "apache-2.0",
+        "files": {
+          "diffusion_pytorch_model.safetensors": {
+            "sha256": "1558dbe3fb093b0857d473e376b711eeda1b186c557be5e85b3a56300cd49f0f",
+            "bytes": 143020084
+          },
+          "config.json": {
+            "sha256": "49579448cd5728fb83f14186de12464eee143d2f5dccb11b8e13744d712eae9d",
+            "bytes": 699
+          },
+          "scheduler_config.json": {
+            "sha256": "da5d9d26605d2aab854e8f2f2b26d3a407618de17b948bdb7d3846fb0561c7d3",
+            "bytes": 256
+          },
+          "README.md": {
+            "sha256": "a5552a1a9ca743db1788cc714841ef44366e91437e2fde1c85aea7152f11e317",
+            "bytes": 2977
+          }
+        },
+        "redistribution": "hold; checkpoint and output-specific terms review before deployment",
+        "device": "cpu",
+        "scheduler": "DDIM deterministic eta=0",
+        "steps": 32
+      },
+      "mapping": {
+        "renamed_count": 48,
+        "tensor_count": 328,
+        "missing": 0,
+        "unexpected": 0,
+        "strict": true
+      }
+    }
+  ]
+}

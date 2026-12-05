@@ -16,4 +16,4 @@ Enumerate 36 procedural states. Sparse measured RGB pixels identify exactly one;
 
 Initial run 47487907843: exact worker passed (1, 3, 0 candidates); both diffusion jobs verified pinned bytes and card license but failed strict UNet load because the older checkpoint uses query/key/value/proj_attn names. Repair maps exactly 48 attention tensors to to_q/to_k/to_v/to_out.0, verifies full key coverage, shape and dtype, rejects duplicate or unexpected keys, and retains strict=True. No weight modification, missing tensor initialization, or model substitution. Mapping receipt retained.
 
-Status: compatibility repair submitted; rerun pending. Step 17 stays open until three workers and aggregate verify. Step 18 not started.
+Status: VERIFIED bounded CPU comparison. Run 47488072827 all 4 jobs successful. Both diffusion workers strictly loaded 328 tensors after mapping 48 legacy keys, generated and independently verified actual PNGs. See EVIDENCE.md and results.json. Step 18 next, not started.
