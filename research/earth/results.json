@@ -1,0 +1,241 @@
+{
+  "datum_alignment": "NOT_PERFORMED: EGM96 versus EGM2008; differences also include acquisition date, surface/vegetation and processing",
+  "paired_samples": 1681,
+  "policy": "preserve source layers, no fused terrain or survey-grade elevation claims; OSM separate ODbL layer",
+  "raw_height_difference_m": {
+    "mean": -1.5953358611062054,
+    "mean_absolute": 2.5896228107223194,
+    "median": -1.53717041015625,
+    "p05": -6.2418212890625,
+    "p95": 3.20806884765625
+  },
+  "sources": {
+    "copernicus": {
+      "bbox": [
+        -82.56,
+        35.59,
+        -82.55,
+        35.6
+      ],
+      "download": {
+        "bytes": 44224717,
+        "download_ms": 3008.955495000002,
+        "final_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N35_00_W083_00_DEM/Copernicus_DSM_COG_10_N35_00_W083_00_DEM.tif",
+        "headers": {
+          "Content-Length": "44224717",
+          "Content-Type": "image/tiff",
+          "ETag": "\"3a44c45378429b25be09e5a190ca2b20\"",
+          "Last-Modified": "Mon, 09 May 2022 14:18:10 GMT"
+        },
+        "requested_url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N35_00_W083_00_DEM/Copernicus_DSM_COG_10_N35_00_W083_00_DEM.tif",
+        "retrieved_utc": "2026-12-05T06:28:16.824974+00:00",
+        "sha256": "52c1878dbac4611e121c4b29a30cdd2d065ca2a9cd1edced7c18f2549ef414f3"
+      },
+      "evidence_class": "provider_derived_observation",
+      "metrics": {
+        "bounds": [
+          -83.00013888888888,
+          35.00013888888889,
+          -82.00013888888888,
+          36.00013888888889
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "float32",
+        "independent_sample_checks": 17,
+        "max_m": 692.3465576171875,
+        "mean_m": 665.978759765625,
+        "min_m": 636.6788940429688,
+        "nodata": null,
+        "pixel_spacing_m_at_roi": [
+          25.172899826140142,
+          30.819863416659217
+        ],
+        "read_ms": 75.18753500000486,
+        "samples": 1681,
+        "shape": [
+          3600,
+          3600
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Point"
+        },
+        "transform": [
+          0.0002777777777777778,
+          0,
+          -83.00013888888888,
+          0,
+          -0.0002777777777777778,
+          36.00013888888889,
+          0,
+          0,
+          1
+        ],
+        "valid_samples": 1681
+      },
+      "peak_rss_kib": 116484,
+      "provenance": {
+        "citation": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+        "disposition": "GLO-30 public product; attribution retained; raw redistribution not part of this experiment",
+        "horizontal": "EPSG:4326",
+        "name": "Copernicus GLO-30 public COG",
+        "terms_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+        "units": "m",
+        "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N35_00_W083_00_DEM/Copernicus_DSM_COG_10_N35_00_W083_00_DEM.tif",
+        "vertical": "EGM2008 orthometric (EPSG:3855)"
+      },
+      "source": "copernicus",
+      "status": "PASS_EXECUTION"
+    },
+    "osm": {
+      "bbox": [
+        -82.56,
+        35.59,
+        -82.55,
+        35.6
+      ],
+      "download": {
+        "bytes": 2779475,
+        "download_ms": 2115.008949,
+        "final_url": "https://api.openstreetmap.org/api/0.6/map?bbox=-82.56,35.59,-82.55,35.60",
+        "headers": {
+          "Content-Length": null,
+          "Content-Type": "application/xml; charset=utf-8",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "requested_url": "https://api.openstreetmap.org/api/0.6/map?bbox=-82.56,35.59,-82.55,35.60",
+        "retrieved_utc": "2026-12-05T06:28:10.054548+00:00",
+        "sha256": "ee47b6356c8d54c89dadc922336bb8f66ac88525b1965cee558c946e5c2be5b5"
+      },
+      "evidence_class": "provider_derived_observation",
+      "metrics": {
+        "complete_highway_ways": 1092,
+        "highway_types": {
+          "footway": 615,
+          "motorway": 14,
+          "motorway_link": 14,
+          "path": 1,
+          "pedestrian": 2,
+          "primary": 35,
+          "primary_link": 5,
+          "residential": 53,
+          "secondary": 17,
+          "service": 272,
+          "steps": 22,
+          "tertiary": 30,
+          "tertiary_link": 1,
+          "unclassified": 11
+        },
+        "highway_ways": 1092,
+        "incomplete_highway_ways": 0,
+        "length_scope": "whole returned ways, can extend beyond bbox and overlap; not network length or navigability",
+        "nodes": 8440,
+        "nodes_inside_bbox": 7541,
+        "read_ms": 75.83241599999724,
+        "relations": 45,
+        "sum_complete_way_lengths_m": 67391.95819275397,
+        "ways": 1908
+      },
+      "peak_rss_kib": 93360,
+      "provenance": {
+        "citation": "© OpenStreetMap contributors, ODbL 1.0",
+        "disposition": "ODbL attribution and separate database; no raw redistribution; no map edit",
+        "horizontal": "EPSG:4326",
+        "name": "OpenStreetMap small map extract",
+        "terms_url": "https://www.openstreetmap.org/copyright",
+        "units": "degrees",
+        "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-82.56,35.59,-82.55,35.60",
+        "vertical": null
+      },
+      "source": "osm",
+      "status": "PASS_EXECUTION"
+    },
+    "srtm": {
+      "bbox": [
+        -82.56,
+        35.59,
+        -82.55,
+        35.6
+      ],
+      "download": {
+        "bytes": 17780548,
+        "download_ms": 697.0143350000058,
+        "final_url": "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N35W083.tif",
+        "headers": {
+          "Content-Length": "17780548",
+          "Content-Type": "image/tiff",
+          "ETag": "\"00000000000000000000000000000000-1\"",
+          "Last-Modified": "Wed, 13 Jan 2021 02:47:56 GMT"
+        },
+        "requested_url": "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N35W083.tif",
+        "retrieved_utc": "2026-12-05T06:28:10.178373+00:00",
+        "sha256": "3d41053feb56f2941c7820f9cd1b24011c59998c9dff23799eada053c346db4a"
+      },
+      "evidence_class": "provider_derived_observation",
+      "metrics": {
+        "bounds": [
+          -83.00013888888888,
+          34.999861111111116,
+          -81.9998611111111,
+          36.00013888888889
+        ],
+        "crs": "EPSG:4326",
+        "dtype": "int16",
+        "independent_sample_checks": 17,
+        "max_m": 693,
+        "mean_m": 667.5740630577037,
+        "min_m": 639,
+        "nodata": -32768,
+        "pixel_spacing_m_at_roi": [
+          25.172899826140142,
+          30.819863416659217
+        ],
+        "read_ms": 65.18905899999083,
+        "samples": 1681,
+        "shape": [
+          3601,
+          3601
+        ],
+        "tags": {
+          "AREA_OR_POINT": "Point",
+          "OVR_RESAMPLING_ALG": "NEAREST"
+        },
+        "transform": [
+          0.0002777777777777778,
+          0,
+          -83.00013888888888,
+          0,
+          -0.0002777777777777778,
+          36.00013888888889,
+          0,
+          0,
+          1
+        ],
+        "valid_samples": 1681
+      },
+      "peak_rss_kib": 110824,
+      "provenance": {
+        "citation": "NASA JPL (2013), SRTMGL1.003, doi:10.5067/MEaSUREs/SRTM/SRTMGL1.003; accessed via OpenTopography",
+        "disposition": "research only; verify original product and mirror notices before redistribution",
+        "horizontal": "EPSG:4326",
+        "name": "NASA SRTM GL1 via OpenTopography",
+        "terms_url": "https://portal.opentopography.org/datasetMetadata?otCollectionID=OT.042013.4326.1",
+        "units": "m",
+        "url": "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N35W083.tif",
+        "vertical": "EGM96 orthometric (EPSG:5773)"
+      },
+      "source": "srtm",
+      "status": "PASS_EXECUTION"
+    }
+  },
+  "status": "PASS_BOUNDED_EARTH_COMPARISON",
+  "run_id": 47489056557,
+  "commit": "7d414ee5eeeba52533a553a7eb2d513e5dc97a92",
+  "artifact_ids": {
+    "comparison": 15920056274,
+    "copernicus": 15920100439,
+    "osm": 15919851734,
+    "srtm": 15919378821
+  },
+  "comparison_artifact_sha256": "a4240c1127f92cdfcd76a309894af9d4f5bb834b151bc417329519fd67f69383"
+}
