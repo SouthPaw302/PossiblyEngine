@@ -1,0 +1,116 @@
+"""Step 21: bounded fossil and modern occurrence ingestion, no private or raw location export."""
+import argparse,collections,datetime,hashlib,json,math,resource,time,urllib.request,urllib.parse,urllib.error
+from pathlib import Path
+HERE=Path(__file__).parent
+CFG=json.loads((HERE/"sources.json").read_text())
+def require(c,m):
+    if not c:raise ValueError(m)
+def dump(p,d):Path(p).write_text(json.dumps(d,indent=2,sort_keys=True,allow_nan=False)+"\n")
+def fetch(url):
+    t=time.perf_counter()
+    for attempt in range(3):
+        try:
+            req=urllib.request.Request(url,headers={"User-Agent":"PossiblyEngine/1.0 bounded research (https://github.com/SouthPaw302/PossiblyEngine)","Accept":"application/json"})
+            with urllib.request.urlopen(req,timeout=60) as r:
+                raw=r.read(8_000_001);require(0<len(raw)<=8_000_000,"response cap")
+                receipt={"url":url,"final_url":r.geturl(),"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"retrieved_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"content_type":r.headers.get("Content-Type"),"download_ms":(time.perf_counter()-t)*1000}
+            d=json.loads(raw);time.sleep(.35);return d,receipt
+        except urllib.error.HTTPError as e:
+            if e.code not in (429,500,502,503,504) or attempt==2:raise
+        except (TimeoutError,urllib.error.URLError):
+            if attempt==2:raise
+        time.sleep(2**(attempt+1))
+def pick(d,*ks):
+    return next((d[k] for k in ks if k in d and d[k] not in (None,"")),None)
+def number(x):
+    if x in (None,""):return None
+    try:v=float(x)
+    except (ValueError,TypeError):return None
+    return v if math.isfinite(v) else None
+def license_class(v):
+    s=str(v or "").lower().strip().rstrip("/")
+    if s in ("cc0_1_0","cc0","creative commons cc0") or "creativecommons.org/publicdomain/zero/1.0" in s:return "CC0-1.0"
+    if s in ("cc_by_4_0","cc-by-4.0","cc by 4.0") or "creativecommons.org/licenses/by/4.0" in s:return "CC-BY-4.0"
+    if s in ("cc_by_nc_4_0","cc-by-nc-4.0","cc by-nc 4.0") or "creativecommons.org/licenses/by-nc/4.0" in s:return "CC-BY-NC-4.0"
+    return "UNKNOWN"
+def cells(lon,lat):
+    x,y=number(lon),number(lat)
+    if x is None or y is None:return None
+    require(-180<=x<=180 and -90<=y<=90,"invalid coordinate")
+    # Coarse present-day 1-degree index; no precise coordinates exported.
+    return [min(179,math.floor(x)),min(89,math.floor(y))]
+def overlaps(a,b,lo,hi):return a<=hi and b>=lo
+def contained(a,b,lo,hi):return a>=lo and b<=hi
+def age_probe(a,b):
+    mid=(a+b)/2
+    # Closed intervals: boundary contact is possible, not necessarily exact date.
+    require(overlaps(a,b,mid,mid) and contained(a,b,a,b) and not overlaps(a,b,b+1,b+2),"interval predicate failure")
+    return 3
+def pbdb(group,out):
+    conf=CFG["pbdb"]
+    q=urllib.parse.urlencode({"base_name":group,"show":"coords,ref","vocab":"pbdb","datainfo":"","rowcount":"","limit":conf["limit"]})
+    d,receipt=fetch(conf["endpoint"]+"?"+q)
+    records=d.get("records",[])
+    require(0<len(records)<=conf["limit"],"empty or oversized fossil result")
+    # Live response declarations override historical references; preserve exact declaration.
+    lic=pick(d,"data_license","license");url=pick(d,"license_url","data_license_url")
+    klass=license_class(url) if url else license_class(lic)
+    allowed=klass in ("CC0-1.0","CC-BY-4.0")
+    require(allowed,"unrecognized live PBDB license: "+str((lic,url,list(d))))
+    rows=[];seen=set();skipped=0
+    for r in records:
+        oid=str(pick(r,"occurrence_no","oid","occurrence_id") or "")
+        require(oid and oid not in seen,"missing or duplicate occurrence ID");seen.add(oid)
+        lo=number(pick(r,"min_ma","lag"));hi=number(pick(r,"max_ma","eag"))
+        if lo is None or hi is None or not 0<=lo<=hi<=4600:skipped+=1;continue
+        name=pick(r,"accepted_name","identified_name","tna","nam")
+        require(bool(name),"missing taxon")
+        ref=pick(r,"reference_no","reference_id","rid")
+        cell=cells(pick(r,"lng","lon"),pick(r,"lat"))
+        rows.append({"source":"PBDB","id":oid,"group":group,"accepted_name":name,"identified_name":pick(r,"identified_name","tna"),"accepted_rank":pick(r,"accepted_rank","rnk"),"accepted_taxon_id":pick(r,"accepted_no","tid"),"collection_id":pick(r,"collection_no","cid"),"reference_id":ref,"reference_text":pick(r,"primary_reference","reference","ref"),"min_ma":lo,"max_ma":hi,"early_interval":pick(r,"early_interval","oei"),"late_interval":pick(r,"late_interval","oli"),"present_day_cell_1deg":cell,"license":klass,"evidence_class":"published_fossil_occurrence_age_interval","age_checks":age_probe(lo,hi)})
+    require(len(rows)>=max(1,int(.8*len(records))),"too few valid fossil records")
+    # Count interval intersections, never sum these as disjoint diversity or infer absence.
+    windows=[(0,2.58),(2.58,23.03),(23.03,66),(66,252),(252,541)]
+    stats=[{"min_ma":lo,"max_ma":hi,"possible_overlap":sum(overlaps(r["min_ma"],r["max_ma"],lo,hi) for r in rows),"fully_contained":sum(contained(r["min_ma"],r["max_ma"],lo,hi) for r in rows)} for lo,hi in windows]
+    dump(out/"records.json",rows)
+    return {"source":"pbdb-"+group.lower(),"status":"PASS_EXECUTION","receipt":receipt,"live_license":{"declaration":lic,"url":url,"classification":klass},"query_group":group,"returned":len(records),"admitted":len(rows),"excluded_invalid_age":skipped,"references_present":sum(r["reference_id"] is not None for r in rows),"geographic_cells_present":sum(r["present_day_cell_1deg"] is not None for r in rows),"distinct_accepted_names":len({r["accepted_name"] for r in rows}),"age_checks":sum(r["age_checks"] for r in rows),"youngest_bound_ma":min(r["min_ma"] for r in rows),"oldest_bound_ma":max(r["max_ma"] for r in rows),"interval_windows":stats,"scope":"bounded returned records, not species duration, diversity estimate or complete fossil history"}
+def gbif(out):
+    conf=CFG["gbif"];rows=[];seen=set();datasets={};queries=[];excluded=collections.Counter();liccounts=collections.Counter()
+    for species in conf["species"]:
+        # Resolve accepted species identity before search, no fuzzy taxon substitution.
+        match,mr=fetch("https://api.gbif.org/v1/species/match?"+urllib.parse.urlencode({"name":species,"strict":"true"}))
+        key=match.get("usageKey");require(key and match.get("matchType")=="EXACT" and match.get("rank")=="SPECIES","taxon identity unresolved")
+        params={"taxonKey":key,"country":conf["country"],"year":conf["year"],"hasCoordinate":"true","hasGeospatialIssue":"false","occurrenceStatus":"PRESENT","limit":conf["limit"]}
+        d,receipt=fetch(conf["endpoint"]+"?"+urllib.parse.urlencode(params))
+        found=d.get("results",[]);require(0<len(found)<=conf["limit"],"empty or oversized GBIF result")
+        queries.append({"species":species,"taxon_key":key,"match_receipt":mr,"receipt":receipt,"returned":len(found),"provider_match_count":d.get("count"),"end_of_records":d.get("endOfRecords")})
+        for r in found:
+            oid=str(r.get("key") or r.get("gbifID") or "")
+            require(oid and oid not in seen,"missing or duplicate GBIF ID");seen.add(oid)
+            lc=license_class(r.get("license"));liccounts[lc]+=1
+            if lc not in ("CC0-1.0","CC-BY-4.0"):excluded["license_"+lc]+=1;continue
+            dk=r.get("datasetKey")
+            if not dk:excluded["missing_dataset"]+=1;continue
+            if dk not in datasets:
+                meta,dr=fetch("https://api.gbif.org/v1/dataset/"+urllib.parse.quote(dk,safe=""))
+                require(meta.get("key")==dk,"dataset identity mismatch")
+                datasets[dk]={"key":dk,"title":meta.get("title"),"doi":meta.get("doi"),"citation":(meta.get("citation") or {}).get("text") if isinstance(meta.get("citation"),dict) else meta.get("citation"),"license_raw":meta.get("license"),"license":license_class(meta.get("license")),"receipt":dr}
+            m=datasets[dk]
+            if m["license"]!=lc:excluded["dataset_license_mismatch"]+=1;continue
+            cell=cells(r.get("decimalLongitude"),r.get("decimalLatitude"));year=r.get("year")
+            if cell is None or not isinstance(year,int) or not 2020<=year<=2022 or r.get("countryCode")!="US" or r.get("occurrenceStatus")!="PRESENT":excluded["invalid_scope"]+=1;continue
+            if r.get("speciesKey")!=key and r.get("taxonKey")!=key:excluded["taxon_mismatch"]+=1;continue
+            unc=number(r.get("coordinateUncertaintyInMeters"))
+            if unc is not None and unc<0:excluded["negative_uncertainty"]+=1;continue
+            rows.append({"source":"GBIF","id":oid,"species":species,"taxon_key":key,"dataset_key":dk,"license":lc,"year":year,"basis_of_record":r.get("basisOfRecord"),"taxonomic_status":r.get("taxonomicStatus"),"coordinate_uncertainty_m":unc,"coordinate_precision_deg":number(r.get("coordinatePrecision")),"present_day_cell_1deg":cell,"issues":r.get("issues",[]),"evidence_class":"reported_modern_occurrence","citation_url":"https://www.gbif.org/occurrence/"+oid})
+    require(rows and {r["species"] for r in rows}==set(conf["species"]),"no licensed admitted data for one or more species")
+    require(len(rows)+sum(excluded.values())==sum(q["returned"] for q in queries),"record accounting mismatch")
+    dump(out/"records.json",rows);dump(out/"datasets.json",datasets)
+    return {"source":"gbif","status":"PASS_EXECUTION","queries":queries,"returned":sum(q["returned"] for q in queries),"admitted":len(rows),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"dataset_count":len(datasets),"datasets":list(datasets.values()),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"uncertainty_known":sum(r["coordinate_uncertainty_m"] is not None for r in rows),"uncertainty_unknown":sum(r["coordinate_uncertainty_m"] is None for r in rows),"coarse_cells":len({tuple(r["present_day_cell_1deg"]) for r in rows}),"scope":"API sample only, not population abundance, range completeness, survey absence, or precise geographic location"}
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--source",choices=["trilobita","cetacea","gbif"],required=True);p.add_argument("--output",required=True);a=p.parse_args()
+    out=Path(a.output);out.mkdir(parents=True,exist_ok=True)
+    r=gbif(out) if a.source=="gbif" else pbdb(a.source.capitalize(),out)
+    r["peak_rss_kib"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    dump(out/"result.json",r);print("BIO_RESULT "+json.dumps(r,sort_keys=True),flush=True)
+if __name__=="__main__":main()

@@ -1,0 +1,27 @@
+{
+  "pbdb": {
+    "endpoint": "https://paleobiodb.org/data1.2/occs/list.json",
+    "groups": [
+      "Trilobita",
+      "Cetacea"
+    ],
+    "limit": 100,
+    "documentation": "https://paleobiodb.org/data1.2/occs/list_doc.html",
+    "citation": "Peters and McClennen (2016), The Paleobiology Database application programming interface, doi:10.1017/pab.2015.39; record references and access date retained",
+    "terms_policy": "read response data_license and license_url; accept CC0 or CC BY 4.0 only for bounded research, preserve attribution, unknown declarations held; no blanket rights claim"
+  },
+  "gbif": {
+    "endpoint": "https://api.gbif.org/v1/occurrence/search",
+    "species": [
+      "Anas platyrhynchos",
+      "Corvus corax"
+    ],
+    "country": "US",
+    "year": "2020,2022",
+    "limit": 30,
+    "documentation": "https://techdocs.gbif.org/en/openapi/v1/occurrence",
+    "terms": "https://www.gbif.org/terms/data-user",
+    "citation": "https://www.gbif.org/citation-guidelines",
+    "policy": "record and dataset license must match and be CC0 or CC BY 4.0 for admitted research subset; NC/unknown/mismatch excluded; no multimedia, names of observers, raw coordinates or raw source responses published; no occurrence-download DOI claimed"
+  }
+}

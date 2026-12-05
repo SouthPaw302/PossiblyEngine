@@ -1,0 +1,50 @@
+name: Step 21 evolutionary and biological dataset intake
+on:
+  push:
+    branches: [main]
+    paths: ['research/biology/*.py','research/biology/sources.json','.github/workflows/step-21-biology.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [trilobita,cetacea,gbif]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python research/biology/intake.py --source "${{ matrix.source }}" --output "out/biology/${{ matrix.source }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: biology-${{ matrix.source }}
+          path: out/biology/${{ matrix.source }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: intake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: biology-*
+          path: out/biology
+      - run: python research/biology/aggregate.py out/biology
+      - uses: actions/upload-artifact@v4
+        with:
+          name: biology-comparison
+          path: out/biology/comparison.json
+          retention-days: 7
