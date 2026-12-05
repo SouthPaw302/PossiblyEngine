@@ -1,0 +1,68 @@
+name: Step 6 remediation qualification
+on:
+  push:
+    paths:
+      - '.github/workflows/step-6-remediation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: baseline
+            py: '3.13'
+            deps: 'numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 z3-solver==4.15.4.0'
+            test: 'python research/experiments/integration.py; python research/experiments/exact_solver.py'
+          - group: catalogue
+            py: '3.11'
+            deps: 'numpy==1.26.4 duckdb==1.2.2 pyarrow==23.0.1'
+            test: 'python research/external/compare.py catalogue'
+          - group: geometry
+            py: '3.11'
+            deps: 'numpy==1.26.4 usd-core==25.11 trimesh==4.6.8'
+            test: 'python research/external/compare.py geometry'
+          - group: rendering
+            py: '3.11'
+            deps: 'numpy==1.26.4 mitsuba==3.6.4 Pillow==13.0.0'
+            test: 'python research/external/compare.py rendering'
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.py }}
+      - name: Install patched research candidates and replay
+        run: |
+          python -m venv .audit-venv
+          source .audit-venv/bin/activate
+          mkdir -p audit-output out
+          python -m pip install --report audit-output/install-report.json ${{ matrix.deps }}
+          python -m pip check
+          python research/licenses/audit.py packages
+          python -m pip freeze > audit-output/requirements-resolved.txt
+          ${{ matrix.test }}
+      - name: Require successful advisory query with no known findings
+        run: |
+          python -m pip install pip-audit
+          pip-audit -r audit-output/requirements-resolved.txt --no-deps --disable-pip --format json --output audit-output/vulnerabilities.json
+          python - <<'PY'
+          import json
+          d=json.load(open('audit-output/vulnerabilities.json'))
+          assert d.get('dependencies') and not any(p.get('vulns') or p.get('skip_reason') for p in d['dependencies'])
+          print('STEP6_REMEDIATED='+json.dumps({'dependencies':len(d['dependencies']),'findings':0,'skipped':0}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step6-remediation-${{ matrix.group }}
+          path: audit-output/
