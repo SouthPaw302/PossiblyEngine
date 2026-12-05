@@ -1,74 +1,143 @@
 {
-  "schema": "possibly.drive.inventory.summary.v1",
-  "date": "2026-12-04",
-  "status": "partial_recursive_coverage",
-  "counting": "47 explicitly listed priority folders, direct-child file metadata, no page cursor outstanding in those listings. Counts include archive copies, not unique contents. Reported size includes native document metadata. No file bytes copied.",
+  "schema": "possibly.drive.inventory.summary.v2",
+  "date": "2026-12-05",
+  "status": "verified_recursive_project_inventory",
+  "scope": "Identified relevant project archive roots, not the entire Google account. Canonical production-brain folders encountered in traversal. Related additional empty archive checked. No source files moved, deleted or copied.",
   "totals": {
-    "folders": 47,
-    "files": 282,
-    "reported_bytes": 4323722553
+    "folders": 466,
+    "files": 2648,
+    "reported_bytes": 31466724816
   },
-  "groups": [
-    {
-      "group": "Alchul",
-      "folders": 13,
-      "files": 97,
-      "reported_bytes": 165195110
+  "groups": {
+    "Additional AIVideoEdit archive": {
+      "folders": 1,
+      "files": 0,
+      "bytes": 0
     },
-    {
-      "group": "GodRender",
-      "folders": 6,
-      "files": 37,
-      "reported_bytes": 172375670
+    "GodRender": {
+      "folders": 63,
+      "files": 374,
+      "bytes": 4806324502
     },
-    {
-      "group": "AIVideoEdit",
+    "AIVideoEdit": {
+      "folders": 290,
+      "files": 1561,
+      "bytes": 21466018320
+    },
+    "Alchul": {
+      "folders": 66,
+      "files": 444,
+      "bytes": 819254968
+    },
+    "Libertas0": {
       "folders": 8,
       "files": 11,
-      "reported_bytes": 260645050
+      "bytes": 231161918
     },
-    {
-      "group": "Scientific reconstruction",
-      "folders": 17,
-      "files": 127,
-      "reported_bytes": 3667835006
+    "Atlas archive": {
+      "folders": 23,
+      "files": 142,
+      "bytes": 3206309828
     },
-    {
-      "group": "NeuralMesh",
-      "folders": 1,
-      "files": 2,
-      "reported_bytes": 3301376
+    "Alchul transfer": {
+      "folders": 2,
+      "files": 29,
+      "bytes": 181048083
     },
-    {
-      "group": "ONNX staging",
+    "Atlas research": {
+      "folders": 8,
+      "files": 64,
+      "bytes": 537218536
+    },
+    "ONNX staging": {
       "folders": 1,
       "files": 7,
-      "reported_bytes": 50893594
+      "bytes": 50893594
     },
-    {
-      "group": "World concept",
+    "World concepts": {
       "folders": 1,
       "files": 1,
-      "reported_bytes": 3476747
+      "bytes": 3476747
+    },
+    "Engine atlas": {
+      "folders": 1,
+      "files": 9,
+      "bytes": 2322849
+    },
+    "NeuralMesh": {
+      "folders": 1,
+      "files": 2,
+      "bytes": 3301376
+    },
+    "Alchul desktop": {
+      "folders": 1,
+      "files": 4,
+      "bytes": 159394095
     }
-  ],
-  "checks": {
-    "direct_permission_samples": 8,
-    "owner_only_reported": 8,
-    "full_permissions_audit": false,
-    "binary_sha256_cross_reference": "one existing geometry asset checksum matches repository provenance"
   },
-  "constraints": [
-    "Legacy search omits some binary assets and databases; mounted Drive recursive listing not supported.",
-    "Deep production and reconstruction branches remain to be traversed using direct listings.",
-    "No private asset identifiers, paths, media, model bytes, databases, or links published.",
-    "No redistribution clearance; default to private/hold."
-  ],
-  "candidate_reuse": [
-    "Geometry and materials: six source packages, 40 PBR texture images in two batches; Godot-ready packages.",
-    "Cinematic pipeline: source media, effect receipts, rendered proofs and delivery packages; rejected/unreviewed media must not be treated as accepted.",
-    "Scientific reconstruction: structured observations, decoder checkpoints, statistical controls, native render outputs and provenance; use only authorized private adapters and applicable dataset terms.",
-    "Persistent knowledge: two SQLite files confirmed by metadata only; do not copy raw personal memory into public engine.",
-    "Audio processing: staged ONNX input archives, not additional model weights."
+  "access": {
+    "not_shared": 2535,
+    "anyone_access": 112,
+    "restricted_shared": 1
+  },
+  "checks": {
+    "folder_pages": 466,
+    "remaining_folder_queue": 0,
+    "folder_errors": 0,
+    "missing_size": 0,
+    "missing_modified": 0,
+    "missing_locator": 0,
+    "remaining_metadata_queue": 0,
+    "metadata_errors": 0,
+    "direct_metadata_records": 115,
+    "sha256_provider_records": 114,
+    "md5_provider_records": 114,
+    "confirmed_duplicate_hash_groups": 19,
+    "confirmed_duplicate_file_entries": 39,
+    "confirmed_redundant_copies": 20,
+    "candidate_same_size_groups": 191,
+    "candidate_same_size_files": 507,
+    "changed_sizes_between_listing_and_metadata": 1
+  },
+  "mime_types": {
+    "application/zip": 281,
+    "image/gif": 52,
+    "image/png": 825,
+    "video/mp4": 565,
+    "application/vnd.google-apps.document": 22,
+    "text/plain": 29,
+    "application/octet-stream": 93,
+    "application/x-zip": 9,
+    "image/jpeg": 332,
+    "application/json": 225,
+    "application/x-msdos-program": 1,
+    "application/vnd.google-apps.vid": 3,
+    "application/vnd.google-apps.presentation": 10,
+    "text/x-shellscript": 1,
+    "text/markdown": 57,
+    "audio/mpeg": 7,
+    "text/x-python": 34,
+    "text/csv": 14,
+    "audio/wav": 16,
+    "audio/x-wav": 6,
+    "application/x-zip-compressed": 4,
+    "audio/mp4": 1,
+    "application/vnd.google-apps.spreadsheet": 1,
+    "audio/webm": 3,
+    "application/gzip": 9,
+    "application/x-hdf5": 12,
+    "model/gltf-binary": 24,
+    "application/x-gzip": 5,
+    "text/tab-separated-values": 3,
+    "audio/x-flac": 2,
+    "application/pdf": 1,
+    "text/html": 1
+  },
+  "limitations": [
+    "Drive metadata snapshot collected over multiple calls; one live file changed size between listing and metadata.",
+    "File count is unique by Drive ID, not by content. Equal-size groups are candidate duplicates only. 114 provider checksums sampled; full byte verification and content-level deduplication at import.",
+    "Access is a technical classification, not licensing or approval to redistribute. License clearance remains Step 6.",
+    "File-level manifest with IDs, paths, dates, MIME, sizes, URLs and observed permission roles retained on the user-facing asset index; no original bytes or file locators published in this public repo.",
+    "Archive contents are not recursively unpacked; embedded files are not counted."
   ]
 }

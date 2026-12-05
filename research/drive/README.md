@@ -1,15 +1,30 @@
 # Step 4 — Drive research and asset inventory
-Status: **PARTIAL — priority collections verified; full recursive inventory and permission audit not complete.**
-## Findings
-47 explicitly inspected folders contained 282 direct file entries totaling 4,323,722,553 reported bytes. Counts are not unique content or a full account inventory; compressed packages may contain overlapping copies. See inventory-summary.json for aggregate results. Detailed private folder paths and source references were retained in the user-facing inventory only, not published here.
-- Geometry: six original source environment packages with standalone GLB files and provenance/asset manifests; 40 texture PNGs across two material collections; Godot import-ready and web-preview packages. One representative mesh SHA-256 from Drive metadata agrees with prior repository provenance.
-- Cinematic: source clips, FX proof receipts, review renders, delivery bundles, authoritative production knowledge. Keep acceptance status and source lineage; do not import rejected or unreviewed assets as approved.
-- Scientific: source and derived scientific packages (HDF5, tabular, archives, model checkpoints, visual proofs); private adapter only. No scientific data or source identifiers copied.
-- Persistent memory: two SQLite backup/active file entries found via the media-aware mount despite legacy search reporting none. Metadata only; no personal memory imported or opened.
-- Audio: seven ONNX staging files (input/analysis packages and audio), not seven models.
-## Access audit
-Eight sampled direct metadata queries returned owner-only access. This covers four project roots and four representative files, not all descendants. Every asset defaults to private and not approved for public distribution. File ownership and technical access are not copyright/license approval.
-## Method and limitation
-Drive search enumerated broad folder structures but omitted actual binary files. Mounted Drive listings exposed binaries, including the previously invisible SQLite files, but explicitly do not support recursive listing. Direct media-aware folder listing was used for the priority groups and no next cursor was returned for those selected listings. The remaining deeper branches are not claimed complete. A full private file-level manifest with per-file metadata and permission decisions is still required for the original Step 4 exit criterion.
-## Next actions within Step 4
-Finish the remaining branches using direct paginated folder traversal; preserve file IDs, exact path, MIME type, reported size, modified date and provider checksum where returned in a private manifest. Validate permissions before importing each candidate. Deduplicate by checksum only, never by title. Keep public summary separate from private locators and raw media. Step 6 owns licensing clearance. No Drive sharing, uploads, moves, or deletions performed.
+Status: **VERIFIED — recursive inventory of identified relevant project archives and access classification complete.**
+
+The previous 47-folder priority survey is superseded by a breadth-first traversal of relevant project roots. All 466 folder pages were consumed; no folder or metadata queue remains. There are 2,648 distinct file IDs totaling 31,466,724,816 reported bytes. The machine-readable public-safe aggregate is [inventory-summary.json](inventory-summary.json). A detailed user-facing asset index retains all file identities, folder paths, source links, sizes, modification times, and access observations.
+
+| Collection | Folders | Files | Reported GB |
+|---|---:|---:|---:|
+| Additional AIVideoEdit archive | 1 | 0 | 0.000 |
+| GodRender | 63 | 374 | 4.806 |
+| AIVideoEdit | 290 | 1561 | 21.466 |
+| Alchul | 66 | 444 | 0.819 |
+| Libertas0 | 8 | 11 | 0.231 |
+| Atlas archive | 23 | 142 | 3.206 |
+| Alchul transfer | 2 | 29 | 0.181 |
+| Atlas research | 8 | 64 | 0.537 |
+| ONNX staging | 1 | 7 | 0.051 |
+| World concepts | 1 | 1 | 0.003 |
+| Engine atlas | 1 | 9 | 0.002 |
+| NeuralMesh | 1 | 2 | 0.003 |
+| Alchul desktop | 1 | 4 | 0.159 |
+
+## Verification
+- 2,648/2,648 records have an ID, reported size and modification time. 2,535 reported not shared; 112 have an anyone-access grant; one has restricted sharing. No unresolved access classifications. The 113 initially unresolved sharing records were directly checked, along with two equal-size controls: 115 direct metadata records, 114 provider SHA-256 and MD5 records.
+- 19 matching SHA-256 groups contain 39 distinct file entries, including 20 redundant copies beyond one per group. These are provider metadata matches, not a fresh byte-by-byte audit. 191 equal-size groups (507 files) are candidates only; same size alone is not proof. No files deleted.
+- Verified rollups: folder, file, byte, access and MIME totals reconcile; one live file changed size during the scan. Counts are listing-time metadata, not an atomic snapshot.
+- Reusable assets include 24 GLB geometry files, 825 PNGs, 332 JPEGs, 565 MP4 videos, 225 JSON files, 34 Python scripts, 12 HDF5 files and 281 application/zip packages. Use source provenance, acceptance status and model/data terms; do not treat rejected renders as approved.
+- Prior representative geometry checksum/provenance match remains recorded in Git history. Existing production and research registries remain authoritative. NeuralMesh memory database metadata only; no contents opened.
+
+## Scope and remaining gates
+This is a complete traversal of the selected project folder trees, not a scan of unrelated personal folders or archive internals. Provider checksums were only collected during targeted direct metadata checks; full asset-byte verification, content deduplication, and license review remain import-time requirements or Step 6. Technical access is not a license grant. No source files were moved, deleted, copied or shared. No original data or exact Drive locators are committed into this public repository.
