@@ -8,4 +8,4 @@ Build on Step 8 finite exact search, Step 5 numerical/physics/interchange compar
 - **Physical simulation:** 2D periodic constant-speed linear wave equation, centered second-order spatial/time differences, zero initial velocity, known sinusoidal eigenmode. Check CFL stability, exact discrete dispersion replay and analytic continuum convergence at three resolutions (32,64,128). No claim of full fluid, quantum, gravitational, nonlinear or coupled physics. Reuse Step 5 separate orbital comparisons, do not repeat them.
 - Four CPU workers and independent aggregate. Exact deterministic integer generation and numerical wave tolerances are deliberately distinct. Source arrays and receipts retained in time-limited artifacts, compact result logs, no external data or new models. Dependency versions pinned; release review still required. No new phases.
 
-Status: submitted for live runner verification. Step 24 not initiated.
+Status: VERIFIED bounded research in run 47507520145; all five jobs passed. See EVIDENCE.md and results.json. Step 24 next, not initiated.
