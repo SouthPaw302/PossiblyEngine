@@ -14,7 +14,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 10 | HYG stellar catalogue | VERIFIED bounded experiment: 119626 source rows, 109400 usable positions, 1900 within 20 pc, 224 of these magnitude <=6; run 47422269811. |
 | 11 | NASA exoplanet catalogue | VERIFIED bounded experiment: 128 planet records, 74 hosts, 121 semi-major axes available; run 47422269811. |
 | 12 | Native Godot rendering | VERIFIED: synthetic headless state consumer and real HYG catalogue graphical capture (1900 markers, 960x540, nonblank check); run 47422269811. Interactive UI not built. |
-| 13 | GodRender cinematic integration | PENDING: integrate state-driven camera/scene into authoritative renderer and verify actual output. |
+| 13 | GodRender cinematic integration | VERIFIED bounded synthetic native bridge: 48 decoded frames, 640x360, 24 fps, 2.0 s, max derived marker error 0.9401 px, run 47483523630; no FX or director approval. |
 | 14 | MiniLM model benchmark | VERIFIED bounded ranking smoke: warm batch 5.603 ms, pinned weight SHA-256, run 47420587849. |
 | 15 | Visual embedding models | PENDING: CPU inference, measured resource use and ranking tests. |
 | 16 | Mathematical specialist models | PENDING: compare with deterministic solvers on held-out problems. |
@@ -36,4 +36,4 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **13**. Next unstarted rendering integration: **13**. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **15**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.

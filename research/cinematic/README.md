@@ -7,4 +7,4 @@ Coordinate mapping is the right-handed orthonormal transform [x,z,-y], arbitrary
 
 The CPU workflow records wall time and peak RSS, exact Python distributions, system package versions, FFmpeg configuration and license, Godot version and archive SHA-256, and package license metadata. Godot MIT and third-party notices, OpenCV Apache-2.0 plus bundled libraries, NumPy/SciPy BSD, Pillow HPND, FFmpeg build-dependent LGPL/GPL (libx264), Mesa and Xvfb notices require review before distribution. GodRender is first-party owner-authorized for research use; no repository-wide license asserted. System packages and action tags are not immutable hashes; Godot download hash is recorded, not pre-authorized. No release or security clearance inferred.
 
-Status: **implementation of bounded experiment submitted; CI and evidence review pending**. Roadmap Step 13 remains pending until an actual passing run is verified. Steps 9 and 14 unchanged.
+Status: **VERIFIED bounded synthetic native integration**, run 47483523630. See [EVIDENCE.md](EVIDENCE.md) for logged metrics and limitations. Steps 9 and 14 unchanged.
