@@ -1,0 +1,36 @@
+{
+  "coco": {
+    "repository": "LibreYOLO/coco2017",
+    "revision": "0fd5d13def671852e24a2acba2eb21e4660d6aaa",
+    "path": "instances_val2017.json",
+    "sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f",
+    "bytes": 19987840,
+    "independent_mirror": "https://huggingface.co/datasets/merve/coco/blob/main/annotations/instances_val2017.json",
+    "terms": "https://cocodataset.org/dataset/termsofuse.htm",
+    "annotation_license": "CC-BY-4.0",
+    "images": "held; no image bytes accessed"
+  },
+  "objaverse": {
+    "repository": "allenai/objaverse",
+    "revision": "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8",
+    "shard": "000-000",
+    "metadata_sha256": "299a60db6dad62e8aba63abb41c8ed41da10bbd77618632b1b5962e77f0a5318",
+    "terms": "https://huggingface.co/datasets/allenai/objaverse/blob/556637099bf4fa79ea7b239d0d9c328b8a2e9ac8/README.md",
+    "collection_license": "ODC-BY-1.0",
+    "object_licenses": [
+      "cc0",
+      "by"
+    ],
+    "max_mesh_bytes": 5000000,
+    "max_face_count": 30000,
+    "requested_meshes": 2,
+    "max_candidates": 80
+  },
+  "shapenet": {
+    "repository": "ShapeNet/ShapeNetCore",
+    "terms": "https://huggingface.co/datasets/ShapeNet/ShapeNetCore",
+    "access": "gated; explicit owner authorization and approval required",
+    "scope": "noncommercial research and education only; no automatic acceptance or mirror bypass",
+    "disposition": "HOLD_NO_ASSET_ACCESS"
+  }
+}
