@@ -1,0 +1,63 @@
+name: Step 16 mathematical specialist CPU comparison
+on:
+  push:
+    branches: [main]
+    paths: ['research/math/*.py','.github/workflows/step-16-math.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {role: exact, shard: 0}
+          - {role: math, shard: 0}
+          - {role: math, shard: 1}
+          - {role: coding, shard: 0}
+          - {role: coding, shard: 1}
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install bounded CPU profile
+        run: |
+          python -m pip install numpy==1.26.4 scipy==1.13.1 sympy==1.14.0 z3-solver==4.15.4.0 onnxruntime==1.21.0 huggingface_hub==0.36.2 tokenizers==0.21.1
+          mkdir -p "out/math/${{ matrix.role }}-${{ matrix.shard }}"
+          python -m pip freeze > "out/math/${{ matrix.role }}-${{ matrix.shard }}/requirements.txt"
+          lscpu > "out/math/${{ matrix.role }}-${{ matrix.shard }}/cpu.txt"
+      - name: Execute exact solver or locked neural inference
+        run: python research/math/benchmark.py --role "${{ matrix.role }}" --shard "${{ matrix.shard }}" --output "out/math/${{ matrix.role }}-${{ matrix.shard }}" --cache "$RUNNER_TEMP/hf"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: math-${{ matrix.role }}-${{ matrix.shard }}
+          path: out/math/${{ matrix.role }}-${{ matrix.shard }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: math-*
+          path: out/math
+      - run: python research/math/aggregate.py out/math
+      - uses: actions/upload-artifact@v4
+        with:
+          name: math-comparison
+          path: out/math/comparison.json
+          retention-days: 7
