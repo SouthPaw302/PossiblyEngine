@@ -1,0 +1,2243 @@
+{
+  "schema": "possibly.license-audit.v1",
+  "historical_run": 47482361234,
+  "remediation_run": 47482474635,
+  "source_commit": "52cf8f3743c5fb044cb5512e181532dba3e1794c",
+  "original": [
+    {
+      "group": "baseline",
+      "job_id": 145556024493,
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "2.3.5",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2025, NumPy Developers.\n All rights reserved.\n\n Redistribution and use in source and binary forms, wi",
+          "notices": 4
+        },
+        {
+          "name": "pillow",
+          "version": "12.3.0",
+          "license_expression": "MIT-CMU",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "pip",
+          "version": "26.2.2",
+          "license_expression": "MIT",
+          "classifiers": [],
+          "license": "",
+          "notices": 46
+        },
+        {
+          "name": "scipy",
+          "version": "1.17.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.\n All rights reserved.\n\n Redistribution and use in source",
+          "notices": 5
+        },
+        {
+          "name": "z3-solver",
+          "version": "4.15.4.0",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "MIT License",
+          "notices": 0
+        }
+      ],
+      "advisories": {
+        "dependencies": 4,
+        "findings": [
+          {
+            "name": "pillow",
+            "version": "12.3.0",
+            "vulns": [
+              {
+                "id": "PYSEC-2026-4327",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4328",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4326",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4339",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4340",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4343",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4334",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4337",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4341",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4330",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4338",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4335",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4336",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4331",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4332",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4329",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4333",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4342",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4363",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112895",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112400",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112897",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112395",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112404",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112899",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112900",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112893",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112891",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112390",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112401",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112391",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112894",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112406",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112399",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112892",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112393",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-96638",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-96640",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-96778",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "GHSA-78g4-xqwv-q3g8",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-128067",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-128066",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              }
+            ]
+          }
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "group": "models",
+      "job_id": 145556024561,
+      "packages": [
+        {
+          "name": "certifi",
+          "version": "2026.11.20",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+          ],
+          "license": "MPL-2.0",
+          "notices": 1
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.5.3",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "coloredlogs",
+          "version": "15.0.1",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "filelock",
+          "version": "4.3.3",
+          "license_expression": "MIT",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "flatbuffers",
+          "version": "25.12.19",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "Apache 2.0",
+          "notices": 0
+        },
+        {
+          "name": "fsspec",
+          "version": "2026.9.0",
+          "license_expression": "BSD-3-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "hf-xet",
+          "version": "1.8.0",
+          "license_expression": "Apache-2.0",
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "huggingface_hub",
+          "version": "0.36.2",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "Apache",
+          "notices": 1
+        },
+        {
+          "name": "humanfriendly",
+          "version": "10.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "idna",
+          "version": "3.21",
+          "license_expression": "BSD-3-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "mpmath",
+          "version": "1.3.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "BSD",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "onnxruntime",
+          "version": "1.21.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT License",
+          "notices": 1
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "license_expression": "Apache-2.0 OR BSD-2-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 7
+        },
+        {
+          "name": "pip",
+          "version": "25.0.1",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 5
+        },
+        {
+          "name": "protobuf",
+          "version": "7.36.2",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "3-Clause BSD License",
+          "notices": 1
+        },
+        {
+          "name": "PyYAML",
+          "version": "6.0.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "Apache-2.0",
+          "notices": 2
+        },
+        {
+          "name": "sympy",
+          "version": "1.14.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "BSD",
+          "notices": 3
+        },
+        {
+          "name": "tokenizers",
+          "version": "0.21.1",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "",
+          "notices": 0
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "MPL-2.0 AND MIT",
+          "notices": 1
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0",
+          "license_expression": "PSF-2.0",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "urllib3",
+          "version": "2.8.0",
+          "license_expression": "MIT",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        }
+      ],
+      "advisories": {
+        "dependencies": 22,
+        "findings": [],
+        "skipped": []
+      }
+    },
+    {
+      "group": "constraints",
+      "job_id": 145556024547,
+      "packages": [
+        {
+          "name": "absl-py",
+          "version": "2.5.1",
+          "license_expression": "Apache-2.0",
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "",
+          "notices": 2
+        },
+        {
+          "name": "immutabledict",
+          "version": "4.3.1",
+          "license_expression": "MIT",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "license_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+          "classifiers": [],
+          "license": "",
+          "notices": 20
+        },
+        {
+          "name": "ortools",
+          "version": "9.12.4544",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "Apache 2.0",
+          "notices": 1
+        },
+        {
+          "name": "pandas",
+          "version": "3.1.2",
+          "license_expression": "BSD-3-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 19
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "protobuf",
+          "version": "5.29.6",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "3-Clause BSD License",
+          "notices": 1
+        },
+        {
+          "name": "python-dateutil",
+          "version": "4.0.0",
+          "license_expression": "BSD-3-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 2
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "Apache-2.0",
+          "notices": 2
+        },
+        {
+          "name": "z3-solver",
+          "version": "4.15.4.0",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "MIT License",
+          "notices": 0
+        }
+      ],
+      "advisories": {
+        "dependencies": 9,
+        "findings": [],
+        "skipped": []
+      }
+    },
+    {
+      "group": "catalogue",
+      "job_id": 145556024657,
+      "packages": [
+        {
+          "name": "duckdb",
+          "version": "1.2.2",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "pyarrow",
+          "version": "19.0.1",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license": "Apache Software License",
+          "notices": 2
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        }
+      ],
+      "advisories": {
+        "dependencies": 3,
+        "findings": [
+          {
+            "name": "pyarrow",
+            "version": "19.0.1",
+            "vulns": [
+              {
+                "id": "PYSEC-2026-113",
+                "fix_versions": [
+                  "23.0.1"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-113",
+                "fix_versions": [
+                  "23.0.1"
+                ]
+              }
+            ]
+          }
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "group": "physics",
+      "job_id": 145556024488,
+      "packages": [
+        {
+          "name": "astropy",
+          "version": "7.0.1",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "BSD-3-Clause",
+          "notices": 1
+        },
+        {
+          "name": "astropy-iers-data",
+          "version": "0.2026.11.30.0.36.9",
+          "license_expression": "BSD-3-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "license_expression": "Apache-2.0 OR BSD-2-Clause",
+          "classifiers": [],
+          "license": "",
+          "notices": 7
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "pyerfa",
+          "version": "2.0.1.5",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "BSD 3-Clause License",
+          "notices": 1
+        },
+        {
+          "name": "PyYAML",
+          "version": "6.0.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "rebound",
+          "version": "4.4.7",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)"
+          ],
+          "license": "GPL",
+          "notices": 1
+        },
+        {
+          "name": "scipy",
+          "version": "1.13.1",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2001-2002 Enthought, Inc. 2003-2024, SciPy Developers.\nAll rights reserved.\n\nRedistribution and use in sou",
+          "notices": 5
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        }
+      ],
+      "advisories": {
+        "dependencies": 8,
+        "findings": [],
+        "skipped": []
+      }
+    },
+    {
+      "group": "geometry",
+      "job_id": 145556024494,
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        },
+        {
+          "name": "trimesh",
+          "version": "4.6.8",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "The MIT License (MIT)\n\nCopyright (c) 2023 Michael Dawson-Haggerty\n\nPermission is hereby granted, free of charge, to any ",
+          "notices": 1
+        },
+        {
+          "name": "usd-core",
+          "version": "25.5",
+          "license_expression": null,
+          "classifiers": [
+            "License :: Other/Proprietary License"
+          ],
+          "license": "",
+          "notices": 1
+        }
+      ],
+      "advisories": {
+        "dependencies": 3,
+        "findings": [
+          {
+            "name": "usd-core",
+            "version": "25.5",
+            "vulns": [
+              {
+                "id": "GHSA-grjp-54v3-c442",
+                "fix_versions": [
+                  "25.11"
+                ]
+              }
+            ]
+          }
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "group": "rendering",
+      "job_id": 145556024656,
+      "packages": [
+        {
+          "name": "drjit",
+          "version": "1.0.5",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "mitsuba",
+          "version": "3.6.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "pillow",
+          "version": "11.2.1",
+          "license_expression": "MIT-CMU",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        }
+      ],
+      "advisories": {
+        "dependencies": 4,
+        "findings": [
+          {
+            "name": "pillow",
+            "version": "11.2.1",
+            "vulns": [
+              {
+                "id": "PYSEC-2025-61",
+                "fix_versions": [
+                  "11.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2025-61",
+                "fix_versions": [
+                  "11.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2249",
+                "fix_versions": [
+                  "12.1.1"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2250",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-165",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2251",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2874",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2252",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-165",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2250",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2253",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2251",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2255",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2257",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2256",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2254",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2252",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2249",
+                "fix_versions": [
+                  "12.1.1"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2874",
+                "fix_versions": [
+                  "12.2.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3453",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3451",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3493",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2254",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2253",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2256",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-2255",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3454",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3451",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3494",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3495",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3496",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3453",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3454",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3495",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3496",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3494",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-3493",
+                "fix_versions": [
+                  "12.3.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4327",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4326",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4339",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4340",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4343",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4334",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4337",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4341",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4330",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4338",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4335",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4336",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4331",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4332",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4329",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4342",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "PYSEC-2026-4363",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112895",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112400",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112897",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112395",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112404",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112899",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112900",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112893",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112891",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112390",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112401",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112391",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112894",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112406",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112399",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112892",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-112393",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-96638",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-96640",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-96778",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "GHSA-78g4-xqwv-q3g8",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-128067",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              },
+              {
+                "id": "CVE-2026-128066",
+                "fix_versions": [
+                  "13.0.0"
+                ]
+              }
+            ]
+          }
+        ],
+        "skipped": []
+      }
+    }
+  ],
+  "remediated": [
+    {
+      "group": "baseline",
+      "job_id": 145556384170,
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "2.3.5",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2025, NumPy Developers.\n All rights reserved.\n\n Redistribution and use in source and binary forms, wi",
+          "notices": 4
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "license_expression": "MIT-CMU",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "pip",
+          "version": "26.2.2",
+          "license_expression": "MIT",
+          "classifiers": [],
+          "license": "",
+          "notices": 46
+        },
+        {
+          "name": "scipy",
+          "version": "1.17.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.\n All rights reserved.\n\n Redistribution and use in source",
+          "notices": 5
+        },
+        {
+          "name": "z3-solver",
+          "version": "4.15.4.0",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "MIT License",
+          "notices": 0
+        }
+      ],
+      "advisories": {
+        "dependencies": 4,
+        "findings": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "group": "catalogue",
+      "job_id": 145556384134,
+      "packages": [
+        {
+          "name": "duckdb",
+          "version": "1.2.2",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "pyarrow",
+          "version": "23.0.1",
+          "license_expression": "Apache-2.0",
+          "classifiers": [],
+          "license": "",
+          "notices": 2
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        }
+      ],
+      "advisories": {
+        "dependencies": 3,
+        "findings": 0,
+        "skipped": 0
+      },
+      "replay": {
+        "case": "catalogue",
+        "cpu_count": 4,
+        "duckdb_first_query_ms": 11.30527600000164,
+        "duckdb_warm_median_ms": 10.092796999998654,
+        "numpy_in_memory_ms": 5.50354899999661,
+        "parquet_bytes": 2996288,
+        "passed": true,
+        "peak_rss_kib": 160340,
+        "python": "3.11.18",
+        "rows": 1000000,
+        "selected": 2243,
+        "sha256": "039c92f7a9a334ae2e92ed9d4f054d356f976f4ca671d70524ab241ddc36917f",
+        "versions": {
+          "duckdb": "1.2.2",
+          "numpy": "1.26.4",
+          "pyarrow": "23.0.1"
+        },
+        "write_ms": 87.27958100000421
+      }
+    },
+    {
+      "group": "geometry",
+      "job_id": 145556383925,
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        },
+        {
+          "name": "trimesh",
+          "version": "4.6.8",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "The MIT License (MIT)\n\nCopyright (c) 2023 Michael Dawson-Haggerty\n\nPermission is hereby granted, free of charge, to any ",
+          "notices": 1
+        },
+        {
+          "name": "usd-core",
+          "version": "25.11",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "LicenseRef-TOST-1.0",
+          "notices": 1
+        }
+      ],
+      "advisories": {
+        "dependencies": 3,
+        "findings": 0,
+        "skipped": 0
+      },
+      "replay": {
+        "case": "geometry",
+        "cpu_count": 4,
+        "export_ms": 0.6171649999977546,
+        "glb_faces": 12,
+        "glb_sha256": "7d0478c32c4190160c27f1a6fb96cb556d833fbee59d63cae8ca36e6abdebe4a",
+        "import_ms": 1.016252999999523,
+        "passed": true,
+        "peak_rss_kib": 130416,
+        "python": "3.11.18",
+        "usd_replay_ms": 0.6917970000017704,
+        "usd_sha256": "371456cacb4b5c57a535a85a12f62eed087bd30d25b7328f0ad9ec0d79185714",
+        "variants": {
+          "a": [
+            2,
+            0,
+            0
+          ],
+          "b": [
+            -2,
+            0,
+            0
+          ]
+        },
+        "versions": {
+          "numpy": "1.26.4",
+          "trimesh": "4.6.8",
+          "usd-core": "25.11"
+        },
+        "volume": 24
+      }
+    },
+    {
+      "group": "rendering",
+      "job_id": 145556384237,
+      "packages": [
+        {
+          "name": "drjit",
+          "version": "1.0.5",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "mitsuba",
+          "version": "3.6.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: BSD License"
+          ],
+          "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with",
+          "notices": 4
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "license_expression": "MIT-CMU",
+          "classifiers": [],
+          "license": "",
+          "notices": 1
+        },
+        {
+          "name": "pip",
+          "version": "24.0",
+          "license_expression": null,
+          "classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license": "MIT",
+          "notices": 1
+        },
+        {
+          "name": "setuptools",
+          "version": "79.0.1",
+          "license_expression": null,
+          "classifiers": [],
+          "license": "",
+          "notices": 28
+        }
+      ],
+      "advisories": {
+        "dependencies": 4,
+        "findings": 0,
+        "skipped": 0
+      },
+      "replay": {
+        "backend": "scalar_rgb",
+        "candidate_positions": [
+          -0.5,
+          0,
+          0.5,
+          1
+        ],
+        "case": "rendering",
+        "cpu_count": 4,
+        "dimensions": [
+          64,
+          64
+        ],
+        "mse": [
+          0.015962155535817146,
+          0.008215212263166904,
+          0,
+          0.008071375079452991
+        ],
+        "passed": true,
+        "peak_rss_kib": 123480,
+        "python": "3.11.18",
+        "render_ms": [
+          5.571724999981598,
+          5.249879999979612,
+          8.549946000016462,
+          9.40767299999834
+        ],
+        "selected_position": 0.5,
+        "spp": 8,
+        "target_ms": 11.704931000025454,
+        "versions": {
+          "Pillow": "13.0.0",
+          "drjit": "1.0.5",
+          "mitsuba": "3.6.4",
+          "numpy": "1.26.4"
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "role": "embedding",
+      "converted": {
+        "repo": "Xenova/all-MiniLM-L6-v2",
+        "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+        "license": "apache-2.0",
+        "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+            "bytes": 1767,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "license": "apache-2.0",
+        "base_model": [
+          "nreimers/MiniLM-L6-H384-uncased"
+        ],
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0",
+            "bytes": 10502,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/nreimers/MiniLM-L6-H384-uncased",
+          "https://huggingface.co/datasets/flax-sentence-embeddings",
+          "https://huggingface.co/datasets/code_search_net",
+          "https://huggingface.co/datasets/search_qa",
+          "https://huggingface.co/datasets/eli5",
+          "https://huggingface.co/datasets/trivia_qa"
+        ]
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "sentiment",
+      "converted": {
+        "repo": "Xenova/distilbert-base-uncased-finetuned-sst-2-english",
+        "revision": "0b6928efcb76139cae2c6881d49cda67fe119f42",
+        "license": null,
+        "base_model": "distilbert-base-uncased-finetuned-sst-2-english",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "33a0ac7c2bbe8eb577379e7ba9afea8e3a1e68ef8d5a72015162b073c382f514",
+            "bytes": 1566,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+        "revision": "714eb0fa89d2f80546fda750413ed43d93601a13",
+        "license": "apache-2.0",
+        "base_model": null,
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "75f17282923fea5b541df92640e2d8646c4ff5e8e3e16ed0a7e4e50ee7588851",
+            "bytes": 10512,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/docs/transformers",
+          "https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve",
+          "https://huggingface.co/datasets/wino_bias",
+          "https://huggingface.co/datasets/super_glue",
+          "https://huggingface.co/datasets/stereoset",
+          "https://huggingface.co/datasets/sst2"
+        ]
+      },
+      "explicit_upstream_link": false,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "entities",
+      "converted": {
+        "repo": "Xenova/bert-base-NER",
+        "revision": "8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa",
+        "license": "mit",
+        "base_model": "dslim/bert-base-NER",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "f5f037a8b3c161873ae5463f75eec22717c683008d615de68afa49a6d931921d",
+            "bytes": 1089,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/dslim/bert-base-NER",
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "dslim/bert-base-NER",
+        "revision": "d1a3e8f13f8c3566299d95fcfc9a8d2382a9affc",
+        "license": "mit",
+        "base_model": null,
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "f570efa74d5f40eeafa35af45bc20ed6bdf49a5e517782218a23467d3bae576f",
+            "bytes": 6558,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/dslim/bert-large-NER",
+          "https://huggingface.co/dslim/distilbert-NER",
+          "https://huggingface.co/dslim/bert-base-NER",
+          "https://huggingface.co/dslim/bert-base-NER-uncased"
+        ]
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "generation",
+      "converted": {
+        "repo": "onnx-community/SmolLM2-135M-Instruct-ONNX",
+        "revision": "b8a5c0f183b78c55955a5364f610c36668b5e681",
+        "license": null,
+        "base_model": null,
+        "notices": []
+      },
+      "upstream": {
+        "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+        "license": "apache-2.0",
+        "base_model": [
+          "HuggingFaceTB/SmolLM2-135M"
+        ],
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "4f97533ad95b1b2fea15fbc075c01b94578ebdd7c8138888fa43fa3abd530dc4",
+            "bytes": 6772,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/datasets/HuggingFaceH4",
+          "https://huggingface.co/datasets/argilla",
+          "https://huggingface.co/datasets/HuggingFaceTB"
+        ]
+      },
+      "explicit_upstream_link": false,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "vision",
+      "converted": {
+        "repo": "Xenova/vit-base-patch16-224",
+        "revision": "66fef688e8dbe77dd9d5aa256353f9ad8b0ef799",
+        "license": null,
+        "base_model": "google/vit-base-patch16-224",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "084251b93de247a230ae262e1a5e7bcba234b313c8611b8331aa35a5f2fc542d",
+            "bytes": 1432,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/google/vit-base-patch16-224",
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/datasets/Xenova",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "google/vit-base-patch16-224",
+        "revision": "3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3",
+        "license": "apache-2.0",
+        "base_model": null,
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "edb38cc47675c7320f41d9c9760bb0cc88c5820b482d87e1b5b6b5cc5459938d",
+            "bytes": 5688,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/datasets/mishig",
+          "https://huggingface.co/transformers/model_doc"
+        ]
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "math",
+      "converted": {
+        "repo": "onnx-community/Qwen2.5-Math-1.5B-Instruct",
+        "revision": "29b745e87b28faa666ea598ee43b4db439144be6",
+        "license": null,
+        "base_model": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "f4e1c1e913d74ebfc843b05216b917ade229ddc7dbcfe6485fd8ae31155286a4",
+            "bytes": 555,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/Qwen/Qwen2.5-Math-1.5B-Instruct",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+        "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+        "license": "apache-2.0",
+        "base_model": "Qwen/Qwen2.5-Math-1.5B",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "c156170b718ec29139d3653d40ed1986fd92fb7e0959b5c71f3c48f62e6636f4",
+            "bytes": 11344,
+            "header": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n "
+          },
+          {
+            "path": "README.md",
+            "sha256": "25d4fdcfd59df5867c5a3ffe68395acea6015a3173382ca7412e4a34bf0188ee",
+            "bytes": 4969,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/Qwen/Qwen2.5-Math-1.5B-Instruct"
+        ]
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "coding",
+      "converted": {
+        "repo": "onnx-community/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "604bb1988ff789d5024d589c63cf9ae81c0c8ab5",
+        "license": null,
+        "base_model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "2d845a059c74894bbbf7f66d704eb1f98404c5aeb1bec32cd79d82b415f5dcdc",
+            "bytes": 2714,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+        "license": "apache-2.0",
+        "base_model": [
+          "Qwen/Qwen2.5-Coder-0.5B"
+        ],
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "bytes": 11343,
+            "header": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n "
+          },
+          {
+            "path": "README.md",
+            "sha256": "50cd33dcab1f7b9d206d4691df527a419cfddadd0c4648b8d9bffd5a1b7a032d",
+            "bytes": 5023,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct"
+        ]
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "reasoning",
+      "converted": {
+        "repo": "Xenova/distilbert-base-cased-distilled-squad",
+        "revision": "bdbb0a5e9c617c3c7ea9f3cbaf2be3ad871bcd7d",
+        "license": null,
+        "base_model": "distilbert-base-cased-distilled-squad",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "fc6818ceabb3b47797c8fb502dda0842dd04017b025f6575b3ff5c373d72d906",
+            "bytes": 1187,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "distilbert/distilbert-base-cased-distilled-squad",
+        "revision": "564e9b582944a57a3e586bbb98fd6f0a4118db7f",
+        "license": "apache-2.0",
+        "base_model": null,
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "2d56b8917b2b095f7215157a54bba89bdc2dad1dbcefd14e25aa0de7755dbea9",
+            "bytes": 9515,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/datasets/squad"
+        ]
+      },
+      "explicit_upstream_link": false,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "translation",
+      "converted": {
+        "repo": "Xenova/opus-mt-es-en",
+        "revision": "eadfd7c658a9d8929ac3b8e996b68a68e2c7d480",
+        "license": null,
+        "base_model": "Helsinki-NLP/opus-mt-es-en",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "dfd10182d98db755495900a0faeae3cb71b4fdf029265045b7ef463a85adbd4a",
+            "bytes": 571,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/Helsinki-NLP/opus-mt-es-en",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "Helsinki-NLP/opus-mt-es-en",
+        "revision": "c96e2c5399ebfae4fc43d9669556b9afa74bb69d",
+        "license": "apache-2.0",
+        "base_model": null,
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "d67ee971854b4c166da1cc281b58fbdc8596e0412441ef71fb0d422263230e0a",
+            "bytes": 2427,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": []
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    },
+    {
+      "role": "audio",
+      "converted": {
+        "repo": "Xenova/whisper-tiny.en",
+        "revision": "79fb389fc764e7c395bd330e9531d9d32ada7049",
+        "license": "apache-2.0",
+        "base_model": "openai/whisper-tiny.en",
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "2f4ddb95ec9d6c6d5f6a1374fc004f45e91f6d7f450ee479f765b8aca47e8b4d",
+            "bytes": 3213,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/openai/whisper-tiny.en",
+          "https://huggingface.co/docs/transformers.js",
+          "https://huggingface.co/datasets/Xenova",
+          "https://huggingface.co/docs/optimum"
+        ]
+      },
+      "upstream": {
+        "repo": "openai/whisper-tiny.en",
+        "revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+        "license": "apache-2.0",
+        "base_model": null,
+        "notices": [
+          {
+            "path": "README.md",
+            "sha256": "13627ce3d7dce389223eab7b6ed06738f0f1c786e5245e650b029e4e314c8ff1",
+            "bytes": 14861,
+            "header": null
+          }
+        ],
+        "upstream_reference_present": null,
+        "card_excerpt_links": [
+          "https://huggingface.co/openai/whisper-tiny.en",
+          "https://huggingface.co/openai/whisper-tiny",
+          "https://huggingface.co/openai/whisper-base.en",
+          "https://huggingface.co/openai/whisper-base",
+          "https://huggingface.co/openai/whisper-small.en",
+          "https://huggingface.co/openai/whisper-small",
+          "https://huggingface.co/openai/whisper-medium.en",
+          "https://huggingface.co/openai/whisper-medium",
+          "https://huggingface.co/openai/whisper-large",
+          "https://huggingface.co/openai/whisper-large-v2",
+          "https://huggingface.co/docs/transformers",
+          "https://huggingface.co/datasets/librispeech_asr",
+          "https://huggingface.co/blog/asr-chunking",
+          "https://huggingface.co/blog/fine-tune-whisper"
+        ]
+      },
+      "explicit_upstream_link": true,
+      "redistribution": "hold_pending_exact_conversion_provenance_and_notices"
+    }
+  ],
+  "summary": {
+    "historical_unique_installed_distribution_versions": 50,
+    "active_candidate_distribution_versions": 45,
+    "historical_unique_package_advisory_pairs": 103,
+    "original_environments": 7,
+    "remediated_environments": 4,
+    "original_findings_environments": 4,
+    "upstream_declarations": 10,
+    "conversion_declarations": 3,
+    "conversion_explicit_upstream_links": 7,
+    "active_environment_advisory_findings": 0
+  }
+}

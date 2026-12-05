@@ -7,7 +7,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 3 | Model inventory and locks | VERIFIED inventory scope: 10/10 exact revisions resolved, 12/12 remote ONNX LFS digests matched, 68 support files hashed, zero audit issues, run 47428414377. Three pinned cards declare licenses; seven lack declarations. Full weight downloads/inference and licensing clearance remain later steps; no redistribution approval. |
 | 4 | Drive research and asset inventory | VERIFIED recursive project scope: 466 folders, 2648 unique file IDs, 31.47 GB reported; zero unresolved access classifications or listing errors; 115 direct metadata checks, 114 SHA-256 records, 19 confirmed duplicate groups. Full content hashing and redistribution clearance are not claimed. |
 | 5 | External engines and scientific literature | VERIFIED bounded CPU comparisons: 5/5 jobs passed in run 47482004023; exact search, million-row catalogue, orbital integrators, USD/glTF and scalar inverse-render candidate ranking. Literature and candidate dispositions recorded. |
-| 6 | Dependencies and licenses | PARTIAL: installed metadata, pip freeze/check passed in run 47421241964; full distribution and asset/model terms review remains. |
+| 6 | Dependencies and licenses | VERIFIED scoped audit: 7 isolated Python environments, 10 upstream and 10 converted model revisions, 4 patched profiles replayed with zero reported advisories; source-term policy and unresolved distribution holds documented. No blanket redistribution clearance. |
 | 7 | CPU and distributed computing | VERIFIED: serial/local replay; 21/21 distributed jobs, aggregate counts and checksums agree. |
 | 8 | Mathematical solver architectures | VERIFIED synthetic baseline: exact algebra, numerical least squares, posterior grid, Z3 unique/ambiguous/unsatisfiable cases. |
 | 9 | Gaia data and Gaia Sky interchange | DEFERRED further work by owner. Bounded DR3 (4 rows), DR4 (14 rows), and VOTable export passed; live Gaia Sky runtime not verified. |
@@ -36,4 +36,4 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Next research step in numerical order: **6**. Next unstarted rendering integration: **13**. Research step 6 remains open. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **13**. Next unstarted rendering integration: **13**. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.

@@ -1,0 +1,137 @@
+{
+  "schema": "possibly.source-terms.v1",
+  "policy": "Source-specific terms; no blanket permission or license change. Admit first-party assets as reusable candidates per owner, preserve provenance and acceptance status. Unresolved third-party terms gate redistribution, not all research.",
+  "datasets": [
+    {
+      "name": "HYG v4.1",
+      "terms": "CC-BY-SA-4.0",
+      "source": "https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md",
+      "disposition": "attribution_sharealike_adapted_data_separate_from_code"
+    },
+    {
+      "name": "NASA Exoplanet Archive",
+      "terms": "acknowledgment and underlying literature/source terms",
+      "source": "https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html",
+      "disposition": "research_use_cite_no_blanket_raw_mirror"
+    },
+    {
+      "name": "Gaia",
+      "terms": "product/provider-specific terms; deferred",
+      "source": "https://gea.esac.esa.int/archive/",
+      "disposition": "deferred_no_new_queries"
+    },
+    {
+      "name": "SRTM",
+      "terms": "verify specific provider product public-domain status or third-party exceptions",
+      "source": "https://www.usgs.gov/faqs/where-can-i-get-global-elevation-data",
+      "disposition": "step19_product_check"
+    },
+    {
+      "name": "Copernicus DEM",
+      "terms": "instance-specific free or restricted access and attribution",
+      "source": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "disposition": "step19_verify_product_terms"
+    },
+    {
+      "name": "OpenStreetMap",
+      "terms": "ODbL-1.0",
+      "source": "https://www.openstreetmap.org/copyright",
+      "disposition": "attribution_database_sharealike_tiles_separate"
+    },
+    {
+      "name": "wwPDB",
+      "terms": "CC0-1.0 archive data; credit authors encouraged",
+      "source": "https://www.wwpdb.org/about/usage-policies",
+      "disposition": "step20_verify_exact_archive_record"
+    },
+    {
+      "name": "PubChem",
+      "terms": "source-specific contributor terms",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/sources",
+      "disposition": "step20_per_source"
+    },
+    {
+      "name": "Paleobiology Database",
+      "terms": "not verified for specific output",
+      "source": "https://paleobiodb.org/",
+      "disposition": "step21_hold_until_verified"
+    },
+    {
+      "name": "GBIF",
+      "terms": "CC0, CC BY, CC BY-NC per dataset; multimedia may differ",
+      "source": "https://www.gbif.org/publishing-data",
+      "disposition": "step21_per_record_exclude_nc_from_commercial_profile"
+    },
+    {
+      "name": "COCO",
+      "terms": "annotations CC-BY-4.0; images retain individual conditions",
+      "source": "https://cocodataset.org/dataset/termsofuse.htm",
+      "disposition": "step22_per_image"
+    },
+    {
+      "name": "ShapeNet",
+      "terms": "dataset-specific gated access and terms",
+      "source": "https://huggingface.co/ShapeNet",
+      "disposition": "step22_hold_until_grant_review"
+    },
+    {
+      "name": "Objaverse",
+      "terms": "per-object license",
+      "source": "https://objaverse.allenai.org/docs/objaverse-1.0/",
+      "disposition": "step22_per_object"
+    }
+  ],
+  "first_party": [
+    {
+      "repo": "GodRender",
+      "source": "general/reusable/render_runtime/THIRD_PARTY_NOTICES.md",
+      "decision": "owner-authorized reuse candidate; Hyperframes Apache-2.0, shader MIT declared in internal notice; GSAP exact version terms and bundled npm audit at Step 13"
+    },
+    {
+      "repo": "Alchul",
+      "source": "godot/PROVENANCE.md",
+      "decision": "first-party original geometry and 28 textures documented; preserve candidate status and verified hashes; review individual external references"
+    },
+    {
+      "repo": "Lume",
+      "source": "docs/PROVENANCE.md",
+      "decision": "owner-authorized reusable modules; imported historical dependencies and OpenClaw notices require provenance at integration"
+    },
+    {
+      "repo": "NeuralMesh",
+      "decision": "owner-authorized reusable logic; external model terms separately tracked; no root LICENSE located"
+    },
+    {
+      "repo": "Origo",
+      "decision": "owner-authorized reusable logic; no root LICENSE located; Magenta checkpoint terms unresolved; do not bundle"
+    }
+  ],
+  "native": [
+    {
+      "name": "Godot 4.4.1",
+      "terms": "MIT plus COPYRIGHT.txt third-party notices",
+      "source": "https://docs.godotengine.org/en/4.4/about/complying_with_licenses.html"
+    },
+    {
+      "name": "REBOUND 4.4.7",
+      "terms": "GPL-3.0-or-later",
+      "source": "https://rebound.hanno-rein.de/",
+      "decision": "optional independently managed adapter; legal obligations depend on actual distribution; separation not automatic exemption"
+    },
+    {
+      "name": "OpenUSD 25.11",
+      "terms": "TOST 1.0 and third-party notices",
+      "source": "https://github.com/PixarAnimationStudios/OpenUSD/blob/v25.11/LICENSE.txt"
+    },
+    {
+      "name": "FFmpeg",
+      "terms": "build-dependent LGPL/GPL and codec conditions",
+      "decision": "audit exact binary configuration at step13"
+    },
+    {
+      "name": "Github Actions/OS/browser",
+      "terms": "native packages and runner environment not covered by Python metadata audit",
+      "decision": "pin action revisions and audit actual shipping platform at deployment"
+    }
+  ]
+}
