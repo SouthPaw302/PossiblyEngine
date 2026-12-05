@@ -1,0 +1,58 @@
+name: Step 20 bounded molecular dataset intake
+on:
+  push:
+    branches: [main]
+    paths: ['research/molecular/*.py','research/molecular/sources.json','.github/workflows/step-20-molecular.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [pdb-small,pdb-large,pubchem]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==1.26.4 biopython==1.85
+          mkdir -p "out/molecular/${{ matrix.source }}"
+          python -m pip freeze > "out/molecular/${{ matrix.source }}/requirements.txt"
+          python -m pip check
+      - run: python research/molecular/intake.py --source "${{ matrix.source }}" --output "out/molecular/${{ matrix.source }}" --cache "$RUNNER_TEMP/molecular"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: molecular-${{ matrix.source }}
+          path: out/molecular/${{ matrix.source }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: intake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==1.26.4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: molecular-*
+          path: out/molecular
+      - run: python research/molecular/aggregate.py out/molecular
+      - uses: actions/upload-artifact@v4
+        with:
+          name: molecular-comparison
+          path: out/molecular/comparison.json
+          retention-days: 7

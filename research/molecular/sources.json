@@ -1,0 +1,44 @@
+{
+  "pdb": [
+    {
+      "id": "1CRN",
+      "name": "Crambin",
+      "url": "https://files.rcsb.org/download/1CRN.cif"
+    },
+    {
+      "id": "1UBQ",
+      "name": "Ubiquitin",
+      "url": "https://files.rcsb.org/download/1UBQ.cif"
+    },
+    {
+      "id": "4HHB",
+      "name": "Human deoxyhemoglobin",
+      "url": "https://files.rcsb.org/download/4HHB.cif"
+    }
+  ],
+  "pubchem": [
+    {
+      "id": 702,
+      "name": "Ethanol",
+      "formula": "C2H6O"
+    },
+    {
+      "id": 2244,
+      "name": "Aspirin",
+      "formula": "C9H8O4"
+    },
+    {
+      "id": 2519,
+      "name": "Caffeine",
+      "formula": "C8H10N4O2"
+    }
+  ],
+  "terms": {
+    "pdb": "https://www.wwpdb.org/about/usage-policies",
+    "pubchem": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads",
+    "pug": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+    "conformers": "https://pubchem.ncbi.nlm.nih.gov/docs/pubchem3d"
+  },
+  "units": "angstrom",
+  "policy": "PDB archive CC0; credit depositors and publication. PubChem contributor-specific annotations not imported; no redistribution of raw downloads. Computed conformer is not experimental evidence."
+}
