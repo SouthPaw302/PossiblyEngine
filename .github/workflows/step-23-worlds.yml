@@ -1,0 +1,59 @@
+name: Step 23 synthetic mathematical worlds
+on:
+  push:
+    branches: [main]
+    paths: ['research/worlds/*.py','.github/workflows/step-23-worlds.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  world:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [terrain,paths,navigation,wave]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==1.26.4 scipy==1.15.3 Pillow==13.0.0
+          mkdir -p "out/world/${{ matrix.mode }}"
+          python -m pip freeze > "out/world/${{ matrix.mode }}/requirements.txt"
+          python -m pip check
+      - run: python research/worlds/benchmark.py --mode "${{ matrix.mode }}" --output "out/world/${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-${{ matrix.mode }}
+          path: out/world/${{ matrix.mode }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: world
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==1.26.4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: world-*
+          path: out/world
+      - run: python research/worlds/aggregate.py out/world
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-comparison
+          path: out/world/comparison.json
+          retention-days: 7
