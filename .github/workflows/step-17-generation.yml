@@ -1,0 +1,71 @@
+name: Step 17 constrained image-space CPU comparison
+on:
+  push:
+    branches: [main]
+    paths: ['research/generation/*.py','.github/workflows/step-17-generation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: exact, seed: 0}
+          - {mode: diffusion, seed: 17}
+          - {mode: diffusion, seed: 18}
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install bounded CPU profile
+        run: |
+          python -m pip install numpy==1.26.4 Pillow==13.0.0
+          if [ "${{ matrix.mode }}" = diffusion ]; then
+            python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install diffusers==0.35.1 huggingface_hub==0.36.2 safetensors==0.5.3
+          fi
+          python -m pip check
+          mkdir -p "out/generation/${{ matrix.mode }}-${{ matrix.seed }}"
+          python -m pip freeze > "out/generation/${{ matrix.mode }}-${{ matrix.seed }}/requirements.txt"
+          lscpu > "out/generation/${{ matrix.mode }}-${{ matrix.seed }}/cpu.txt"
+      - name: Generate and independently verify pixel constraints
+        run: python research/generation/benchmark.py --mode "${{ matrix.mode }}" --seed "${{ matrix.seed }}" --output "out/generation/${{ matrix.mode }}-${{ matrix.seed }}" --cache "$RUNNER_TEMP/hf"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generation-${{ matrix.mode }}-${{ matrix.seed }}
+          path: out/generation/${{ matrix.mode }}-${{ matrix.seed }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: generate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==1.26.4 Pillow==13.0.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: generation-*
+          path: out/generation
+      - run: python research/generation/aggregate.py out/generation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generation-comparison
+          path: out/generation/comparison.json
+          retention-days: 7
