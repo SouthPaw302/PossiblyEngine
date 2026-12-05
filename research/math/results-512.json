@@ -1,0 +1,1483 @@
+{
+  "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+  "max_new": 512,
+  "policy": "exact typed constraints authoritative; model answer is a proposal only; no broad mathematical reasoning claim",
+  "results": {
+    "coding": {
+      "budget_exhausted": 2,
+      "cases": 24,
+      "correct": 3,
+      "generated_tokens": 3515,
+      "groups": {
+        "constraint": {
+          "correct": 0,
+          "count": 4
+        },
+        "geometry": {
+          "correct": 0,
+          "count": 4
+        },
+        "least_squares": {
+          "correct": 0,
+          "count": 4
+        },
+        "linear": {
+          "correct": 3,
+          "count": 4
+        },
+        "probability": {
+          "correct": 0,
+          "count": 4
+        },
+        "rational": {
+          "correct": 0,
+          "count": 4
+        }
+      },
+      "median_ms": 998.5653620000079,
+      "parse_failures": 11,
+      "peak_rss_kib": 1718980
+    },
+    "exact": {
+      "budget_exhausted": 0,
+      "cases": 24,
+      "correct": 24,
+      "generated_tokens": 0,
+      "groups": {
+        "constraint": {
+          "correct": 4,
+          "count": 4
+        },
+        "geometry": {
+          "correct": 4,
+          "count": 4
+        },
+        "least_squares": {
+          "correct": 4,
+          "count": 4
+        },
+        "linear": {
+          "correct": 4,
+          "count": 4
+        },
+        "probability": {
+          "correct": 4,
+          "count": 4
+        },
+        "rational": {
+          "correct": 4,
+          "count": 4
+        }
+      },
+      "median_ms": 0.6789605000108168,
+      "parse_failures": 0,
+      "peak_rss_kib": 166388
+    },
+    "math": {
+      "budget_exhausted": 5,
+      "cases": 24,
+      "correct": 0,
+      "generated_tokens": 8446,
+      "groups": {
+        "constraint": {
+          "correct": 0,
+          "count": 4
+        },
+        "geometry": {
+          "correct": 0,
+          "count": 4
+        },
+        "least_squares": {
+          "correct": 0,
+          "count": 4
+        },
+        "linear": {
+          "correct": 0,
+          "count": 4
+        },
+        "probability": {
+          "correct": 0,
+          "count": 4
+        },
+        "rational": {
+          "correct": 0,
+          "count": 4
+        }
+      },
+      "median_ms": 37963.98961599999,
+      "parse_failures": 24,
+      "peak_rss_kib": 5512416
+    }
+  },
+  "status": "PASS_BOUNDED_COMPARISON",
+  "run_id": 47486964460,
+  "commit": "1bd25f44eaed1420f3448540ddaed2ae60e973d4",
+  "artifact_id": 15918793180,
+  "jobs": [
+    {
+      "job_id": 145570726874,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "math",
+        "shard": 1,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 0,
+        "parse_failures": 6,
+        "budget_exhausted": 1,
+        "median_ms": 38576.92186699998,
+        "peak_rss_kib": 5511960,
+        "download_ms": 12198.698637999996,
+        "load_ms": 8138.945194000002
+      },
+      "identity": {
+        "role": "math",
+        "repo": "onnx-community/Qwen2.5-Math-1.5B-Instruct",
+        "revision": "29b745e87b28faa666ea598ee43b4db439144be6",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "c00fb4d8c11c5888845408916d126d2c636c2c4f0f4b96ed4bb59531a79c5594",
+            "bytes": 1758206404
+          },
+          "config.json": {
+            "sha256": "dba177a9d487bda1f47b6ad34485768b7136d2267b9fcecd328d27d77926d835",
+            "bytes": 811
+          },
+          "tokenizer.json": {
+            "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+            "bytes": 7031673
+          },
+          "tokenizer_config.json": {
+            "sha256": "1a4b7678803ae074740c378b8de4d7ef22e3f6b436ccdd8a3a9ebea5d34c9dcf",
+            "bytes": 7316
+          },
+          "generation_config.json": {
+            "sha256": "cf58dd569bfdde55d3d62b43416ad2a4da3be089089a0c432d86506fb618ccb5",
+            "bytes": 139
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 46584.36219400002,
+          "eos": true,
+          "expected": "34/21",
+          "generated_tokens": 423,
+          "group": "rational",
+          "id": "rational-06",
+          "parsed": null,
+          "response": "To compute \\( \\frac{15}{18} + \\frac{11}{14} \\) exactly as a reduced fraction, we need to follow these steps:\n\n1. **Find a common denominator**: The denominators are 18 and 14. The least common multiple (LCM) of 18 and 14 is 126.\n\n2. **Convert each fraction to have the common denominator**:\n   - For \\( \\frac{15}{18} \\):\n     \\[\n     \\frac{15}{18} = \\frac{15 \\times 7}{18 \\times 7} = \\frac{105}{126}\n     \\]\n   - For \\( \\frac{11}{14} \\):\n     \\[\n     \\frac{11}{14} = \\frac{11 \\times 9}{14 \\times 9} = \\frac{99}{126}\n     \\]\n\n3. **Add the fractions**:\n   \\[\n   \\frac{105}{126} + \\frac{99}{126} = \\frac{105 + 99}{126} = \\frac{204}{126}\n   \\]\n\n4. **Simplify the fraction**:\n   - Find the greatest common divisor (GCD) of 204 and 126. The GCD of 204 and 126 is 6.\n   - Divide both the numerator and the denominator by their GCD:\n     \\[\n     \\frac{204 \\div 6}{126 \\div 6} = \\frac{34}{21}\n     \\]\n\nTherefore, the exact value of \\( \\frac{15}{18} + \\frac{11}{14} \\) as a reduced fraction is \\(\\boxed{\\frac{34}{21}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 22343.26804600002,
+          "eos": true,
+          "expected": "2",
+          "generated_tokens": 209,
+          "group": "linear",
+          "id": "linear-07",
+          "parsed": null,
+          "response": "To solve the equation \\(7x + (-3) = 11\\) for \\(x\\), we will follow these steps:\n\n1. Simplify the equation by combining like terms.\n2. Isolate the term with the variable \\(x\\).\n3. Solve for \\(x\\).\n\nLet's start with the given equation:\n\\[7x + (-3) = 11\\]\n\nThis can be rewritten as:\n\\[7x - 3 = 11\\]\n\nNext, we need to isolate the term with the variable \\(x\\). To do this, we add 3 to both sides of the equation:\n\\[7x - 3 + 3 = 11 + 3\\]\n\\[7x = 14\\]\n\nNow, we solve for \\(x\\) by dividing both sides of the equation by 7:\n\\[x = \\frac{14}{7}\\]\n\\[x = 2\\]\n\nSo, the solution to the equation is:\n\\[\\boxed{2}\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 35063.74427800003,
+          "eos": true,
+          "expected": "2",
+          "generated_tokens": 325,
+          "group": "constraint",
+          "id": "constraint-08",
+          "parsed": null,
+          "response": "To solve the problem, we need to find the integer \\( x \\) that satisfies the conditions \\( x \\) lies in the interval \\([-6, 6]\\), \\( x \\times x = 4 \\), and \\( x > 0 \\).\n\nLet's break it down step by step:\n\n1. **Identify the interval for \\( x \\):**\n   \\( x \\) lies in the interval \\([-6, 6]\\).\n\n2. **Solve the equation \\( x \\times x = 4 \\):**\n   This equation can be rewritten as \\( x^2 = 4 \\). To find \\( x \\), we take the square root of both sides:\n   \\[\n   x = \\pm 2\n   \\]\n   This gives us two potential solutions: \\( x = 2 \\) and \\( x = -2 \\).\n\n3. **Apply the condition \\( x > 0 \\):**\n   We need to select the solution where \\( x \\) is greater than 0. From the solutions \\( x = 2 \\) and \\( x = -2 \\), only \\( x = 2 \\) satisfies this condition.\n\n4. **Verify the solution:**\n   - \\( x = 2 \\) lies in the interval \\([-6, 6]\\).\n   - \\( x^2 = 2^2 = 4 \\).\n   - \\( x = 2 > 0 \\).\n\nSince \\( x = 2 \\) meets all the given conditions, the unique solution is:\n\\[\n\\boxed{2}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 38105.73450199996,
+          "eos": true,
+          "expected": "3/11",
+          "generated_tokens": 353,
+          "group": "probability",
+          "id": "probability-09",
+          "parsed": null,
+          "response": "To determine the probability that both balls drawn from the bag are red, we need to follow these steps:\n\n1. Calculate the total number of balls in the bag.\n2. Determine the probability of drawing a red ball on the first draw.\n3. Determine the probability of drawing a red ball on the second draw, given that the first ball drawn was red.\n4. Multiply these probabilities together to get the overall probability of both events happening.\n\nLet's go through each step in detail:\n\n1. The total number of balls in the bag is \\(6 + 5 = 11\\).\n\n2. The probability of drawing a red ball on the first draw is the number of red balls divided by the total number of balls. There are 6 red balls out of 11 total balls, so the probability is:\n   \\[\n   \\frac{6}{11}\n   \\]\n\n3. After drawing the first red ball, there are now 5 red balls left and a total of 10 balls remaining in the bag. The probability of drawing a red ball on the second draw is:\n   \\[\n   \\frac{5}{10} = \\frac{1}{2}\n   \\]\n\n4. To find the probability that both balls drawn are red, we multiply the probabilities of the two individual events:\n   \\[\n   \\frac{6}{11} \\times \\frac{1}{2} = \\frac{6 \\times 1}{11 \\times 2} = \\frac{6}{22} = \\frac{3}{11}\n   \\]\n\nTherefore, the exact probability that both balls drawn are red is \\(\\boxed{\\frac{3}{11}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 39048.109232,
+          "eos": true,
+          "expected": "333",
+          "generated_tokens": 359,
+          "group": "geometry",
+          "id": "geometry-10",
+          "parsed": null,
+          "response": "To find the squared Euclidean distance between two points in 3D space, we use the formula:\n\n\\[\nd^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2\n\\]\n\nGiven the points \\([-6, -3, 4]\\) and \\([7, 7, -4]\\), we can identify the coordinates as follows:\n- For the first point: \\(x_1 = -6\\), \\(y_1 = -3\\), \\(z_1 = 4\\)\n- For the second point: \\(x_2 = 7\\), \\(y_2 = 7\\), \\(z_2 = -4\\)\n\nNow, we substitute these values into the formula:\n\n\\[\nd^2 = (7 - (-6))^2 + (7 - (-3))^2 + (-4 - 4)^2\n\\]\n\nSimplify the expressions inside the parentheses:\n\n\\[\nd^2 = (7 + 6)^2 + (7 + 3)^2 + (-4 - 4)^2\n\\]\n\n\\[\nd^2 = 13^2 + 10^2 + (-8)^2\n\\]\n\nCalculate the squares:\n\n\\[\nd^2 = 169 + 100 + 64\n\\]\n\nAdd the results together:\n\n\\[\nd^2 = 333\n\\]\n\nThus, the squared Euclidean distance between the points \\([-6, -3, 4]\\) and \\([7, 7, -4]\\) is:\n\n\\[\n\\boxed{333}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 56034.75384899997,
+          "eos": false,
+          "expected": "-6/5",
+          "generated_tokens": 512,
+          "group": "least_squares",
+          "id": "least_squares-11",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) that minimizes the sum of squared deviations from the five values \\([10, -12, 3, -6, -1]\\), we need to find the mean of these values. The mean minimizes the sum of squared deviations from a set of numbers.\n\nThe mean \\(\\bar{x}\\) of the values \\(10, -12, 3, -6, -1\\) is given by:\n\n\\[\n\\bar{x} = \\frac{10 + (-12) + 3 + (-6) + (-1)}{5} = \\frac{10 - 12 + 3 - 6 - 1}{5} = \\frac{-6}{5} = -\\frac{6}{5}\n\\]\n\nLet's verify this by calculating the sum of squared deviations from this mean. The sum of squared deviations is given by:\n\n\\[\n\\sum_{i=1}^{5} (x_i - \\bar{x})^2\n\\]\n\nwhere \\(x_i\\) are the values \\([10, -12, 3, -6, -1]\\) and \\(\\bar{x} = -\\frac{6}{5}\\).\n\nWe can calculate this sum as follows:\n\n\\[\n(10 - (-\\frac{6}{5}))^2 + (-12 - (-\\frac{6}{5}))^2 + (3 - (-\\frac{6}{5}))^2 + (-6 - (-\\frac{6}{5}))^2 + (-1 - (-\\frac{6}{5}))^2\n\\]\n\nSimplifying each term:\n\n\\[\n(10 + \\frac{6}{5})^2 + (-12 + \\frac{6}{5})^2 + (3 + \\frac{6}{5})^2 + (-6 + \\frac{6}{5})^2 + (-1 + \\frac{6}{5})^2\n\\]\n\n\\[\n(\\frac{50 + 6}{5})^2 + (\\frac{-60 + 6}{5})^2 + (\\frac{15 + 6}{5})^2 + (\\frac{-30 + 6}{5})^2 + (\\frac{-5 + 6}{5})^2\n\\]\n\n\\[\n(\\frac{56}{5})^2 + (\\frac{-5"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727061,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "math",
+        "shard": 3,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 0,
+        "parse_failures": 6,
+        "budget_exhausted": 1,
+        "median_ms": 37633.60922549998,
+        "peak_rss_kib": 5512208,
+        "download_ms": 14385.142696999992,
+        "load_ms": 8104.92386
+      },
+      "identity": {
+        "role": "math",
+        "repo": "onnx-community/Qwen2.5-Math-1.5B-Instruct",
+        "revision": "29b745e87b28faa666ea598ee43b4db439144be6",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "c00fb4d8c11c5888845408916d126d2c636c2c4f0f4b96ed4bb59531a79c5594",
+            "bytes": 1758206404
+          },
+          "config.json": {
+            "sha256": "dba177a9d487bda1f47b6ad34485768b7136d2267b9fcecd328d27d77926d835",
+            "bytes": 811
+          },
+          "tokenizer.json": {
+            "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+            "bytes": 7031673
+          },
+          "tokenizer_config.json": {
+            "sha256": "1a4b7678803ae074740c378b8de4d7ef22e3f6b436ccdd8a3a9ebea5d34c9dcf",
+            "bytes": 7316
+          },
+          "generation_config.json": {
+            "sha256": "cf58dd569bfdde55d3d62b43416ad2a4da3be089089a0c432d86506fb618ccb5",
+            "bytes": 139
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 40012.594544999985,
+          "eos": true,
+          "expected": "211/143",
+          "generated_tokens": 371,
+          "group": "rational",
+          "id": "rational-18",
+          "parsed": null,
+          "response": "To compute \\( \\frac{5}{13} + \\frac{12}{11} \\) exactly as a reduced fraction, we need to follow these steps:\n\n1. Find a common denominator for the two fractions.\n2. Rewrite each fraction with the common denominator.\n3. Add the fractions.\n4. Simplify the resulting fraction if possible.\n\nFirst, we identify the least common denominator (LCD) of 13 and 11. Since 13 and 11 are both prime numbers, their least common denominator is their product, which is \\(13 \\times 11 = 143\\).\n\nNext, we rewrite each fraction with the common denominator of 143:\n\\[ \\frac{5}{13} = \\frac{5 \\times 11}{13 \\times 11} = \\frac{55}{143} \\]\n\\[ \\frac{12}{11} = \\frac{12 \\times 13}{11 \\times 13} = \\frac{156}{143} \\]\n\nNow, we add the fractions:\n\\[ \\frac{55}{143} + \\frac{156}{143} = \\frac{55 + 156}{143} = \\frac{211}{143} \\]\n\nThe fraction \\(\\frac{211}{143}\\) is already in its simplest form because 211 and 143 have no common factors other than 1 (211 is a prime number and does not divide 143).\n\nTherefore, the final answer is:\n\\[ \\boxed{\\frac{211}{143}} \\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 15131.83236499998,
+          "eos": true,
+          "expected": "0",
+          "generated_tokens": 142,
+          "group": "linear",
+          "id": "linear-19",
+          "parsed": null,
+          "response": "To solve the equation \\(8x + (0) = 0\\) for \\(x\\), we can follow these steps:\n\n1. Simplify the equation by removing the zero term:\n   \\[\n   8x + 0 = 0\n   \\]\n   This simplifies to:\n   \\[\n   8x = 0\n   \\]\n\n2. To isolate \\(x\\), divide both sides of the equation by 8:\n   \\[\n   x = \\frac{0}{8}\n   \\]\n   This simplifies to:\n   \\[\n   x = 0\n   \\]\n\nTherefore, the solution to the equation is \\(\\boxed{0}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 32097.544293,
+          "eos": true,
+          "expected": "MULTIPLE",
+          "generated_tokens": 299,
+          "group": "constraint",
+          "id": "constraint-20",
+          "parsed": null,
+          "response": "To solve the problem, we need to find the integer \\( x \\) that satisfies the conditions given. The conditions are:\n\n1. \\( x \\) lies in the interval \\([-6, 6]\\).\n2. \\( x \\times x = 9 \\).\n\nLet's start by solving the equation \\( x \\times x = 9 \\). This can be rewritten as:\n\n\\[ x^2 = 9 \\]\n\nTo find the values of \\( x \\), we take the square root of both sides of the equation:\n\n\\[ x = \\pm \\sqrt{9} \\]\n\nSince the square root of 9 is 3, we have:\n\n\\[ x = 3 \\quad \\text{or} \\quad x = -3 \\]\n\nNext, we need to check if these values of \\( x \\) lie within the interval \\([-6, 6]\\). Both 3 and -3 are within the interval \\([-6, 6]\\).\n\nTherefore, the integer values of \\( x \\) that satisfy both conditions are \\( x = 3 \\) and \\( x = -3 \\).\n\nSince the problem asks for the exact number, fraction, integer, or multiple, and there are multiple solutions, we list all the solutions:\n\n\\[ x = 3 \\quad \\text{or} \\quad x = -3 \\]\n\nThus, the final answer is:\n\n\\[\n\\boxed{3 \\text{ or } -3}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 36046.06139199998,
+          "eos": true,
+          "expected": "5/18",
+          "generated_tokens": 337,
+          "group": "probability",
+          "id": "probability-21",
+          "parsed": null,
+          "response": "To determine the probability that both balls drawn from the bag are red, we need to follow these steps:\n\n1. Calculate the total number of balls in the bag.\n2. Determine the probability of drawing a red ball on the first draw.\n3. Determine the probability of drawing a red ball on the second draw, given that the first ball drawn was red.\n4. Multiply these probabilities together to get the overall probability of both events happening.\n\nLet's go through each step in detail:\n\n1. The total number of balls in the bag is \\(5 + 4 = 9\\).\n\n2. The probability of drawing a red ball on the first draw is the number of red balls divided by the total number of balls. There are 5 red balls out of 9 total balls, so the probability is:\n   \\[\n   \\frac{5}{9}\n   \\]\n\n3. After drawing the first red ball, there are now 4 red balls left and a total of 8 balls remaining in the bag. The probability of drawing a red ball on the second draw is:\n   \\[\n   \\frac{4}{8} = \\frac{1}{2}\n   \\]\n\n4. To find the probability that both balls drawn are red, we multiply the probabilities of the two individual events:\n   \\[\n   \\frac{5}{9} \\times \\frac{1}{2} = \\frac{5 \\times 1}{9 \\times 2} = \\frac{5}{18}\n   \\]\n\nTherefore, the exact probability that both balls drawn are red is \\(\\boxed{\\frac{5}{18}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 39221.157058999976,
+          "eos": true,
+          "expected": "30",
+          "generated_tokens": 365,
+          "group": "geometry",
+          "id": "geometry-22",
+          "parsed": null,
+          "response": "To find the squared Euclidean distance between two points in 3D space, we use the formula:\n\n\\[\nd^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2\n\\]\n\nHere, the points are \\([7, 3, 2]\\) and \\([2, 5, 1]\\). Let's identify the coordinates:\n- For the first point \\([7, 3, 2]\\), we have \\(x_1 = 7\\), \\(y_1 = 3\\), and \\(z_1 = 2\\).\n- For the second point \\([2, 5, 1]\\), we have \\(x_2 = 2\\), \\(y_2 = 5\\), and \\(z_2 = 1\\).\n\nNow, we substitute these values into the formula:\n\n\\[\nd^2 = (2 - 7)^2 + (5 - 3)^2 + (1 - 2)^2\n\\]\n\nCalculate each term separately:\n\\[\n(2 - 7)^2 = (-5)^2 = 25\n\\]\n\\[\n(5 - 3)^2 = 2^2 = 4\n\\]\n\\[\n(1 - 2)^2 = (-1)^2 = 1\n\\]\n\nAdd these values together:\n\\[\nd^2 = 25 + 4 + 1 = 30\n\\]\n\nTherefore, the squared Euclidean distance between the points \\([7, 3, 2]\\) and \\([2, 5, 1]\\) is \\(\\boxed{30}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 56426.87554399998,
+          "eos": false,
+          "expected": "-26/5",
+          "generated_tokens": 512,
+          "group": "least_squares",
+          "id": "least_squares-23",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) that minimizes the sum of squared deviations from the five values \\([-4, -10, -9, -12, 9]\\), we need to find the mean of these values. The mean minimizes the sum of squared deviations from a set of numbers.\n\nThe mean \\(\\bar{x}\\) of the values \\([-4, -10, -9, -12, 9]\\) is calculated as follows:\n\n\\[\n\\bar{x} = \\frac{-4 + (-10) + (-9) + (-12) + 9}{5} = \\frac{-4 - 10 - 9 - 12 + 9}{5} = \\frac{-26}{5} = -\\frac{26}{5}\n\\]\n\nSo, the value of \\( x \\) that minimizes the sum of squared deviations is \\(-\\frac{26}{5}\\).\n\nLet's verify this by calculating the sum of squared deviations for \\( x = -\\frac{26}{5} \\):\n\n\\[\n\\text{Sum of squared deviations} = \\left(-4 - \\left(-\\frac{26}{5}\\right)\\right)^2 + \\left(-10 - \\left(-\\frac{26}{5}\\right)\\right)^2 + \\left(-9 - \\left(-\\frac{26}{5}\\right)\\right)^2 + \\left(-12 - \\left(-\\frac{26}{5}\\right)\\right)^2 + \\left(9 - \\left(-\\frac{26}{5}\\right)\\right)^2\n\\]\n\n\\[\n= \\left(-4 + \\frac{26}{5}\\right)^2 + \\left(-10 + \\frac{26}{5}\\right)^2 + \\left(-9 + \\frac{26}{5}\\right)^2 + \\left(-12 + \\frac{26}{5}\\right)^2 + \\left(9 + \\frac{26}{5}\\right)^2\n\\]\n\n\\[\n= \\left(\\frac{-20 + 26}{5}\\right)^2 + \\left(\\frac{-50 + 26}{5}\\right)^2 + \\left(\\frac{-45 + 26}{5}\\right)^2 + \\left(\\frac{-60 + "
+        }
+      ]
+    },
+    {
+      "job_id": 145570727094,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "coding",
+        "shard": 1,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 0,
+        "parse_failures": 4,
+        "budget_exhausted": 1,
+        "median_ms": 4382.025443500005,
+        "peak_rss_kib": 1715840,
+        "download_ms": 2860.385635,
+        "load_ms": 1684.313498999998
+      },
+      "identity": {
+        "role": "coding",
+        "repo": "onnx-community/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "604bb1988ff789d5024d589c63cf9ae81c0c8ab5",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "2df7ea9739c3c26bd9d2cad0815768a5a0a985d4b5548b7de80c5e85e9a97b47",
+            "bytes": 862087110
+          },
+          "config.json": {
+            "sha256": "0cc602159ab086bffa8500296b95f067dfc6b690863f7393b3ac5c82137c059b",
+            "bytes": 916
+          },
+          "tokenizer.json": {
+            "sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+            "bytes": 11421896
+          },
+          "tokenizer_config.json": {
+            "sha256": "6a14243f0ae04884e597b3f032c05e15de9f417318fdcac24ab4e2680e691430",
+            "bytes": 7849
+          },
+          "generation_config.json": {
+            "sha256": "519a8db66fcfd0d18731eb75169ff8393a6f9c479fd50142fb5ee2580bb9ae64",
+            "bytes": 243
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 764.3220390000067,
+          "eos": true,
+          "expected": "34/21",
+          "generated_tokens": 19,
+          "group": "rational",
+          "id": "rational-06",
+          "parsed": null,
+          "response": "15/18 + 11/14 = 21/36"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 15726.249651000004,
+          "eos": false,
+          "expected": "2",
+          "generated_tokens": 512,
+          "group": "linear",
+          "id": "linear-07",
+          "parsed": null,
+          "response": "7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3) = 11\n\n7*x + (-3)"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 364.4580810000093,
+          "eos": true,
+          "expected": "2",
+          "generated_tokens": 2,
+          "group": "constraint",
+          "id": "constraint-08",
+          "parsed": "12",
+          "response": "12"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 7999.728848000003,
+          "eos": true,
+          "expected": "3/11",
+          "generated_tokens": 270,
+          "group": "probability",
+          "id": "probability-09",
+          "parsed": null,
+          "response": "1. **Calculate the total number of ways to draw 2 balls out of 11:**\n   \\[\n   \\text{Total ways} = \\binom{11}{2} = \\frac{11 \\times 10}{2} = 55\n   \\]\n\n2. **Determine the number of favorable outcomes where both balls are red:**\n   - Choose 2 red balls out of 6: \\(\\binom{6}{2} = \\frac{6 \\times 5}{2} = 15\\)\n   - Choose 2 blue balls out of 5: \\(\\binom{5}{2} = \\frac{5 \\times 4}{2} = 10\\)\n   - Total favorable outcomes: \\(15 + 10 = 25\\)\n\n3. **Calculate the probability of drawing 2 red balls out of 11:**\n   \\[\n   \\text{Probability} = \\frac{\\text{Number of favorable outcomes}}{\\text{Total number of ways}} = \\frac{25}{55} = \\frac{5}{11}\n   \\]\n\n4. **Final line:**\n   \\[\n   \\boxed{\\frac{5}{11}}\n   \\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 359.88558799999737,
+          "eos": true,
+          "expected": "333",
+          "generated_tokens": 3,
+          "group": "geometry",
+          "id": "geometry-10",
+          "parsed": "124",
+          "response": "124"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 9449.511363,
+          "eos": true,
+          "expected": "-6/5",
+          "generated_tokens": 313,
+          "group": "least_squares",
+          "id": "least_squares-11",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) minimizing the sum of squared deviations from the five values \\([10, -12, 3, -6, -1]\\), we start by calculating the sum of the squares of these values:\n\n\\[\n10^2 + (-12)^2 + 3^2 + (-6)^2 + (-1)^2 = 100 + 144 + 9 + 36 + 1 = 345\n\\]\n\nNext, we find the difference between the sum of the squares and the sum of the five values:\n\n\\[\n345 - (10 + (-12) + 3 + (-6) + (-1)) = 345 - 30 = 145\n\\]\n\nTo minimize the sum of the squares, we need to minimize the difference between the sum of the squares and the sum of the five values. This is equivalent to minimizing the difference between the sum of the squares and the sum of the five values. The sum of the five values is 345, so the difference is:\n\n\\[\n345 - 345 = 0\n\\]\n\nSince the difference is zero, the sum of the squares is equal to the sum of the five values. Therefore, the real number \\( x \\) that minimizes the sum of squared deviations is:\n\n\\[\n\\boxed{0}\n\\]\n\nThe final answer is:\n\n\\[\n\\boxed{0}\n\\]"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727109,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "math",
+        "shard": 2,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 0,
+        "parse_failures": 6,
+        "budget_exhausted": 2,
+        "median_ms": 39480.015438500006,
+        "peak_rss_kib": 5512416,
+        "download_ms": 35252.693244,
+        "load_ms": 8268.120421000007
+      },
+      "identity": {
+        "role": "math",
+        "repo": "onnx-community/Qwen2.5-Math-1.5B-Instruct",
+        "revision": "29b745e87b28faa666ea598ee43b4db439144be6",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "c00fb4d8c11c5888845408916d126d2c636c2c4f0f4b96ed4bb59531a79c5594",
+            "bytes": 1758206404
+          },
+          "config.json": {
+            "sha256": "dba177a9d487bda1f47b6ad34485768b7136d2267b9fcecd328d27d77926d835",
+            "bytes": 811
+          },
+          "tokenizer.json": {
+            "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+            "bytes": 7031673
+          },
+          "tokenizer_config.json": {
+            "sha256": "1a4b7678803ae074740c378b8de4d7ef22e3f6b436ccdd8a3a9ebea5d34c9dcf",
+            "bytes": 7316
+          },
+          "generation_config.json": {
+            "sha256": "cf58dd569bfdde55d3d62b43416ad2a4da3be089089a0c432d86506fb618ccb5",
+            "bytes": 139
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 57807.011040000005,
+          "eos": false,
+          "expected": "130/119",
+          "generated_tokens": 512,
+          "group": "rational",
+          "id": "rational-12",
+          "parsed": null,
+          "response": "To compute \\( \\frac{4}{17} + \\frac{12}{14} \\) exactly as a reduced fraction, we need to follow these steps:\n\n1. Find a common denominator for the fractions.\n2. Rewrite each fraction with the common denominator.\n3. Add the fractions.\n4. Simplify the resulting fraction if possible.\n\nFirst, let's find the least common denominator (LCD) of 17 and 14. Since 17 and 14 are coprime (they have no common factors other than 1), the LCD is simply the product of the two denominators:\n\\[ \\text{LCD} = 17 \\times 14 = 238. \\]\n\nNext, we rewrite each fraction with the common denominator of 238:\n\\[ \\frac{4}{17} = \\frac{4 \\times 14}{17 \\times 14} = \\frac{56}{238}, \\]\n\\[ \\frac{12}{14} = \\frac{12 \\times 17}{14 \\times 17} = \\frac{204}{238}. \\]\n\nNow, we add the fractions:\n\\[ \\frac{56}{238} + \\frac{204}{238} = \\frac{56 + 204}{238} = \\frac{260}{238}. \\]\n\nFinally, we simplify the fraction \\(\\frac{260}{238}\\). We do this by finding the greatest common divisor (GCD) of 260 and 238. Using the Euclidean algorithm:\n\\[ 260 = 238 \\times 1 + 22, \\]\n\\[ 238 = 22 \\times 10 + 18, \\]\n\\[ 22 = 18 \\times 1 + 4, \\]\n\\[ 18 = 4 \\times 4 + 2, \\]\n\\[ 4 = 2 \\times 2 + 0. \\]\nThe GCD is 2. We divide both the numerator and the denominator by 2:\n\\[ \\frac{260 \\div 2}{238 \\div 2} = \\frac{130}{119}. \\]\n\nThus, the exact value"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 16208.385988999993,
+          "eos": true,
+          "expected": "-7",
+          "generated_tokens": 149,
+          "group": "linear",
+          "id": "linear-13",
+          "parsed": null,
+          "response": "To solve the equation \\(5x + (0) = -35\\) for \\(x\\), we can follow these steps:\n\n1. Simplify the equation by removing the zero term:\n   \\[\n   5x + 0 = -35\n   \\]\n   This simplifies to:\n   \\[\n   5x = -35\n   \\]\n\n2. To isolate \\(x\\), divide both sides of the equation by 5:\n   \\[\n   x = \\frac{-35}{5}\n   \\]\n\n3. Perform the division:\n   \\[\n   x = -7\n   \\]\n\nSo, the solution to the equation is:\n\\[\n\\boxed{-7}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 33694.042139000005,
+          "eos": true,
+          "expected": "NONE",
+          "generated_tokens": 300,
+          "group": "constraint",
+          "id": "constraint-14",
+          "parsed": null,
+          "response": "To solve the problem, we need to find the integer \\( x \\) that satisfies the conditions \\( x \\in [-6, 6] \\), \\( x \\times x = 4 \\), \\( x > 0 \\), and \\( x < 0 \\). Let's break it down step by step.\n\n1. **Identify the possible values of \\( x \\) from the equation \\( x \\times x = 4 \\):**\n   The equation \\( x \\times x = 4 \\) can be rewritten as \\( x^2 = 4 \\). The solutions to this equation are \\( x = 2 \\) and \\( x = -2 \\).\n\n2. **Check the conditions \\( x > 0 \\) and \\( x < 0 \\):**\n   - For \\( x = 2 \\), the condition \\( x > 0 \\) is satisfied, but the condition \\( x < 0 \\) is not satisfied.\n   - For \\( x = -2 \\), the condition \\( x < 0 \\) is satisfied, but the condition \\( x > 0 \\) is not satisfied.\n\nSince neither \\( x = 2 \\) nor \\( x = -2 \\) satisfies both \\( x > 0 \\) and \\( x < 0 \\) simultaneously, there is no integer \\( x \\) that meets all the given conditions.\n\nTherefore, the answer is \\(\\boxed{\\text{No solution}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 38971.44388800001,
+          "eos": true,
+          "expected": "1/13",
+          "generated_tokens": 353,
+          "group": "probability",
+          "id": "probability-15",
+          "parsed": null,
+          "response": "To determine the probability that both balls drawn from the bag are red, we need to follow these steps:\n\n1. Calculate the total number of balls in the bag.\n2. Determine the probability of drawing a red ball on the first draw.\n3. Determine the probability of drawing a red ball on the second draw, given that the first ball drawn was red.\n4. Multiply these probabilities together to get the overall probability of both events happening.\n\nLet's go through each step in detail:\n\n1. The total number of balls in the bag is \\(4 + 9 = 13\\).\n\n2. The probability of drawing a red ball on the first draw is the number of red balls divided by the total number of balls. There are 4 red balls out of 13 total balls, so the probability is:\n   \\[\n   \\frac{4}{13}\n   \\]\n\n3. After drawing the first red ball, there are now 3 red balls left and a total of 12 balls remaining in the bag. The probability of drawing a red ball on the second draw is:\n   \\[\n   \\frac{3}{12} = \\frac{1}{4}\n   \\]\n\n4. To find the probability that both balls drawn are red, we multiply the probabilities of the two individual events:\n   \\[\n   \\frac{4}{13} \\times \\frac{1}{4} = \\frac{4 \\times 1}{13 \\times 4} = \\frac{4}{52} = \\frac{1}{13}\n   \\]\n\nTherefore, the exact probability that both balls drawn are red is \\(\\boxed{\\frac{1}{13}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 39988.586988999996,
+          "eos": true,
+          "expected": "332",
+          "generated_tokens": 357,
+          "group": "geometry",
+          "id": "geometry-16",
+          "parsed": null,
+          "response": "To find the squared Euclidean distance between two points in 3D space, we use the formula:\n\n\\[\nd^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2\n\\]\n\nGiven the points \\([6, -6, 7]\\) and \\([0, 4, -7]\\), we can identify the coordinates as follows:\n- For the first point: \\(x_1 = 6\\), \\(y_1 = -6\\), \\(z_1 = 7\\)\n- For the second point: \\(x_2 = 0\\), \\(y_2 = 4\\), \\(z_2 = -7\\)\n\nNow, we substitute these values into the distance formula:\n\n\\[\nd^2 = (0 - 6)^2 + (4 - (-6))^2 + (-7 - 7)^2\n\\]\n\nSimplify each term inside the parentheses:\n\n\\[\nd^2 = (-6)^2 + (4 + 6)^2 + (-7 - 7)^2\n\\]\n\n\\[\nd^2 = (-6)^2 + 10^2 + (-14)^2\n\\]\n\nCalculate the squares:\n\n\\[\nd^2 = 36 + 100 + 196\n\\]\n\nAdd the results together:\n\n\\[\nd^2 = 332\n\\]\n\nThus, the squared Euclidean distance between the points \\([6, -6, 7]\\) and \\([0, 4, -7]\\) is:\n\n\\[\n\\boxed{332}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 58395.44963099996,
+          "eos": false,
+          "expected": "-43/5",
+          "generated_tokens": 512,
+          "group": "least_squares",
+          "id": "least_squares-17",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) that minimizes the sum of squared deviations from the five values \\([-8, -10, -9, -7, -9]\\), we need to find the mean of these values. The mean minimizes the sum of squared deviations.\n\nThe mean \\(\\bar{x}\\) of the values \\([-8, -10, -9, -7, -9]\\) is calculated as follows:\n\n\\[\n\\bar{x} = \\frac{-8 + (-10) + (-9) + (-7) + (-9)}{5} = \\frac{-43}{5} = -8.6\n\\]\n\nSo, the value of \\( x \\) that minimizes the sum of squared deviations is \\(-\\frac{43}{5}\\).\n\nLet's verify this by calculating the sum of squared deviations for \\( x = -\\frac{43}{5} \\):\n\n\\[\n\\text{Sum of squared deviations} = \\left(-8 - \\left(-\\frac{43}{5}\\right)\\right)^2 + \\left(-10 - \\left(-\\frac{43}{5}\\right)\\right)^2 + \\left(-9 - \\left(-\\frac{43}{5}\\right)\\right)^2 + \\left(-7 - \\left(-\\frac{43}{5}\\right)\\right)^2 + \\left(-9 - \\left(-\\frac{43}{5}\\right)\\right)^2\n\\]\n\n\\[\n= \\left(-8 + \\frac{43}{5}\\right)^2 + \\left(-10 + \\frac{43}{5}\\right)^2 + \\left(-9 + \\frac{43}{5}\\right)^2 + \\left(-7 + \\frac{43}{5}\\right)^2 + \\left(-9 + \\frac{43}{5}\\right)^2\n\\]\n\n\\[\n= \\left(\\frac{-40 + 43}{5}\\right)^2 + \\left(\\frac{-50 + 43}{5}\\right)^2 + \\left(\\frac{-45 + 43}{5}\\right)^2 + \\left(\\frac{-35 + 43}{5}\\right)^2 + \\left(\\frac{-45 + 43}{5}\\right)^2\n\\]\n\n\\[\n= \\left(\\"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727112,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "coding",
+        "shard": 3,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 1,
+        "parse_failures": 3,
+        "budget_exhausted": 0,
+        "median_ms": 747.3398014999973,
+        "peak_rss_kib": 1602904,
+        "download_ms": 3145.015799999996,
+        "load_ms": 1640.8511359999948
+      },
+      "identity": {
+        "role": "coding",
+        "repo": "onnx-community/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "604bb1988ff789d5024d589c63cf9ae81c0c8ab5",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "2df7ea9739c3c26bd9d2cad0815768a5a0a985d4b5548b7de80c5e85e9a97b47",
+            "bytes": 862087110
+          },
+          "config.json": {
+            "sha256": "0cc602159ab086bffa8500296b95f067dfc6b690863f7393b3ac5c82137c059b",
+            "bytes": 916
+          },
+          "tokenizer.json": {
+            "sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+            "bytes": 11421896
+          },
+          "tokenizer_config.json": {
+            "sha256": "6a14243f0ae04884e597b3f032c05e15de9f417318fdcac24ab4e2680e691430",
+            "bytes": 7849
+          },
+          "generation_config.json": {
+            "sha256": "519a8db66fcfd0d18731eb75169ff8393a6f9c479fd50142fb5ee2580bb9ae64",
+            "bytes": 243
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 721.929295999999,
+          "eos": true,
+          "expected": "211/143",
+          "generated_tokens": 18,
+          "group": "rational",
+          "id": "rational-18",
+          "parsed": null,
+          "response": "5/13 + 12/11 = 21/26"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 748.574327,
+          "eos": true,
+          "expected": "0",
+          "generated_tokens": 20,
+          "group": "linear",
+          "id": "linear-19",
+          "parsed": "0",
+          "response": "8*x = 0\n\nSolving for x:\n\nx = 0\n\nFinal: 0"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 349.3092150000052,
+          "eos": true,
+          "expected": "MULTIPLE",
+          "generated_tokens": 2,
+          "group": "constraint",
+          "id": "constraint-20",
+          "parsed": "12",
+          "response": "12"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 8580.240523,
+          "eos": true,
+          "expected": "5/18",
+          "generated_tokens": 296,
+          "group": "probability",
+          "id": "probability-21",
+          "parsed": null,
+          "response": "1. **Identify the total number of balls in the bag:**\n   - There are 5 red balls.\n   - There are 4 blue balls.\n   - Therefore, the total number of balls is:\n     \\[\n     5 + 4 = 9\n     \\]\n\n2. **Determine the number of ways to draw 2 balls out of 9:**\n   - The number of ways to choose 2 balls out of 9 is given by the combination formula \\( \\binom{n}{k} \\), which is calculated as:\n     \\[\n     \\binom{9}{2} = \\frac{9!}{2!(9-2)!} = \\frac{9 \\times 8}{2 \\times 1} = 36\n     \\]\n\n3. **Calculate the probability of drawing 2 red balls out of 9:**\n   - The probability \\( P \\) of drawing 2 red balls out of 9 is the ratio of the number of favorable outcomes to the total number of possible outcomes:\n     \\[\n     P = \\frac{\\text{Number of favorable outcomes}}{\\text{Total number of possible outcomes}} = \\frac{36}{9} = 4\n     \\]\n\n4. **Final line:**\n   - The exact probability of drawing 2 red balls out of 9 is:\n     \\[\n     \\boxed{4}\n     \\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 746.1052759999944,
+          "eos": true,
+          "expected": "30",
+          "generated_tokens": 18,
+          "group": "geometry",
+          "id": "geometry-22",
+          "parsed": "12",
+          "response": "12.000000000000000"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 10487.396664000002,
+          "eos": true,
+          "expected": "-26/5",
+          "generated_tokens": 354,
+          "group": "least_squares",
+          "id": "least_squares-23",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) minimizing the sum of squared deviations from the five values \\([-4, -10, -9, -12, 9]\\), we start by calculating the sum of the squares of these values:\n\n\\[\n(-4)^2 + (-10)^2 + (-9)^2 + (-12)^2 + 9^2 = 16 + 100 + 81 + 144 + 81 = 372\n\\]\n\nNext, we need to find the value of \\( x \\) that minimizes this sum. To do this, we can use the method of Lagrange multipliers or simply evaluate the sum of the squares of the values at the endpoints of the interval \\([-4, -10, -9, -12, 9]\\). However, a simpler approach is to use the fact that the sum of the squares of the values is minimized when the values are as close to each other as possible. This is because the sum of the squares of a set of numbers is minimized when the numbers are as close to each other as possible.\n\nTo find the exact value of \\( x \\), we can use the fact that the sum of the squares of the values is minimized when the values are as close to each other as possible. This is because the sum of the squares of a set of numbers is minimized when the numbers are as close to each other as possible. Therefore, the value of \\( x \\) that minimizes the sum of squared deviations from the five values \\([-4, -10, -9, -12, 9]\\) is:\n\n\\[\n\\boxed{0}\n\\]"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727113,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "math",
+        "shard": 0,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 0,
+        "parse_failures": 6,
+        "budget_exhausted": 1,
+        "median_ms": 36378.99300650001,
+        "peak_rss_kib": 5511796,
+        "download_ms": 11535.724829000003,
+        "load_ms": 8134.458715000008
+      },
+      "identity": {
+        "role": "math",
+        "repo": "onnx-community/Qwen2.5-Math-1.5B-Instruct",
+        "revision": "29b745e87b28faa666ea598ee43b4db439144be6",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "c00fb4d8c11c5888845408916d126d2c636c2c4f0f4b96ed4bb59531a79c5594",
+            "bytes": 1758206404
+          },
+          "config.json": {
+            "sha256": "dba177a9d487bda1f47b6ad34485768b7136d2267b9fcecd328d27d77926d835",
+            "bytes": 811
+          },
+          "tokenizer.json": {
+            "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+            "bytes": 7031673
+          },
+          "tokenizer_config.json": {
+            "sha256": "1a4b7678803ae074740c378b8de4d7ef22e3f6b436ccdd8a3a9ebea5d34c9dcf",
+            "bytes": 7316
+          },
+          "generation_config.json": {
+            "sha256": "cf58dd569bfdde55d3d62b43416ad2a4da3be089089a0c432d86506fb618ccb5",
+            "bytes": 139
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 35146.694541000004,
+          "eos": true,
+          "expected": "103/24",
+          "generated_tokens": 332,
+          "group": "rational",
+          "id": "rational-00",
+          "parsed": null,
+          "response": "To compute \\( \\frac{8}{3} + \\frac{13}{8} \\) exactly as a reduced fraction, we need to follow these steps:\n\n1. **Find a common denominator**: The denominators of the fractions are 3 and 8. The least common multiple (LCM) of 3 and 8 is 24.\n\n2. **Convert each fraction to have the common denominator**:\n   - For \\( \\frac{8}{3} \\):\n     \\[\n     \\frac{8}{3} = \\frac{8 \\times 8}{3 \\times 8} = \\frac{64}{24}\n     \\]\n   - For \\( \\frac{13}{8} \\):\n     \\[\n     \\frac{13}{8} = \\frac{13 \\times 3}{8 \\times 3} = \\frac{39}{24}\n     \\]\n\n3. **Add the fractions**:\n   \\[\n   \\frac{64}{24} + \\frac{39}{24} = \\frac{64 + 39}{24} = \\frac{103}{24}\n   \\]\n\n4. **Simplify the fraction**: The fraction \\( \\frac{103}{24} \\) is already in its simplest form because 103 is a prime number and does not share any common factors with 24 other than 1.\n\nTherefore, the final answer is:\n\\[\n\\boxed{\\frac{103}{24}}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 22056.063875999997,
+          "eos": true,
+          "expected": "3",
+          "generated_tokens": 210,
+          "group": "linear",
+          "id": "linear-01",
+          "parsed": null,
+          "response": "To solve the equation \\(2x + (-12) = -6\\) for \\(x\\), we will follow these steps:\n\n1. Simplify the equation by combining like terms.\n2. Isolate the term with the variable \\(x\\).\n3. Solve for \\(x\\).\n\nLet's start with the given equation:\n\\[2x + (-12) = -6\\]\n\nThis can be rewritten as:\n\\[2x - 12 = -6\\]\n\nNext, we need to isolate the term with the variable \\(x\\). To do this, we add 12 to both sides of the equation:\n\\[2x - 12 + 12 = -6 + 12\\]\n\\[2x = 6\\]\n\nNow, we solve for \\(x\\) by dividing both sides of the equation by 2:\n\\[x = \\frac{6}{2}\\]\n\\[x = 3\\]\n\nSo, the solution to the equation is:\n\\[\\boxed{3}\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 31706.45577900001,
+          "eos": true,
+          "expected": "MULTIPLE",
+          "generated_tokens": 299,
+          "group": "constraint",
+          "id": "constraint-02",
+          "parsed": null,
+          "response": "To solve the problem, we need to find the integer \\( x \\) that satisfies the conditions given. The conditions are:\n\n1. \\( x \\) lies in the interval \\([-6, 6]\\).\n2. \\( x \\times x = 9 \\).\n\nLet's start by solving the equation \\( x \\times x = 9 \\). This can be rewritten as:\n\n\\[ x^2 = 9 \\]\n\nTo find the values of \\( x \\), we take the square root of both sides of the equation:\n\n\\[ x = \\pm \\sqrt{9} \\]\n\nSince the square root of 9 is 3, we have:\n\n\\[ x = 3 \\quad \\text{or} \\quad x = -3 \\]\n\nNext, we need to check if these values of \\( x \\) lie within the interval \\([-6, 6]\\). Both 3 and -3 are within the interval \\([-6, 6]\\).\n\nTherefore, the integer values of \\( x \\) that satisfy both conditions are \\( x = 3 \\) and \\( x = -3 \\).\n\nSince the problem asks for the exact number, fraction, integer, or multiple, and there are multiple solutions, we list all the solutions:\n\n\\[ x = 3 \\quad \\text{or} \\quad x = -3 \\]\n\nThus, the final answer is:\n\n\\[\n\\boxed{3 \\text{ or } -3}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 37611.291472000004,
+          "eos": true,
+          "expected": "4/15",
+          "generated_tokens": 353,
+          "group": "probability",
+          "id": "probability-03",
+          "parsed": null,
+          "response": "To determine the probability that both balls drawn from the bag are red, we need to follow these steps:\n\n1. Calculate the total number of balls in the bag.\n2. Determine the probability of drawing a red ball on the first draw.\n3. Determine the probability of drawing a red ball on the second draw, given that the first ball drawn was red.\n4. Multiply these probabilities together to get the overall probability of both events happening.\n\nLet's go through each step in detail:\n\n1. The total number of balls in the bag is \\(8 + 7 = 15\\).\n\n2. The probability of drawing a red ball on the first draw is the number of red balls divided by the total number of balls. There are 8 red balls out of 15 total balls, so the probability is:\n   \\[\n   \\frac{8}{15}\n   \\]\n\n3. After drawing the first red ball, there are now 7 red balls left and a total of 14 balls remaining in the bag. The probability of drawing a red ball on the second draw is:\n   \\[\n   \\frac{7}{14} = \\frac{1}{2}\n   \\]\n\n4. To find the probability that both balls drawn are red, we multiply the probabilities of the two individual events:\n   \\[\n   \\frac{8}{15} \\times \\frac{1}{2} = \\frac{8 \\times 1}{15 \\times 2} = \\frac{8}{30} = \\frac{4}{15}\n   \\]\n\nTherefore, the exact probability that both balls drawn are red is \\(\\boxed{\\frac{4}{15}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 37822.24473000002,
+          "eos": true,
+          "expected": "97",
+          "generated_tokens": 350,
+          "group": "geometry",
+          "id": "geometry-04",
+          "parsed": null,
+          "response": "To find the squared Euclidean distance between two points in 3D space, we use the formula:\n\n\\[\nd^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2\n\\]\n\nGiven the points \\([0, -3, -1]\\) and \\([6, 3, 4]\\), we can identify the coordinates as follows:\n- For the first point: \\(x_1 = 0\\), \\(y_1 = -3\\), \\(z_1 = -1\\)\n- For the second point: \\(x_2 = 6\\), \\(y_2 = 3\\), \\(z_2 = 4\\)\n\nNow, we substitute these values into the formula:\n\n\\[\nd^2 = (6 - 0)^2 + (3 - (-3))^2 + (4 - (-1))^2\n\\]\n\nSimplify each term inside the parentheses:\n\n\\[\nd^2 = 6^2 + (3 + 3)^2 + (4 + 1)^2\n\\]\n\n\\[\nd^2 = 6^2 + 6^2 + 5^2\n\\]\n\nCalculate the squares:\n\n\\[\nd^2 = 36 + 36 + 25\n\\]\n\nAdd the results together:\n\n\\[\nd^2 = 97\n\\]\n\nThus, the squared Euclidean distance between the points \\([0, -3, -1]\\) and \\([6, 3, 4]\\) is:\n\n\\[\n\\boxed{97}\n\\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 56446.74333900002,
+          "eos": false,
+          "expected": "-21/5",
+          "generated_tokens": 512,
+          "group": "least_squares",
+          "id": "least_squares-05",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) that minimizes the sum of squared deviations from the five values \\([-9, -4, 9, -10, -7]\\), we need to find the mean of these values. The mean minimizes the sum of squared deviations from a set of numbers.\n\nThe mean \\(\\bar{x}\\) of the values \\([-9, -4, 9, -10, -7]\\) is calculated as follows:\n\n\\[\n\\bar{x} = \\frac{-9 + (-4) + 9 + (-10) + (-7)}{5} = \\frac{-9 - 4 + 9 - 10 - 7}{5} = \\frac{-21}{5} = -\\frac{21}{5}\n\\]\n\nSo, the value of \\( x \\) that minimizes the sum of squared deviations is \\(-\\frac{21}{5}\\).\n\nLet's verify this by calculating the sum of squared deviations for \\( x = -\\frac{21}{5} \\):\n\n\\[\n\\text{Sum of squared deviations} = \\left(-9 - \\left(-\\frac{21}{5}\\right)\\right)^2 + \\left(-4 - \\left(-\\frac{21}{5}\\right)\\right)^2 + \\left(9 - \\left(-\\frac{21}{5}\\right)\\right)^2 + \\left(-10 - \\left(-\\frac{21}{5}\\right)\\right)^2 + \\left(-7 - \\left(-\\frac{21}{5}\\right)\\right)^2\n\\]\n\n\\[\n= \\left(-9 + \\frac{21}{5}\\right)^2 + \\left(-4 + \\frac{21}{5}\\right)^2 + \\left(9 + \\frac{21}{5}\\right)^2 + \\left(-10 + \\frac{21}{5}\\right)^2 + \\left(-7 + \\frac{21}{5}\\right)^2\n\\]\n\n\\[\n= \\left(\\frac{-45 + 21}{5}\\right)^2 + \\left(\\frac{-20 + 21}{5}\\right)^2 + \\left(\\frac{45 + 21}{5}\\right)^2 + \\left(\\frac{-50 + 21}{5}\\right"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727130,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "coding",
+        "shard": 2,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 1,
+        "parse_failures": 2,
+        "budget_exhausted": 1,
+        "median_ms": 1999.0717625000052,
+        "peak_rss_kib": 1618028,
+        "download_ms": 2857.178245,
+        "load_ms": 1987.1726090000052
+      },
+      "identity": {
+        "role": "coding",
+        "repo": "onnx-community/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "604bb1988ff789d5024d589c63cf9ae81c0c8ab5",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "2df7ea9739c3c26bd9d2cad0815768a5a0a985d4b5548b7de80c5e85e9a97b47",
+            "bytes": 862087110
+          },
+          "config.json": {
+            "sha256": "0cc602159ab086bffa8500296b95f067dfc6b690863f7393b3ac5c82137c059b",
+            "bytes": 916
+          },
+          "tokenizer.json": {
+            "sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+            "bytes": 11421896
+          },
+          "tokenizer_config.json": {
+            "sha256": "6a14243f0ae04884e597b3f032c05e15de9f417318fdcac24ab4e2680e691430",
+            "bytes": 7849
+          },
+          "generation_config.json": {
+            "sha256": "519a8db66fcfd0d18731eb75169ff8393a6f9c479fd50142fb5ee2580bb9ae64",
+            "bytes": 243
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 2607.0550220000046,
+          "eos": true,
+          "expected": "130/119",
+          "generated_tokens": 73,
+          "group": "rational",
+          "id": "rational-12",
+          "parsed": "18/55",
+          "response": "12/14 + 4/17 = 12/14 * 17/17 + 4/17 * 14/14 = 216/220 + 56/220 = 72/220\n\nFinal: 72/220"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 1391.0885030000059,
+          "eos": true,
+          "expected": "-7",
+          "generated_tokens": 36,
+          "group": "linear",
+          "id": "linear-13",
+          "parsed": "-7",
+          "response": "5*x + 0 = -35\n\n5*x = -35 - 0\n\n5*x = -35\n\nx = -7\n\nFinal: -7"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 549.9644519999976,
+          "eos": true,
+          "expected": "NONE",
+          "generated_tokens": 3,
+          "group": "constraint",
+          "id": "constraint-14",
+          "parsed": "-10",
+          "response": "-10"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 9227.931418000011,
+          "eos": true,
+          "expected": "1/13",
+          "generated_tokens": 271,
+          "group": "probability",
+          "id": "probability-15",
+          "parsed": null,
+          "response": "1. **Calculate the total number of ways to draw 2 balls out of 13:**\n   \\[\n   \\text{Total ways} = \\binom{13}{2} = \\frac{13 \\times 12}{2} = 78\n   \\]\n\n2. **Determine the number of favorable outcomes where both balls are red:**\n   - Choose 2 red balls out of 4: \\(\\binom{4}{2} = \\frac{4 \\times 3}{2} = 6\\)\n   - Choose 2 blue balls out of 9: \\(\\binom{9}{2} = \\frac{9 \\times 8}{2} = 36\\)\n   - Total favorable outcomes: \\(6 \\times 36 = 216\\)\n\n3. **Calculate the probability of drawing 2 red balls out of 13:**\n   \\[\n   \\text{Probability} = \\frac{\\text{Number of favorable outcomes}}{\\text{Total number of ways}} = \\frac{216}{78} = \\frac{12}{3}\n   \\]\n\n4. **Final line:**\n   \\[\n   \\boxed{\\frac{12}{3}}\n   \\]"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 437.82133599999895,
+          "eos": true,
+          "expected": "332",
+          "generated_tokens": 3,
+          "group": "geometry",
+          "id": "geometry-16",
+          "parsed": "124",
+          "response": "124"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 18076.132716000004,
+          "eos": false,
+          "expected": "-43/5",
+          "generated_tokens": 512,
+          "group": "least_squares",
+          "id": "least_squares-17",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) minimizing the sum of squared deviations from the five values \\([-8, -10, -9, -7, -9]\\), we start by calculating the sum of the squares of these values:\n\n\\[\n(-8)^2 + (-10)^2 + (-9)^2 + (-7)^2 + (-9)^2 = 64 + 100 + 81 + 49 + 81 = 345\n\\]\n\nNext, we need to find the value of \\( x \\) that minimizes this sum. To do this, we can use the method of Lagrange multipliers or simply find the value that minimizes the sum of the absolute deviations from the values. However, for simplicity, we will use the method of finding the value that minimizes the sum of the absolute deviations from the values.\n\nThe sum of the absolute deviations from the values is given by:\n\n\\[\n\\sum_{i=1}^5 |x_i - (-8)| = |x_1 - (-8)| + |x_2 - (-10)| + |x_3 - (-9)| + |x_4 - (-7)| + |x_5 - (-9)| = |x_1 + 8| + |x_2 + 10| + |x_3 + 9| + |x_4 + 7| + |x_5 + 9|\n\\]\n\nTo minimize this sum, we need to find the value of \\( x \\) that minimizes the sum of the absolute deviations from the values. This is equivalent to finding the value of \\( x \\) that minimizes the sum of the absolute deviations from the values. The value of \\( x \\) that minimizes the sum of the absolute deviations from the values is the value that is closest to the mean of the values.\n\nThe mean of the values \\([-8, -10, -9, -7, -9]\\) is:\n\n\\[\n\\frac{-8 + (-10) + (-9) + (-7) + (-9)}{5} = \\frac{-34}{5} = -6.8\n\\]\n\nTherefore, the value of \\( x \\) that minimizes the sum of the squared deviations from the five values \\([-8, -10, -9, -7, -9]\\) is \\(-6.8\\).\n\nThe"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727138,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "exact",
+        "shard": 0,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 24,
+        "correct": 24,
+        "parse_failures": 0,
+        "budget_exhausted": 0,
+        "median_ms": 0.6789605000108168,
+        "peak_rss_kib": 166388,
+        "download_ms": 0,
+        "load_ms": 0
+      },
+      "identity": null,
+      "cases": [
+        {
+          "correct": true,
+          "elapsed_ms": 291.2676260000353,
+          "eos": true,
+          "expected": "103/24",
+          "generated_tokens": 0,
+          "group": "rational",
+          "id": "rational-00",
+          "parsed": "103/24",
+          "response": "103/24"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 17.370769000081054,
+          "eos": true,
+          "expected": "3",
+          "generated_tokens": 0,
+          "group": "linear",
+          "id": "linear-01",
+          "parsed": "3",
+          "response": "3"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 15.65140299999257,
+          "eos": true,
+          "expected": "MULTIPLE",
+          "generated_tokens": 0,
+          "group": "constraint",
+          "id": "constraint-02",
+          "parsed": "MULTIPLE",
+          "response": "MULTIPLE"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.06990700001097139,
+          "eos": true,
+          "expected": "4/15",
+          "generated_tokens": 0,
+          "group": "probability",
+          "id": "probability-03",
+          "parsed": "4/15",
+          "response": "4/15"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.07073699998727534,
+          "eos": true,
+          "expected": "97",
+          "generated_tokens": 0,
+          "group": "geometry",
+          "id": "geometry-04",
+          "parsed": "97",
+          "response": "97"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 1.044032999971023,
+          "eos": true,
+          "expected": "-21/5",
+          "generated_tokens": 0,
+          "group": "least_squares",
+          "id": "least_squares-05",
+          "parsed": "-21/5",
+          "response": "-21/5"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.026153000021622574,
+          "eos": true,
+          "expected": "34/21",
+          "generated_tokens": 0,
+          "group": "rational",
+          "id": "rational-06",
+          "parsed": "34/21",
+          "response": "34/21"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 1.1075779999600854,
+          "eos": true,
+          "expected": "2",
+          "generated_tokens": 0,
+          "group": "linear",
+          "id": "linear-07",
+          "parsed": "2",
+          "response": "2"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 6.522587999938878,
+          "eos": true,
+          "expected": "2",
+          "generated_tokens": 0,
+          "group": "constraint",
+          "id": "constraint-08",
+          "parsed": "2",
+          "response": "2"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.054009999985282775,
+          "eos": true,
+          "expected": "3/11",
+          "generated_tokens": 0,
+          "group": "probability",
+          "id": "probability-09",
+          "parsed": "3/11",
+          "response": "3/11"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.05536000003303343,
+          "eos": true,
+          "expected": "333",
+          "generated_tokens": 0,
+          "group": "geometry",
+          "id": "geometry-10",
+          "parsed": "333",
+          "response": "333"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.7117750000134038,
+          "eos": true,
+          "expected": "-6/5",
+          "generated_tokens": 0,
+          "group": "least_squares",
+          "id": "least_squares-11",
+          "parsed": "-6/5",
+          "response": "-6/5"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.020316000018283376,
+          "eos": true,
+          "expected": "130/119",
+          "generated_tokens": 0,
+          "group": "rational",
+          "id": "rational-12",
+          "parsed": "130/119",
+          "response": "130/119"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.9639049999350391,
+          "eos": true,
+          "expected": "-7",
+          "generated_tokens": 0,
+          "group": "linear",
+          "id": "linear-13",
+          "parsed": "-7",
+          "response": "-7"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.8275899999716785,
+          "eos": true,
+          "expected": "NONE",
+          "generated_tokens": 0,
+          "group": "constraint",
+          "id": "constraint-14",
+          "parsed": "NONE",
+          "response": "NONE"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.03062700000100449,
+          "eos": true,
+          "expected": "1/13",
+          "generated_tokens": 0,
+          "group": "probability",
+          "id": "probability-15",
+          "parsed": "1/13",
+          "response": "1/13"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.030369999990398355,
+          "eos": true,
+          "expected": "332",
+          "generated_tokens": 0,
+          "group": "geometry",
+          "id": "geometry-16",
+          "parsed": "332",
+          "response": "332"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.8259659999794167,
+          "eos": true,
+          "expected": "-43/5",
+          "generated_tokens": 0,
+          "group": "least_squares",
+          "id": "least_squares-17",
+          "parsed": "-43/5",
+          "response": "-43/5"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.027592999913395033,
+          "eos": true,
+          "expected": "211/143",
+          "generated_tokens": 0,
+          "group": "rational",
+          "id": "rational-18",
+          "parsed": "211/143",
+          "response": "211/143"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.6461460000082297,
+          "eos": true,
+          "expected": "0",
+          "generated_tokens": 0,
+          "group": "linear",
+          "id": "linear-19",
+          "parsed": "0",
+          "response": "0"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 6.86527000004844,
+          "eos": true,
+          "expected": "MULTIPLE",
+          "generated_tokens": 0,
+          "group": "constraint",
+          "id": "constraint-20",
+          "parsed": "MULTIPLE",
+          "response": "MULTIPLE"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.03230499999062886,
+          "eos": true,
+          "expected": "5/18",
+          "generated_tokens": 0,
+          "group": "probability",
+          "id": "probability-21",
+          "parsed": "5/18",
+          "response": "5/18"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.03920999995443708,
+          "eos": true,
+          "expected": "30",
+          "generated_tokens": 0,
+          "group": "geometry",
+          "id": "geometry-22",
+          "parsed": "30",
+          "response": "30"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 0.7576269999844953,
+          "eos": true,
+          "expected": "-26/5",
+          "generated_tokens": 0,
+          "group": "least_squares",
+          "id": "least_squares-23",
+          "parsed": "-26/5",
+          "response": "-26/5"
+        }
+      ]
+    },
+    {
+      "job_id": 145570727201,
+      "summary": {
+        "status": "PASS_EXECUTION",
+        "role": "coding",
+        "shard": 0,
+        "max_new": 512,
+        "fixture_sha256": "4d74fdd4b93983c6c1845fe21f8146b3ede8ad818b97b0e252b3b60a752161b4",
+        "cases": 6,
+        "correct": 1,
+        "parse_failures": 2,
+        "budget_exhausted": 0,
+        "median_ms": 811.4560545000131,
+        "peak_rss_kib": 1718980,
+        "download_ms": 3318.1071869999814,
+        "load_ms": 1691.469264999995
+      },
+      "identity": {
+        "role": "coding",
+        "repo": "onnx-community/Qwen2.5-Coder-0.5B-Instruct",
+        "revision": "604bb1988ff789d5024d589c63cf9ae81c0c8ab5",
+        "files": {
+          "onnx/model_q4.onnx": {
+            "sha256": "2df7ea9739c3c26bd9d2cad0815768a5a0a985d4b5548b7de80c5e85e9a97b47",
+            "bytes": 862087110
+          },
+          "config.json": {
+            "sha256": "0cc602159ab086bffa8500296b95f067dfc6b690863f7393b3ac5c82137c059b",
+            "bytes": 916
+          },
+          "tokenizer.json": {
+            "sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+            "bytes": 11421896
+          },
+          "tokenizer_config.json": {
+            "sha256": "6a14243f0ae04884e597b3f032c05e15de9f417318fdcac24ab4e2680e691430",
+            "bytes": 7849
+          },
+          "generation_config.json": {
+            "sha256": "519a8db66fcfd0d18731eb75169ff8393a6f9c479fd50142fb5ee2580bb9ae64",
+            "bytes": 243
+          }
+        },
+        "declared_license": null,
+        "redistribution": "hold",
+        "conversion_base_revision": "not independently established"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "elapsed_ms": 390.1034240000172,
+          "eos": true,
+          "expected": "103/24",
+          "generated_tokens": 5,
+          "group": "rational",
+          "id": "rational-00",
+          "parsed": "11/24",
+          "response": "11/24"
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 1232.808685000009,
+          "eos": true,
+          "expected": "3",
+          "generated_tokens": 36,
+          "group": "linear",
+          "id": "linear-01",
+          "parsed": "3",
+          "response": "2*x + (-12) = -6\n\n2*x = -6 + 12\n\n2*x = 6\n\nx = 3\n\nFinal: 3"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 360.18714399997975,
+          "eos": true,
+          "expected": "MULTIPLE",
+          "generated_tokens": 2,
+          "group": "constraint",
+          "id": "constraint-02",
+          "parsed": "12",
+          "response": "12"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 12111.482788000018,
+          "eos": true,
+          "expected": "4/15",
+          "generated_tokens": 389,
+          "group": "probability",
+          "id": "probability-03",
+          "parsed": null,
+          "response": "1. **Calculate the total number of ways to draw 2 balls out of 15:**\n   \\[\n   \\text{Total ways} = \\frac{15}{2} = 7.5\n   \\]\n\n2. **Determine the number of ways to draw 2 red balls out of 8:**\n   \\[\n   \\text{Number of ways to draw 2 red balls} = \\binom{8}{2} = \\frac{8 \\times 7}{2 \\times 1} = 28\n   \\]\n\n3. **Calculate the number of ways to draw 2 blue balls out of 7:**\n   \\[\n   \\text{Number of ways to draw 2 blue balls} = \\binom{7}{2} = \\frac{7 \\times 6}{2 \\times 1} = 21\n   \\]\n\n4. **Calculate the total number of ways to draw 2 balls out of 15:**\n   \\[\n   \\text{Total ways} = \\text{Number of ways to draw 2 red balls} + \\text{Number of ways to draw 2 blue balls} = 28 + 21 = 49\n   \\]\n\n5. **Calculate the probability of drawing 2 red balls out of 15:**\n   \\[\n   \\text{Probability} = \\frac{\\text{Number of ways to draw 2 red balls}}{\\text{Total ways}} = \\frac{28}{49}\n   \\]\n\n6. **Simplify the fraction:**\n   \\[\n   \\frac{28}{49} = \\frac{2}{7}\n   \\]\n\nTherefore, the exact probability of drawing two red balls out of 15 is \\(\\boxed{\\frac{2}{7}}\\)."
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 377.1442100000115,
+          "eos": true,
+          "expected": "97",
+          "generated_tokens": 3,
+          "group": "geometry",
+          "id": "geometry-04",
+          "parsed": "124",
+          "response": "124"
+        },
+        {
+          "correct": false,
+          "elapsed_ms": 11081.587405000022,
+          "eos": true,
+          "expected": "-21/5",
+          "generated_tokens": 355,
+          "group": "least_squares",
+          "id": "least_squares-05",
+          "parsed": null,
+          "response": "To find the real number \\( x \\) minimizing the sum of squared deviations from the five values \\([-9, -4, 9, -10, -7]\\), we start by calculating the sum of the squares of these values:\n\n\\[\n(-9)^2 + (-4)^2 + 9^2 + (-10)^2 + (-7)^2 = 81 + 16 + 81 + 100 + 49 = 375\n\\]\n\nNext, we need to find the value of \\( x \\) that minimizes this sum. To do this, we can use the method of Lagrange multipliers or simply evaluate the sum of the squares of the values at the endpoints of the interval. However, a simpler approach is to use the fact that the sum of the squares of the values is minimized when the values are as close to each other as possible. This is because the sum of the squares of a set of numbers is minimized when the numbers are as close to each other as possible.\n\nGiven the values \\([-9, -4, 9, -10, -7]\\), we can see that the values are symmetrically distributed around the midpoint. Therefore, the value that minimizes the sum of the squares of the values is the one that is closest to the midpoint. The midpoint is:\n\n\\[\n\\frac{-9 + (-10)}{2} = \\frac{-19}{2} = -9.5\n\\]\n\nThus, the value that minimizes the sum of the squares of the values is \\(-9.5\\). Therefore, the exact fraction is:\n\n\\[\n\\boxed{\\frac{-9}{5}}\n\\]"
+        }
+      ]
+    }
+  ],
+  "post_hoc_math_review": {
+    "method": "Manual inspection of all 24 raw Math response endings in job logs, comparison to independent expected values. All 19 completed answers have correct numeric/fraction or equivalent uniqueness/contradiction content. Five unfinished responses not credited even if intermediate calculations contain the answer. Not a change to primary machine-readable score; no equivalent manual review of coder outputs in this closeout.",
+    "correct_completed": 19,
+    "total": 24,
+    "truncated": 5,
+    "records": [
+      {
+        "id": "rational-06",
+        "expected": "34/21",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "linear-07",
+        "expected": "2",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "constraint-08",
+        "expected": "2",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "probability-09",
+        "expected": "3/11",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "geometry-10",
+        "expected": "333",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "least_squares-11",
+        "expected": "-6/5",
+        "eos": false,
+        "classification": "truncated_no_completed_final_answer"
+      },
+      {
+        "id": "rational-18",
+        "expected": "211/143",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "linear-19",
+        "expected": "0",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "constraint-20",
+        "expected": "MULTIPLE",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "probability-21",
+        "expected": "5/18",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "geometry-22",
+        "expected": "30",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "least_squares-23",
+        "expected": "-26/5",
+        "eos": false,
+        "classification": "truncated_no_completed_final_answer"
+      },
+      {
+        "id": "rational-12",
+        "expected": "130/119",
+        "eos": false,
+        "classification": "truncated_no_completed_final_answer"
+      },
+      {
+        "id": "linear-13",
+        "expected": "-7",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "constraint-14",
+        "expected": "NONE",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "probability-15",
+        "expected": "1/13",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "geometry-16",
+        "expected": "332",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "least_squares-17",
+        "expected": "-43/5",
+        "eos": false,
+        "classification": "truncated_no_completed_final_answer"
+      },
+      {
+        "id": "rational-00",
+        "expected": "103/24",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "linear-01",
+        "expected": "3",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "constraint-02",
+        "expected": "MULTIPLE",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "probability-03",
+        "expected": "4/15",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "geometry-04",
+        "expected": "97",
+        "eos": true,
+        "classification": "correct_final_answer_in_nonconforming_format"
+      },
+      {
+        "id": "least_squares-05",
+        "expected": "-21/5",
+        "eos": false,
+        "classification": "truncated_no_completed_final_answer"
+      }
+    ]
+  }
+}
