@@ -1,0 +1,55 @@
+name: Step 5 external engine comparisons
+on:
+  push:
+    paths:
+      - 'research/external/compare.py'
+      - '.github/workflows/step-5-external-engines.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: constraints
+            deps: 'ortools==9.12.4544 z3-solver==4.15.4.0'
+          - case: catalogue
+            deps: 'numpy==1.26.4 duckdb==1.2.2 pyarrow==19.0.1'
+          - case: physics
+            deps: 'numpy==1.26.4 scipy==1.13.1 astropy==7.0.1 rebound==4.4.7'
+          - case: geometry
+            deps: 'numpy==1.26.4 usd-core==25.5 trimesh==4.6.8'
+          - case: rendering
+            deps: 'numpy==1.26.4 mitsuba==3.6.4 Pillow==11.2.1'
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned test dependencies
+        run: |
+          python -m pip install ${{ matrix.deps }}
+          python -m pip check
+      - name: CPU comparison
+        run: |
+          python research/external/compare.py ${{ matrix.case }}
+          python -m pip freeze > step5-output/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step5-${{ matrix.case }}
+          path: |
+            step5-output/result.json
+            step5-output/pip-freeze.txt
+            step5-output/*.usda
+            step5-output/*.glb
+            step5-output/*.png
+          if-no-files-found: error
+          retention-days: 7
