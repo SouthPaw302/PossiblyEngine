@@ -29,10 +29,32 @@ def number(x):
     return v if math.isfinite(v) else None
 def license_class(v):
     s=str(v or "").lower().strip().rstrip("/")
-    if s in ("cc0_1_0","cc0","creative commons cc0") or "creativecommons.org/publicdomain/zero/1.0" in s:return "CC0-1.0"
-    if s in ("cc_by_4_0","cc-by-4.0","cc by 4.0") or "creativecommons.org/licenses/by/4.0" in s:return "CC-BY-4.0"
-    if s in ("cc_by_nc_4_0","cc-by-nc-4.0","cc by-nc 4.0") or "creativecommons.org/licenses/by-nc/4.0" in s:return "CC-BY-NC-4.0"
-    return "UNKNOWN"
+    aliases={"cc0_1_0":"CC0-1.0","cc0":"CC0-1.0","creative commons cc0":"CC0-1.0","cc_by_4_0":"CC-BY-4.0","cc-by-4.0":"CC-BY-4.0","cc by 4.0":"CC-BY-4.0","cc_by_nc_4_0":"CC-BY-NC-4.0","cc-by-nc-4.0":"CC-BY-NC-4.0","cc by-nc 4.0":"CC-BY-NC-4.0"}
+    if s in aliases:return aliases[s]
+    u=urllib.parse.urlparse(s)
+    if u.scheme not in ("http","https") or u.netloc!="creativecommons.org" or u.query or u.fragment:return "UNKNOWN"
+    path=u.path.removesuffix("/legalcode").removesuffix("/deed.en").rstrip("/")
+    return {"/publicdomain/zero/1.0":"CC0-1.0","/licenses/by/4.0":"CC-BY-4.0","/licenses/by-nc/4.0":"CC-BY-NC-4.0"}.get(path,"UNKNOWN")
+def verbatim_license(v):
+    # Only the core occurrence, never multimedia extension licenses.
+    core=v.get("core") or {}
+    if not isinstance(core,dict):return None
+    terms=("http://purl.org/dc/terms/license","https://purl.org/dc/terms/license","dcterms:license","dc:license","license")
+    values=[core[k] for k in terms if k in core and core[k]]
+    if not values or len({license_class(x) for x in values})!=1:return None
+    return values[0]
+def license_decision(record,dataset,raw=None):
+    if record not in ("CC0-1.0","CC-BY-4.0") or dataset not in ("CC0-1.0","CC-BY-4.0","CC-BY-NC-4.0"):return None
+    if record==dataset:return "matching_dataset"
+    # GBIF explicitly supports mixed-license datasets. Require an independently
+    # retrieved original occurrence license for mismatches, no inferred override.
+    if license_class(raw)==record and (record,dataset) in {("CC0-1.0","CC-BY-4.0"),("CC0-1.0","CC-BY-NC-4.0"),("CC-BY-4.0","CC-BY-NC-4.0")}:return "verified_verbatim_record"
+    return None
+def license_guards():
+    fixtures=[("CC0-1.0","CC-BY-NC-4.0","https://creativecommons.org/publicdomain/zero/1.0/","verified_verbatim_record"),("CC-BY-4.0","CC-BY-NC-4.0","https://creativecommons.org/licenses/by/4.0/","verified_verbatim_record"),("CC-BY-4.0","CC-BY-NC-4.0",None,None),("CC0-1.0","CC-BY-NC-4.0","https://creativecommons.org/licenses/by-nc/4.0/",None),("CC-BY-NC-4.0","CC-BY-NC-4.0",None,None),("CC-BY-4.0","UNKNOWN",None,None),("CC-BY-4.0","CC-BY-4.0",None,"matching_dataset"),("CC0-1.0","CC-BY-4.0","https://evil.example/creativecommons.org/publicdomain/zero/1.0",None)]
+    for a,b,c,d in fixtures:require(license_decision(a,b,c)==d,"license guard failure")
+    require(verbatim_license({"core":{},"extensions":{"license":"CC0"}}) is None,"media license leaked")
+    return len(fixtures)+1
 def cells(lon,lat):
     x,y=number(lon),number(lat)
     if x is None or y is None:return None
@@ -75,7 +97,7 @@ def pbdb(group,out):
     dump(out/"records.json",rows)
     return {"source":"pbdb-"+group.lower(),"status":"PASS_EXECUTION","receipt":receipt,"live_license":{"declaration":lic,"url":url,"classification":klass},"query_group":group,"returned":len(records),"admitted":len(rows),"excluded_invalid_age":skipped,"references_present":sum(r["reference_id"] is not None for r in rows),"geographic_cells_present":sum(r["present_day_cell_1deg"] is not None for r in rows),"distinct_accepted_names":len({r["accepted_name"] for r in rows}),"age_checks":sum(r["age_checks"] for r in rows),"youngest_bound_ma":min(r["min_ma"] for r in rows),"oldest_bound_ma":max(r["max_ma"] for r in rows),"interval_windows":stats,"scope":"bounded returned records, not species duration, diversity estimate or complete fossil history"}
 def gbif(out):
-    conf=CFG["gbif"];rows=[];seen=set();datasets={};queries=[];excluded=collections.Counter();liccounts=collections.Counter()
+    conf=CFG["gbif"];rows=[];seen=set();datasets={};queries=[];excluded=collections.Counter();liccounts=collections.Counter();modes=collections.Counter();guards=license_guards()
     for species in conf["species"]:
         # Resolve accepted species identity before search, no fuzzy taxon substitution.
         match,mr=fetch("https://api.gbif.org/v1/species/match?"+urllib.parse.urlencode({"name":species,"strict":"true"}))
@@ -95,22 +117,34 @@ def gbif(out):
             if dk not in datasets:
                 meta,dr=fetch("https://api.gbif.org/v1/dataset/"+urllib.parse.quote(dk,safe=""))
                 require(meta.get("key")==dk,"dataset identity mismatch")
-                datasets[dk]={"key":dk,"title":meta.get("title"),"doi":meta.get("doi"),"citation":(meta.get("citation") or {}).get("text") if isinstance(meta.get("citation"),dict) else meta.get("citation"),"license_raw":meta.get("license"),"license":license_class(meta.get("license")),"receipt":dr}
+                datasets[dk]={"key":dk,"title":meta.get("title"),"doi":meta.get("doi"),"citation":(meta.get("citation") or {}).get("text") if isinstance(meta.get("citation"),dict) else meta.get("citation"),"publishing_organization_key":meta.get("publishingOrganizationKey"),"license_raw":meta.get("license"),"license":license_class(meta.get("license")),"receipt":dr}
             m=datasets[dk]
-            if m["license"]!=lc:excluded["dataset_license_mismatch"]+=1;continue
             cell=cells(r.get("decimalLongitude"),r.get("decimalLatitude"));year=r.get("year")
             if cell is None or not isinstance(year,int) or not 2020<=year<=2022 or r.get("countryCode")!="US" or r.get("occurrenceStatus")!="PRESENT":excluded["invalid_scope"]+=1;continue
             if r.get("speciesKey")!=key and r.get("taxonKey")!=key:excluded["taxon_mismatch"]+=1;continue
             unc=number(r.get("coordinateUncertaintyInMeters"))
             if unc is not None and unc<0:excluded["negative_uncertainty"]+=1;continue
-            rows.append({"source":"GBIF","id":oid,"species":species,"taxon_key":key,"dataset_key":dk,"license":lc,"year":year,"basis_of_record":r.get("basisOfRecord"),"taxonomic_status":r.get("taxonomicStatus"),"coordinate_uncertainty_m":unc,"coordinate_precision_deg":number(r.get("coordinatePrecision")),"present_day_cell_1deg":cell,"issues":r.get("issues",[]),"evidence_class":"reported_modern_occurrence","citation_url":"https://www.gbif.org/occurrence/"+oid})
-    diagnostic={"queries":queries,"returned":sum(q["returned"] for q in queries),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"dataset_licenses":{k:{"raw":v["license_raw"],"classified":v["license"]} for k,v in datasets.items()}}
+            raw=None;vr=None
+            mode=license_decision(lc,m["license"])
+            if mode is None and m["license"] in ("CC0-1.0","CC-BY-4.0","CC-BY-NC-4.0"):
+                try:
+                    v,vr=fetch("https://api.gbif.org/v1/occurrence/"+oid+"/verbatim")
+                    if v.get("key") is not None:require(str(v["key"])==oid,"verbatim occurrence identity mismatch")
+                    if v.get("datasetKey") is not None:require(v["datasetKey"]==dk,"verbatim dataset mismatch")
+                    raw=verbatim_license(v)
+                except urllib.error.HTTPError as e:
+                    if e.code not in (404,410):raise
+                mode=license_decision(lc,m["license"],raw)
+            if mode is None:excluded["unverified_license_disagreement"]+=1;continue
+            modes[mode]+=1
+            rows.append({"source":"GBIF","id":oid,"species":species,"taxon_key":key,"dataset_key":dk,"license":lc,"occurrence_license_raw":r.get("license"),"dataset_license":m["license"],"license_decision":mode,"verbatim_license_raw":raw,"verbatim_receipt":vr,"publisher_key":m["publishing_organization_key"],"year":year,"basis_of_record":r.get("basisOfRecord"),"taxonomic_status":r.get("taxonomicStatus"),"coordinate_uncertainty_m":unc,"coordinate_precision_deg":number(r.get("coordinatePrecision")),"present_day_cell_1deg":cell,"issues":r.get("issues",[]),"evidence_class":"reported_modern_occurrence","citation_url":"https://www.gbif.org/occurrence/"+oid})
+    diagnostic={"queries":queries,"returned":sum(q["returned"] for q in queries),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"admitted_license_decisions":dict(modes),"license_guard_checks":guards,"dataset_licenses":{k:{"raw":v["license_raw"],"classified":v["license"]} for k,v in datasets.items()}}
     dump(out/"diagnostic.json",diagnostic)
     print("GBIF_DIAGNOSTIC "+json.dumps(diagnostic,sort_keys=True),flush=True)
     require(rows and {r["species"] for r in rows}==set(conf["species"]),"no licensed admitted data for one or more species; see diagnostic")
     require(len(rows)+sum(excluded.values())==sum(q["returned"] for q in queries),"record accounting mismatch")
     dump(out/"records.json",rows);dump(out/"datasets.json",datasets)
-    return {"source":"gbif","status":"PASS_EXECUTION","queries":queries,"returned":sum(q["returned"] for q in queries),"admitted":len(rows),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"dataset_count":len(datasets),"datasets":list(datasets.values()),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"uncertainty_known":sum(r["coordinate_uncertainty_m"] is not None for r in rows),"uncertainty_unknown":sum(r["coordinate_uncertainty_m"] is None for r in rows),"coarse_cells":len({tuple(r["present_day_cell_1deg"]) for r in rows}),"scope":"API sample only, not population abundance, range completeness, survey absence, or precise geographic location"}
+    return {"source":"gbif","status":"PASS_EXECUTION","queries":queries,"returned":sum(q["returned"] for q in queries),"admitted":len(rows),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"admitted_license_decisions":dict(modes),"license_guard_checks":guards,"dataset_count":len(datasets),"datasets":list(datasets.values()),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"uncertainty_known":sum(r["coordinate_uncertainty_m"] is not None for r in rows),"uncertainty_unknown":sum(r["coordinate_uncertainty_m"] is None for r in rows),"coarse_cells":len({tuple(r["present_day_cell_1deg"]) for r in rows}),"scope":"API sample only, not population abundance, range completeness, survey absence, or precise geographic location"}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--source",choices=["trilobita","cetacea","gbif"],required=True);p.add_argument("--output",required=True);a=p.parse_args()
     out=Path(a.output);out.mkdir(parents=True,exist_ok=True)

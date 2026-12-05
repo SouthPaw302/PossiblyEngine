@@ -1,5 +1,6 @@
 """Independent record accounting and closed-interval consistency checks."""
 import collections,json,sys
+from intake import license_class,license_decision,license_guards
 from pathlib import Path
 root=Path(sys.argv[1])
 runs={r["source"]:r for p in root.glob("*/result.json") for r in [json.loads(p.read_text())]}
@@ -20,8 +21,16 @@ for key,run in runs.items():
         assert len(rows)+sum(run["excluded"].values())==run["returned"]
         for r in rows:
             assert r["evidence_class"]=="reported_modern_occurrence" and 2020<=r["year"]<=2022
-            assert datasets[r["dataset_key"]]["license"]==r["license"]
+            assert datasets[r["dataset_key"]]["license"]==r["dataset_license"]
+            assert license_class(r["occurrence_license_raw"])==r["license"]
+            assert license_decision(r["license"],r["dataset_license"],r["verbatim_license_raw"])==r["license_decision"]
+            if r["license_decision"]=="verified_verbatim_record":
+                assert r["verbatim_receipt"]["url"]=="https://api.gbif.org/v1/occurrence/"+r["id"]+"/verbatim"
+                assert len(r["verbatim_receipt"]["sha256"])==64
+            else:assert r["license_decision"]=="matching_dataset"
             assert r["coordinate_uncertainty_m"] is None or r["coordinate_uncertainty_m"]>=0
+        assert run["license_guard_checks"]==license_guards()
+        assert dict(collections.Counter(r["license_decision"] for r in rows))==run["admitted_license_decisions"]
         modern.extend(rows)
     else:
         assert len(rows)+run["excluded_invalid_age"]==run["returned"]
