@@ -1,0 +1,60 @@
+name: Step 15 CPU visual retrieval
+on:
+  push:
+    branches: [main]
+    paths: ['research/visual/**','.github/workflows/step-15-visual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [clip, siglip2, vit-logits, deterministic]
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install audited CPU profile and patched image library
+        run: |
+          python -m pip install numpy==1.26.4 onnxruntime==1.21.0 huggingface_hub==0.36.2 Pillow==13.0.0
+          mkdir -p out/visual/${{ matrix.model }}
+          python -m pip freeze > out/visual/${{ matrix.model }}/requirements-resolved.txt
+          lscpu > out/visual/${{ matrix.model }}/cpu.txt
+      - name: Run fixed fixture and measured visual ranking
+        run: python research/visual/benchmark.py "${{ matrix.model }}" --output "out/visual/${{ matrix.model }}" --cache "$RUNNER_TEMP/hf"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-${{ matrix.model }}
+          path: out/visual/${{ matrix.model }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: visual-*
+          path: out/visual
+      - run: |
+          for x in clip siglip2 vit-logits deterministic; do mv "out/visual/visual-$x" "out/visual/$x"; done
+          python research/visual/aggregate.py out/visual
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-comparison
+          path: out/visual/comparison.json
+          retention-days: 7

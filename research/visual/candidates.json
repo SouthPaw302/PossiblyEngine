@@ -1,0 +1,38 @@
+{
+  "schema": "possibly.visual-candidates.v1",
+  "models": [
+    {
+      "id": "clip",
+      "repository": "Xenova/clip-vit-base-patch32",
+      "revision": "4c1807b705b1d015fb032789cc4d221b23025a6f",
+      "artifact": "onnx/vision_model_quantized.onnx",
+      "output": "image_embeds",
+      "source": "https://huggingface.co/Xenova/clip-vit-base-patch32/tree/4c1807b705b1d015fb032789cc4d221b23025a6f",
+      "upstream": "openai/clip-vit-base-patch32",
+      "expected_license": "mit"
+    },
+    {
+      "id": "siglip2",
+      "repository": "onnx-community/siglip2-base-patch16-224-ONNX",
+      "revision": "ba1f3b0843f24bc5417d38e19c37b287d719b2f4",
+      "artifact": "onnx/vision_model_quantized.onnx",
+      "sha256": "5f2b401c1a4fc095702a5d45348e17ad46c4f87064085365b43c6e8eaa5c0070",
+      "output": "pooler_output",
+      "source": "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/tree/ba1f3b0843f24bc5417d38e19c37b287d719b2f4",
+      "upstream": "google/siglip2-base-patch16-224",
+      "expected_license": null
+    },
+    {
+      "id": "vit-logits",
+      "repository": "Xenova/vit-base-patch16-224",
+      "revision": "66fef688e8dbe77dd9d5aa256353f9ad8b0ef799",
+      "artifact": "onnx/model_quantized.onnx",
+      "sha256": "fe13a717a54c0f6ef1a966e0dd67a82e532e0898018fc50f7c37d437c225074a",
+      "output": "logits",
+      "source": "https://huggingface.co/Xenova/vit-base-patch16-224/tree/66fef688e8dbe77dd9d5aa256353f9ad8b0ef799",
+      "upstream": "google/vit-base-patch16-224",
+      "expected_license": null
+    }
+  ],
+  "policy": "Existing exact repository revisions; verify remote LFS digest at revision before download, compare independently inherited digest if specified. Resolve exact upstream revision and card license in job, record unknown or conflicting terms; no redistribution."
+}
