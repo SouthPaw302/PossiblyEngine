@@ -1,0 +1,699 @@
+{
+  "annotation_masks_verified": 12,
+  "authored_meshes_verified": 2,
+  "policy": "COCO annotation masks are not photos or measured 3D geometry; Objaverse authored meshes are references; synthetic variants are proposals; ShapeNet license/access hold is not a mesh execution pass",
+  "second_view_discrimination_cases": 2,
+  "shapeNet_disposition": "HOLD_NO_ASSET_ACCESS",
+  "single_view_ambiguity_cases": 14,
+  "sources": {
+    "coco": {
+      "annotations_indexed": 36781,
+      "categories_indexed": 80,
+      "images_indexed": 5000,
+      "license": "COCO Consortium annotations CC-BY-4.0; photos not acquired",
+      "peak_rss_kib": 215876,
+      "photo_bytes": 0,
+      "receipt": {
+        "bytes": 19987840,
+        "download_ms": 2113.8597939999995,
+        "path": "instances_val2017.json",
+        "repository": "LibreYOLO/coco2017",
+        "retrieved_utc": "2026-12-05T09:18:20.215558+00:00",
+        "revision": "0fd5d13def671852e24a2acba2eb21e4660d6aaa",
+        "sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f"
+      },
+      "rows": [
+        {
+          "annotation_id": 100185,
+          "annotation_license": "CC-BY-4.0",
+          "category": "chair",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 458663,
+          "image_shape": [
+            425,
+            640
+          ],
+          "mask_file": "100185-mask.png",
+          "mask_sha256": "01d4e246df890b372f99ef50ebb1b3bcb56f7cb5350c62f28b0c7589ffa8f11d",
+          "photo_downloaded": false,
+          "photo_license_id": 1,
+          "photo_license_name": "Attribution-NonCommercial-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+          "pixels": 2921,
+          "png_sha256": "9398a6c989e2a136fdf2bfd3f5006c1d486d43b15bc2e13966f7f80a11b3a082",
+          "raster_bbox_xywh": [
+            544,
+            254,
+            64,
+            90
+          ],
+          "source_bbox_xywh": [
+            543.82,
+            254.09,
+            63.98,
+            89.57
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              16560,
+              33120
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 100193,
+          "annotation_license": "CC-BY-4.0",
+          "category": "chair",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 367082,
+          "image_shape": [
+            500,
+            488
+          ],
+          "mask_file": "100193-mask.png",
+          "mask_sha256": "277fb91e13d5911fb1c9bafdf4d66808bc37595a886c630d269a8759aecb6768",
+          "photo_downloaded": false,
+          "photo_license_id": 2,
+          "photo_license_name": "Attribution-NonCommercial License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc/2.0/",
+          "pixels": 85076,
+          "png_sha256": "b4a2151271dbd6dbfc615b17dd18817758f706e913c21c7299d9308da9421155",
+          "raster_bbox_xywh": [
+            17,
+            44,
+            437,
+            451
+          ],
+          "source_bbox_xywh": [
+            17.2,
+            44.09,
+            437,
+            450.53
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              14152,
+              28304
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 97694,
+          "annotation_license": "CC-BY-4.0",
+          "category": "couch",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 205514,
+          "image_shape": [
+            426,
+            640
+          ],
+          "mask_file": "97694-mask.png",
+          "mask_sha256": "8bcb19670321957296b869df140beb1aa24a289b6ae75d67cf6ca3842f48057f",
+          "photo_downloaded": false,
+          "photo_license_id": 1,
+          "photo_license_name": "Attribution-NonCommercial-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+          "pixels": 11312,
+          "png_sha256": "f0cd2481748a27285d7ef5d19415437a67d67481b150da7528422a4cb3b898ad",
+          "raster_bbox_xywh": [
+            369,
+            197,
+            164,
+            115
+          ],
+          "source_bbox_xywh": [
+            368.52,
+            196.96,
+            163.99,
+            115.14
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              19640,
+              39280
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 97731,
+          "annotation_license": "CC-BY-4.0",
+          "category": "couch",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 214720,
+          "image_shape": [
+            500,
+            375
+          ],
+          "mask_file": "97731-mask.png",
+          "mask_sha256": "70f663c05776edc173e3348c0505f7c21c013735e72d83118040e5c6f7e76f4a",
+          "photo_downloaded": false,
+          "photo_license_id": 2,
+          "photo_license_name": "Attribution-NonCommercial License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc/2.0/",
+          "pixels": 14728,
+          "png_sha256": "e65104aa58d74f925ed4d90fded8ddf73aba1cefdd3f0530b39f201bb43fb00b",
+          "raster_bbox_xywh": [
+            174,
+            115,
+            201,
+            111
+          ],
+          "source_bbox_xywh": [
+            174.19,
+            115.05,
+            200.81,
+            110.76
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              21592,
+              43184
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 78582,
+          "annotation_license": "CC-BY-4.0",
+          "category": "bottle",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 425925,
+          "image_shape": [
+            468,
+            640
+          ],
+          "mask_file": "78582-mask.png",
+          "mask_sha256": "95781520385656873fbb5badd996e89c05312ae6655430e4d6991317bf2dfb77",
+          "photo_downloaded": false,
+          "photo_license_id": 3,
+          "photo_license_name": "Attribution-NonCommercial-NoDerivs License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-nd/2.0/",
+          "pixels": 5819,
+          "png_sha256": "f2a3f530f3c5fc6414d578f545932e490031b0e7d0f2d013cc028539fca4a1f8",
+          "raster_bbox_xywh": [
+            576,
+            147,
+            64,
+            154
+          ],
+          "source_bbox_xywh": [
+            576.02,
+            146.29,
+            63.98,
+            154.87
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              19392,
+              38784
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 78676,
+          "annotation_license": "CC-BY-4.0",
+          "category": "bottle",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 527784,
+          "image_shape": [
+            512,
+            640
+          ],
+          "mask_file": "78676-mask.png",
+          "mask_sha256": "9ab7a7d6f2fd7104bc4cbe06992e722b100e3e1774a870031231996ba853331d",
+          "photo_downloaded": false,
+          "photo_license_id": 5,
+          "photo_license_name": "Attribution-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-sa/2.0/",
+          "pixels": 8036,
+          "png_sha256": "19331ac58eb1154ec5d6eb29c8a14c040c75da57da1d001a6b358d7abdce159f",
+          "raster_bbox_xywh": [
+            231,
+            78,
+            68,
+            164
+          ],
+          "source_bbox_xywh": [
+            231.23,
+            77.99,
+            68.26,
+            164.06
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              23552,
+              47104
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 668384,
+          "annotation_license": "CC-BY-4.0",
+          "category": "cup",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 501523,
+          "image_shape": [
+            480,
+            640
+          ],
+          "mask_file": "668384-mask.png",
+          "mask_sha256": "b8e70b5ae192f2e98372386c4824c06ee05095175adc644f010c513dca0ca94d",
+          "photo_downloaded": false,
+          "photo_license_id": 1,
+          "photo_license_name": "Attribution-NonCommercial-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+          "pixels": 1611,
+          "png_sha256": "330750a14d0bdc908a1767bf93d345302f94894a67d5c9ca2e8382adab813c46",
+          "raster_bbox_xywh": [
+            285,
+            1,
+            65,
+            35
+          ],
+          "source_bbox_xywh": [
+            284.96,
+            0.7,
+            64.72,
+            35.17
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              23056,
+              46112
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 668400,
+          "annotation_license": "CC-BY-4.0",
+          "category": "cup",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 463283,
+          "image_shape": [
+            612,
+            612
+          ],
+          "mask_file": "668400-mask.png",
+          "mask_sha256": "9af72bf091beb1860d4ea7a22177863ccc901c9dc748f0eb99d18a6c6449bba6",
+          "photo_downloaded": false,
+          "photo_license_id": 3,
+          "photo_license_name": "Attribution-NonCommercial-NoDerivs License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-nd/2.0/",
+          "pixels": 134829,
+          "png_sha256": "33b02b6569a9297621ec3842aa7dfce0fb32bb651ed3e9982730fc068f51af7e",
+          "raster_bbox_xywh": [
+            32,
+            80,
+            423,
+            511
+          ],
+          "source_bbox_xywh": [
+            31.63,
+            79.77,
+            424.96,
+            511.6
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              20416,
+              40832
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 1151195,
+          "annotation_license": "CC-BY-4.0",
+          "category": "vase",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 231237,
+          "image_shape": [
+            500,
+            334
+          ],
+          "mask_file": "1151195-mask.png",
+          "mask_sha256": "362ebd0425a8ae15e3545063d8717fbe90fcc9f4788910a3ee68cb66940bf430",
+          "photo_downloaded": false,
+          "photo_license_id": 1,
+          "photo_license_name": "Attribution-NonCommercial-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+          "pixels": 22574,
+          "png_sha256": "4ef7464357557c2ee249e941819688ffdff7acf95146d45a586d6b4953376d8f",
+          "raster_bbox_xywh": [
+            87,
+            251,
+            169,
+            207
+          ],
+          "source_bbox_xywh": [
+            86.52,
+            250.56,
+            169.66,
+            207.87
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              21208,
+              42416
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 1151230,
+          "annotation_license": "CC-BY-4.0",
+          "category": "vase",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 226147,
+          "image_shape": [
+            640,
+            480
+          ],
+          "mask_file": "1151230-mask.png",
+          "mask_sha256": "8658ef85355854dea00ac15579192384fe8c12aeaddd396e01130dc107996d39",
+          "photo_downloaded": false,
+          "photo_license_id": 1,
+          "photo_license_name": "Attribution-NonCommercial-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+          "pixels": 7851,
+          "png_sha256": "ebe68374903a5dc5ec5bdb0043fcf1ff2a8016a6410e9dc3dd4ccb36124e4d98",
+          "raster_bbox_xywh": [
+            33,
+            219,
+            54,
+            208
+          ],
+          "source_bbox_xywh": [
+            32.78,
+            219.41,
+            54.65,
+            207.1
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              22872,
+              45744
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 118000,
+          "annotation_license": "CC-BY-4.0",
+          "category": "dining table",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 216497,
+          "image_shape": [
+            480,
+            640
+          ],
+          "mask_file": "118000-mask.png",
+          "mask_sha256": "80caa2c9c91d357783c7695e0bb578ce54a4fc9ea6d094e1f9f06b6e9406acdf",
+          "photo_downloaded": false,
+          "photo_license_id": 1,
+          "photo_license_name": "Attribution-NonCommercial-ShareAlike License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/",
+          "pixels": 25851,
+          "png_sha256": "6ab87c6a4ec4c8a547b06cb8538782cb06ee4506f85047ce682bb94180188809",
+          "raster_bbox_xywh": [
+            327,
+            239,
+            268,
+            213
+          ],
+          "source_bbox_xywh": [
+            325.82,
+            238.56,
+            269.3,
+            213.79
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              14912,
+              29824
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        },
+        {
+          "annotation_id": 118013,
+          "annotation_license": "CC-BY-4.0",
+          "category": "dining table",
+          "evidence_class": "dataset_annotation_mask",
+          "image_id": 419974,
+          "image_shape": [
+            640,
+            426
+          ],
+          "mask_file": "118013-mask.png",
+          "mask_sha256": "781013652521af93dfdcb9408c2b39e8faa48a430450bd2325ba307d0601a747",
+          "photo_downloaded": false,
+          "photo_license_id": 2,
+          "photo_license_name": "Attribution-NonCommercial License",
+          "photo_license_url": "http://creativecommons.org/licenses/by-nc/2.0/",
+          "pixels": 75898,
+          "png_sha256": "9268bbe896f8bbd5513549839a211e6bc7e0b9c41aa4d33d4a86e3ab33f15ed3",
+          "raster_bbox_xywh": [
+            95,
+            265,
+            331,
+            365
+          ],
+          "source_bbox_xywh": [
+            94.76,
+            264.52,
+            330.99,
+            365.32
+          ],
+          "synthetic_probe": {
+            "depths_voxels": [
+              8,
+              16
+            ],
+            "front_iou": 1,
+            "occupied_voxels": [
+              20656,
+              41312
+            ],
+            "status": "AMBIGUOUS_DEPTH"
+          }
+        }
+      ],
+      "sampled_masks": 12,
+      "scope": "2D annotation masks, synthetic depth ambiguity, not recovered real geometry",
+      "source": "coco",
+      "status": "PASS_EXECUTION"
+    },
+    "objaverse": {
+      "asset_count": 2,
+      "collection_license": "ODC-BY-1.0",
+      "eligible_bounded_candidates": 77,
+      "metadata_receipt": {
+        "bytes": 3621001,
+        "download_ms": 630.662313000002,
+        "path": "metadata/000-000.json.gz",
+        "repository": "allenai/objaverse",
+        "retrieved_utc": "2026-12-05T09:18:22.707229+00:00",
+        "revision": "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8",
+        "sha256": "299a60db6dad62e8aba63abb41c8ed41da10bbd77618632b1b5962e77f0a5318"
+      },
+      "metadata_records": 5000,
+      "peak_rss_kib": 162984,
+      "rejected_candidates": [],
+      "rows": [
+        {
+          "creator": "Josiah Holcom",
+          "evidence_class": "authored_reference_mesh",
+          "front_iou": 1,
+          "license_raw": "by",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "name": "Crate",
+          "normalized_unit": "unitless; no physical scale assumed",
+          "object_license": "CC-BY-4.0",
+          "outputs": {
+            "front": {
+              "file": "c158361c7f804ed3b7e7a8edfb827297-front.png",
+              "mask_sha256": "3db417b8487fb5a66bc96511f1abc49011a2f9552fd63cf16836a3cd4096a2aa",
+              "sha256": "a003389f8afd42dfdc7a8c996dcfdb84714d245db8d5eb097c754f41fddd9f42"
+            },
+            "front-alt": {
+              "file": "c158361c7f804ed3b7e7a8edfb827297-front-alt.png",
+              "mask_sha256": "3db417b8487fb5a66bc96511f1abc49011a2f9552fd63cf16836a3cd4096a2aa",
+              "sha256": "a003389f8afd42dfdc7a8c996dcfdb84714d245db8d5eb097c754f41fddd9f42"
+            },
+            "side": {
+              "file": "c158361c7f804ed3b7e7a8edfb827297-side.png",
+              "mask_sha256": "cad861246c8c4548cbe0f620b9f83e53a3a3f99fa78183f052158be4c3ec9295",
+              "sha256": "609d3686389a8b89affde77331196406695b64fe48a7681c2aa22940c67622d2"
+            },
+            "side-alt": {
+              "file": "c158361c7f804ed3b7e7a8edfb827297-side-alt.png",
+              "mask_sha256": "b8c375d63923e7e876b9144026facd968c0db89fee8c275f23db2aeff328ccec",
+              "sha256": "a76148ff9c4f3b7afd83c4e237aba6f526720a8c0af47bb3bcc1d61f1dd2aed4"
+            }
+          },
+          "receipt": {
+            "bytes": 1317548,
+            "download_ms": 351.3610259999922,
+            "path": "glbs/000-000/c158361c7f804ed3b7e7a8edfb827297.glb",
+            "repository": "allenai/objaverse",
+            "retrieved_utc": "2026-12-05T09:18:23.320200+00:00",
+            "revision": "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8",
+            "sha256": "5ed3432e8172f3035e0e21d4bf7a77977c500a7892aa59edd25450fd2ed0e1d8"
+          },
+          "side_iou": 0.5054945054945055,
+          "source_extent": [
+            64,
+            64,
+            64.00000000000001
+          ],
+          "source_url": "https://sketchfab.com/3d-models/c158361c7f804ed3b7e7a8edfb827297",
+          "synthetic_variant": "halve z about normalized bbox center; not an observation",
+          "triangles": 12,
+          "uid": "c158361c7f804ed3b7e7a8edfb827297",
+          "vertices": 24
+        },
+        {
+          "creator": "zawboo",
+          "evidence_class": "authored_reference_mesh",
+          "front_iou": 1,
+          "license_raw": "by",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "name": "Box",
+          "normalized_unit": "unitless; no physical scale assumed",
+          "object_license": "CC-BY-4.0",
+          "outputs": {
+            "front": {
+              "file": "e82736ff838a478fbf2f2798ff325649-front.png",
+              "mask_sha256": "3db417b8487fb5a66bc96511f1abc49011a2f9552fd63cf16836a3cd4096a2aa",
+              "sha256": "a003389f8afd42dfdc7a8c996dcfdb84714d245db8d5eb097c754f41fddd9f42"
+            },
+            "front-alt": {
+              "file": "e82736ff838a478fbf2f2798ff325649-front-alt.png",
+              "mask_sha256": "3db417b8487fb5a66bc96511f1abc49011a2f9552fd63cf16836a3cd4096a2aa",
+              "sha256": "a003389f8afd42dfdc7a8c996dcfdb84714d245db8d5eb097c754f41fddd9f42"
+            },
+            "side": {
+              "file": "e82736ff838a478fbf2f2798ff325649-side.png",
+              "mask_sha256": "cad861246c8c4548cbe0f620b9f83e53a3a3f99fa78183f052158be4c3ec9295",
+              "sha256": "609d3686389a8b89affde77331196406695b64fe48a7681c2aa22940c67622d2"
+            },
+            "side-alt": {
+              "file": "e82736ff838a478fbf2f2798ff325649-side-alt.png",
+              "mask_sha256": "b8c375d63923e7e876b9144026facd968c0db89fee8c275f23db2aeff328ccec",
+              "sha256": "a76148ff9c4f3b7afd83c4e237aba6f526720a8c0af47bb3bcc1d61f1dd2aed4"
+            }
+          },
+          "receipt": {
+            "bytes": 1723672,
+            "download_ms": 207.39203499999803,
+            "path": "glbs/000-000/e82736ff838a478fbf2f2798ff325649.glb",
+            "repository": "allenai/objaverse",
+            "retrieved_utc": "2026-12-05T09:18:23.576669+00:00",
+            "revision": "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8",
+            "sha256": "aad928e83edd86188df1a4a00b2d0d7e9f473ad05e55a6ed3e9218bf59e32947"
+          },
+          "side_iou": 0.5054945054945055,
+          "source_extent": [
+            0.7481471579734205,
+            0.7481471579734207,
+            0.7481471579734207
+          ],
+          "source_url": "https://sketchfab.com/3d-models/e82736ff838a478fbf2f2798ff325649",
+          "synthetic_variant": "halve z about normalized bbox center; not an observation",
+          "triangles": 12,
+          "uid": "e82736ff838a478fbf2f2798ff325649",
+          "vertices": 24
+        }
+      ],
+      "scope": "authored meshes, fixed orthographic projections, no recovered hidden geometry or physical truth",
+      "source": "objaverse",
+      "status": "PASS_EXECUTION"
+    },
+    "shapenet": {
+      "asset_count": 0,
+      "disposition": "HOLD_NO_ASSET_ACCESS",
+      "downloaded_asset_bytes": 0,
+      "gated": "manual",
+      "peak_rss_kib": 68472,
+      "repository": "ShapeNet/ShapeNetCore",
+      "reviewed_utc": "2026-12-05T09:18:22.918530+00:00",
+      "revision": "73b692a98ee796df2f64511e0cbd4a8af2c20b27",
+      "scope": "noncommercial research and education only; no automatic acceptance or mirror bypass",
+      "source": "shapenet",
+      "status": "PASS_ACCESS_POLICY",
+      "terms_url": "https://huggingface.co/datasets/ShapeNet/ShapeNetCore"
+    }
+  },
+  "status": "PASS_BOUNDED_VISUAL_RECONSTRUCTION_COMPARISON",
+  "run_id": 47503531036,
+  "commit": "02e4a42580cb73a330cf7eeacb02ab2383715c1c",
+  "artifact_ids": {
+    "comparison": 15925886211,
+    "coco": 15925832255,
+    "objaverse": 15925737560,
+    "shapenet": 15925204158
+  },
+  "comparison_artifact_sha256": "71b45647f30b35ae69f63a93aa3e235926daa4fe9bd7025762d1861c6a3c2f01"
+}

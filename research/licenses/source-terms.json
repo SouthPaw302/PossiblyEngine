@@ -64,21 +64,21 @@
     },
     {
       "name": "COCO",
-      "terms": "annotations CC-BY-4.0; images retain individual conditions",
+      "terms": "CC-BY-4.0 annotation license; photo-specific terms preserved; no photographs fetched",
       "source": "https://cocodataset.org/dataset/termsofuse.htm",
-      "disposition": "step22_per_image"
+      "disposition": "step22_verified_12_annotation_masks_47503531036"
     },
     {
       "name": "ShapeNet",
-      "terms": "dataset-specific gated access and terms",
+      "terms": "manual gated access; noncommercial research/education only; owner authorization and approval needed",
       "source": "https://huggingface.co/ShapeNet",
-      "disposition": "step22_hold_until_grant_review"
+      "disposition": "step22_verified_access_hold_no_asset_access"
     },
     {
       "name": "Objaverse",
-      "terms": "per-object license",
+      "terms": "collection ODC-BY-1.0; per-object licenses; 2 CC-BY-4.0 authored meshes with creator attribution and pinned file hashes verified; no blanket clearance",
       "source": "https://objaverse.allenai.org/docs/objaverse-1.0/",
-      "disposition": "step22_per_object"
+      "disposition": "step22_verified_two_bounded_meshes_47503531036"
     }
   ],
   "first_party": [

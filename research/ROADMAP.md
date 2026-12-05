@@ -23,7 +23,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 19 | Earth and geography datasets | VERIFIED bounded real-data intake, run 47489056557, all 4 jobs passed: 1681 paired valid elevation samples, 34 independent sample replays; OSM 8440 nodes, 1908 ways, 45 relations, 1092 complete highway ways. Raw elevation difference MAE 2.590 m, not accuracy. Separate vertical datums and ODbL layer retained; no global or fused terrain validation. |
 | 20 | Molecular datasets | VERIFIED bounded live intake, run 47491374858, all 4 jobs passed: 3 PDB models (5766 atom-site rows), 3 PubChem computed conformers (54 atoms, 54 bonds), 5820 coordinate records verified, 18/18 exact derived distance scenarios passed. Not folding or experimental measurement reconstruction. |
 | 21 | Evolution and biological datasets | VERIFIED bounded live intake, run 47502849207, all 4 jobs passed: 200 PBDB fossil occurrences, 600 interval checks, 14 GBIF occurrences (13 mallard, 1 raven), all 214 CC0. GBIF DETECTED vocabulary compatibility repaired; 9 license and 12 scope guards passed. Mixed-license fallback tested by fixtures only in final run; no evolutionary inference or broad dataset clearance. |
-| 22 | Visual reconstruction datasets | PENDING: evaluate COCO, ShapeNet, Objaverse and usage terms. |
+| 22 | Visual reconstruction datasets | VERIFIED bounded research and access disposition, run 47503531036, all 4 jobs passed: COCO 36,781 annotation index and 12 masks, Objaverse 5,000 metadata records and 2 authored box-like meshes, 14 single-view ambiguity cases, 2 second-view discrimination cases. ShapeNet gated, no assets accessed. No general 3D reconstruction or image rights clearance. |
 | 23 | Synthetic mathematical worlds | PARTIAL: existing synthetic spatial proof; broader procedural geometry and simulation comparisons remain. |
 | 24 | Research consolidation | PENDING: close remaining research gates, choose architecture based on evidence, report deferred work. |
 
@@ -36,4 +36,4 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **22**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **23**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
