@@ -1,0 +1,153 @@
+{
+  "schema": "possibly.external.comparison.v1",
+  "run_id": 47482004023,
+  "source_commit": "e161e2aaf3ee87b9b8fa192d095a210b1a3804a3",
+  "initial_failed_run": 47481902862,
+  "initial_failure": "Mitsuba 3.6.4 camera transform API signature; corrected and all jobs rerun",
+  "cases": [
+    {
+      "case": "physics",
+      "coordinate_check": true,
+      "cpu_count": 4,
+      "integrators": {
+        "ias15": {
+          "energy_error": 3.3306690738754696e-16,
+          "ms": 16.592048999999776,
+          "position_error": 1.595723800473408e-12
+        },
+        "scipy_dop853": {
+          "energy_error": 1.589606224428053e-11,
+          "ms": 479.8102360000023,
+          "position_error": 1.2355097485412035e-8
+        },
+        "whfast": {
+          "energy_error": 1.9984014443252818e-14,
+          "ms": 2.633068999998045,
+          "position_error": 3.1016942784504464e-11
+        }
+      },
+      "passed": true,
+      "peak_rss_kib": 110064,
+      "periods": 100,
+      "python": "3.11.18",
+      "versions": {
+        "astropy": "7.0.1",
+        "numpy": "1.26.4",
+        "rebound": "4.4.7",
+        "scipy": "1.13.1"
+      },
+      "job_id": 145554862394
+    },
+    {
+      "case": "catalogue",
+      "cpu_count": 4,
+      "duckdb_first_query_ms": 9.30671400000449,
+      "duckdb_warm_median_ms": 8.177529000001016,
+      "numpy_in_memory_ms": 7.842522000004237,
+      "parquet_bytes": 3078680,
+      "passed": true,
+      "peak_rss_kib": 202176,
+      "python": "3.11.18",
+      "rows": 1000000,
+      "selected": 2243,
+      "sha256": "039c92f7a9a334ae2e92ed9d4f054d356f976f4ca671d70524ab241ddc36917f",
+      "versions": {
+        "duckdb": "1.2.2",
+        "numpy": "1.26.4",
+        "pyarrow": "19.0.1"
+      },
+      "write_ms": 84.34775499999603,
+      "job_id": 145554862619
+    },
+    {
+      "case": "constraints",
+      "cp_sat_ms": 21.681581000009942,
+      "cpu_count": 4,
+      "infeasible_detected": true,
+      "passed": true,
+      "peak_rss_kib": 153408,
+      "python": "3.11.18",
+      "reference_ms": 22.42781299999308,
+      "sha256": "b9e16197f78bdda8780ae3a48c5f47e2caff8b0640c49273dadabf44c8582048",
+      "solutions": 92,
+      "versions": {
+        "ortools": "9.12.4544",
+        "z3-solver": "4.15.4.0"
+      },
+      "z3_ms": 548.4139240000019,
+      "job_id": 145554862637
+    },
+    {
+      "backend": "scalar_rgb",
+      "candidate_positions": [
+        -0.5,
+        0,
+        0.5,
+        1
+      ],
+      "case": "rendering",
+      "cpu_count": 4,
+      "dimensions": [
+        64,
+        64
+      ],
+      "mse": [
+        0.015962155535817146,
+        0.008215212263166904,
+        0,
+        0.008071375079452991
+      ],
+      "passed": true,
+      "peak_rss_kib": 143828,
+      "python": "3.11.18",
+      "render_ms": [
+        5.674811999938356,
+        3.62696699994558,
+        6.696175999991283,
+        8.422414999927241
+      ],
+      "selected_position": 0.5,
+      "spp": 8,
+      "target_ms": 10.333048000006784,
+      "versions": {
+        "Pillow": "11.2.1",
+        "drjit": "1.0.5",
+        "mitsuba": "3.6.4",
+        "numpy": "1.26.4"
+      },
+      "job_id": 145554862639
+    },
+    {
+      "case": "geometry",
+      "cpu_count": 4,
+      "export_ms": 0.5017070000015167,
+      "glb_faces": 12,
+      "glb_sha256": "7d0478c32c4190160c27f1a6fb96cb556d833fbee59d63cae8ca36e6abdebe4a",
+      "import_ms": 0.7169810000000609,
+      "passed": true,
+      "peak_rss_kib": 142416,
+      "python": "3.11.18",
+      "usd_replay_ms": 0.5347269999980142,
+      "usd_sha256": "371456cacb4b5c57a535a85a12f62eed087bd30d25b7328f0ad9ec0d79185714",
+      "variants": {
+        "a": [
+          2,
+          0,
+          0
+        ],
+        "b": [
+          -2,
+          0,
+          0
+        ]
+      },
+      "versions": {
+        "numpy": "1.26.4",
+        "trimesh": "4.6.8",
+        "usd-core": "25.5"
+      },
+      "volume": 24,
+      "job_id": 145554862659
+    }
+  ]
+}

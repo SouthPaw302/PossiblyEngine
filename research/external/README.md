@@ -1,5 +1,5 @@
 # Step 5 — External engines and scientific literature
-Status: experiments dispatched; results must be checked before closure.
+Status: VERIFIED bounded CPU comparisons; all five corrected-run jobs passed.
 ## Candidate selection
 | Role | Candidate | Decision boundary |
 |---|---|---|
@@ -41,3 +41,13 @@ Use an engine-independent state and evidence contract, separate representations 
 - Zarr: https://zarr.readthedocs.io/en/v2.13.6/ — chunked compressed multidimensional storage.
 
 First run 47481902862 passed 4/5 cases; rendering failed at the Mitsuba 3.6.4 camera API (look_at requires a transform instance and typed points). Corrected the call and strengthened the glTF fixture to test a non-symmetric Z-up to Y-up conversion. No failure is suppressed.
+
+## Verified results
+Run: https://github.com/SouthPaw302/PossiblyEngine/actions/runs/47482004023 — five successful jobs, source commit e161e2aaf3ee87b9b8fa192d095a210b1a3804a3. See results.json for machine-readable log values.
+- Exact search: CP-SAT 21.68 ms, brute permutations 22.43 ms, Z3 548.41 ms; all 92 solutions identical, infeasible CP-SAT case detected. Not a general solver ranking.
+- Catalogue: 1,000,000 rows, 2,243 matches, NumPy and DuckDB identical; 3,078,680-byte Parquet. Warm DuckDB median 8.18 ms vs in-memory NumPy 7.84 ms. Selective disk query is useful, not demonstrated faster for this fixture.
+- Physics: 100 circular test-particle periods; WHFast 2.63 ms, IAS15 16.59 ms, SciPy DOP853 479.81 ms. Position errors 3.10e-11, 1.60e-12, 1.24e-8 respectively; normalized coordinates. Astropy frame/unit checks passed. Not a multi-body stability or observational validation.
+- Geometry: two USD variants replayed; asymmetric box Z-up to Y-up conversion and GLB roundtrip preserved bounds, 12 triangles, volume 24. Separate fixtures, not general USD-to-glTF exporter.
+- Rendering: Mitsuba scalar_rgb 64x64, 8 spp; four known candidates ranked by MSE, correct position 0.5 selected, identical seeded target error 0. No gradient-based inference or noisy-data accuracy claimed.
+## Disposition
+Adopt optional CP-SAT for discrete constraints, DuckDB/Parquet for catalogues, Astropy for units/frame transforms, REBOUND for gravitational adapters, and glTF for portable geometry. OpenUSD and Mitsuba are qualified research candidates with bounded proofs; keep optional. GTSAM, PyMC, Zarr, OpenSpace, Celestia and neural methods remain literature candidates, not runtime-qualified here. No Gaia work restarted. Step 6 handles distribution and security review; steps 13 and 15–18 retain their original integration/model scope.
