@@ -1,0 +1,259 @@
+{
+  "fossil_interval_checks": 600,
+  "fossil_occurrences": 200,
+  "license_counts_admitted": {
+    "CC0-1.0": 214
+  },
+  "modern_occurrences": 14,
+  "policy": "fossil age intervals and modern observation years kept separate; coarse present-day cells are not paleogeographic positions; occurrence counts not abundance, missing records not absence; no phylogeny or evolutionary trajectory inferred",
+  "sources": {
+    "gbif": {
+      "admitted": 14,
+      "admitted_license_decisions": {
+        "matching_dataset": 14
+      },
+      "admitted_species_counts": {
+        "Anas platyrhynchos": 13,
+        "Corvus corax": 1
+      },
+      "coarse_cells": 4,
+      "dataset_count": 1,
+      "datasets": [
+        {
+          "citation": "Grant S, Webbink K, Marks B (2024). Field Museum of Natural History (Zoology) Bird Collection. Version 14.22. Field Museum. Occurrence dataset https://doi.org/10.15468/exkxdx accessed via GBIF.org on 2026-12-05.",
+          "doi": "10.15468/exkxdx",
+          "key": "36f15a36-6b45-442e-9c31-cd633423aee0",
+          "license": "CC0-1.0",
+          "license_raw": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+          "publishing_organization_key": "7b8aff00-a9f8-11d8-944b-b8a03c50a862",
+          "receipt": {
+            "bytes": 10935,
+            "content_type": "application/json",
+            "download_ms": 449.18737500000816,
+            "final_url": "https://api.gbif.org/v1/dataset/36f15a36-6b45-442e-9c31-cd633423aee0",
+            "retrieved_utc": "2026-12-05T09:10:32.841898+00:00",
+            "sha256": "1e882549361f5d09ff00c62e22eb6a74df93710af433fe13b67662bb2e30f5cf",
+            "url": "https://api.gbif.org/v1/dataset/36f15a36-6b45-442e-9c31-cd633423aee0"
+          },
+          "title": "Field Museum of Natural History (Zoology) Bird Collection"
+        }
+      ],
+      "detail_checks": [],
+      "excluded": {},
+      "license_guard_checks": 9,
+      "peak_rss_kib": 24996,
+      "queries": [
+        {
+          "end_of_records": true,
+          "match_receipt": {
+            "bytes": 446,
+            "content_type": "application/json",
+            "download_ms": 530.0603360000196,
+            "final_url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true",
+            "retrieved_utc": "2026-12-05T09:10:31.219703+00:00",
+            "sha256": "cad4dbcda99a03e7355586b6e134cdf8c03f7de2fa5084c795e04f541fa8229c",
+            "url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true"
+          },
+          "provider_match_count": 13,
+          "query_profile": "museum_cc0",
+          "receipt": {
+            "bytes": 83671,
+            "content_type": "application/json",
+            "download_ms": 471.69805999999426,
+            "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=DETECTED&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8",
+            "retrieved_utc": "2026-12-05T09:10:32.041654+00:00",
+            "sha256": "cb616caf356eeab6ba9d3f1e62eff4bd3da443622dbfda5b7b83b9da4c9cc222",
+            "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=DETECTED&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8"
+          },
+          "requested_dataset_keys": [
+            "36f15a36-6b45-442e-9c31-cd633423aee0",
+            "830fd460-f762-11e1-a439-00145eb45e9a",
+            "84b018de-f762-11e1-a439-00145eb45e9a",
+            "a82d2421-be5a-4779-babc-da0b634a7ba8"
+          ],
+          "returned": 13,
+          "species": "Anas platyrhynchos",
+          "taxon_key": 9761484
+        },
+        {
+          "end_of_records": true,
+          "match_receipt": {
+            "bytes": 430,
+            "content_type": "application/json",
+            "download_ms": 280.3439459999879,
+            "final_url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true",
+            "retrieved_utc": "2026-12-05T09:10:33.472811+00:00",
+            "sha256": "f981989652d64803c3cbfe0a0907ad7532f4ca92410c732aff60d8b08ba95360",
+            "url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true"
+          },
+          "provider_match_count": 1,
+          "query_profile": "museum_cc0",
+          "receipt": {
+            "bytes": 5823,
+            "content_type": "application/json",
+            "download_ms": 467.67972899999677,
+            "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=DETECTED&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8",
+            "retrieved_utc": "2026-12-05T09:10:34.290703+00:00",
+            "sha256": "968b63b413f30d4f366bb47c356244c674ee4734cb69024d933161644c56b41e",
+            "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=DETECTED&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8"
+          },
+          "requested_dataset_keys": [
+            "36f15a36-6b45-442e-9c31-cd633423aee0",
+            "830fd460-f762-11e1-a439-00145eb45e9a",
+            "84b018de-f762-11e1-a439-00145eb45e9a",
+            "a82d2421-be5a-4779-babc-da0b634a7ba8"
+          ],
+          "returned": 1,
+          "species": "Corvus corax",
+          "taxon_key": 2482492
+        }
+      ],
+      "record_license_counts": {
+        "CC0-1.0": 14
+      },
+      "returned": 14,
+      "scope": "API sample only, not population abundance, range completeness, survey absence, or precise geographic location",
+      "scope_field_failures": {},
+      "scope_guard_checks": 12,
+      "source": "gbif",
+      "status": "PASS_EXECUTION",
+      "uncertainty_known": 12,
+      "uncertainty_unknown": 2
+    },
+    "pbdb-cetacea": {
+      "admitted": 100,
+      "age_checks": 300,
+      "distinct_accepted_names": 63,
+      "excluded_invalid_age": 0,
+      "geographic_cells_present": 100,
+      "interval_windows": [
+        {
+          "fully_contained": 8,
+          "max_ma": 2.58,
+          "min_ma": 0,
+          "possible_overlap": 15
+        },
+        {
+          "fully_contained": 30,
+          "max_ma": 23.03,
+          "min_ma": 2.58,
+          "possible_overlap": 38
+        },
+        {
+          "fully_contained": 58,
+          "max_ma": 66,
+          "min_ma": 23.03,
+          "possible_overlap": 62
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 252,
+          "min_ma": 66,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 541,
+          "min_ma": 252,
+          "possible_overlap": 0
+        }
+      ],
+      "live_license": {
+        "classification": "CC0-1.0",
+        "declaration": "Creative Commons CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "oldest_bound_ma": 48.07,
+      "peak_rss_kib": 25044,
+      "query_group": "Cetacea",
+      "receipt": {
+        "bytes": 57264,
+        "content_type": "application/json; charset=utf-8",
+        "download_ms": 605.4275569999987,
+        "final_url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Cetacea&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100",
+        "retrieved_utc": "2026-12-05T09:10:39.889746+00:00",
+        "sha256": "99410ad0e36981d2952aaa067e75159d4791650f13ad25080d7c272fccc076ad",
+        "url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Cetacea&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100"
+      },
+      "references_present": 100,
+      "returned": 100,
+      "scope": "bounded returned records, not species duration, diversity estimate or complete fossil history",
+      "source": "pbdb-cetacea",
+      "status": "PASS_EXECUTION",
+      "youngest_bound_ma": 0
+    },
+    "pbdb-trilobita": {
+      "admitted": 100,
+      "age_checks": 300,
+      "distinct_accepted_names": 49,
+      "excluded_invalid_age": 0,
+      "geographic_cells_present": 100,
+      "interval_windows": [
+        {
+          "fully_contained": 0,
+          "max_ma": 2.58,
+          "min_ma": 0,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 23.03,
+          "min_ma": 2.58,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 66,
+          "min_ma": 23.03,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 252,
+          "min_ma": 66,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 100,
+          "max_ma": 541,
+          "min_ma": 252,
+          "possible_overlap": 100
+        }
+      ],
+      "live_license": {
+        "classification": "CC0-1.0",
+        "declaration": "Creative Commons CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "oldest_bound_ma": 538.8,
+      "peak_rss_kib": 25304,
+      "query_group": "Trilobita",
+      "receipt": {
+        "bytes": 53702,
+        "content_type": "application/json; charset=utf-8",
+        "download_ms": 244.53534199999893,
+        "final_url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Trilobita&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100",
+        "retrieved_utc": "2026-12-05T09:10:37.995201+00:00",
+        "sha256": "0889e354220e440a26eae5b0b7bc62c285f76c6fb6d8cff8658f02c25dab89d9",
+        "url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Trilobita&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100"
+      },
+      "references_present": 100,
+      "returned": 100,
+      "scope": "bounded returned records, not species duration, diversity estimate or complete fossil history",
+      "source": "pbdb-trilobita",
+      "status": "PASS_EXECUTION",
+      "youngest_bound_ma": 298.9
+    }
+  },
+  "status": "PASS_BOUNDED_BIOLOGY_COMPARISON",
+  "total_records_verified": 214,
+  "run_id": 47502849207,
+  "commit": "c1ee3f791983cea2efc1e3bc492737d3a9fef70c",
+  "artifact_ids": {
+    "comparison": 15924998841,
+    "gbif": 15925940402,
+    "cetacea": 15926055191,
+    "trilobita": 15926080076
+  },
+  "comparison_artifact_sha256": "4f33005b73fc7d9a6e4574417cb4d0e04063c93efc78ada0fae1744bea6ca375"
+}

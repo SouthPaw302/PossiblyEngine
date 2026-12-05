@@ -52,15 +52,15 @@
     },
     {
       "name": "Paleobiology Database",
-      "terms": "not verified for specific output",
+      "terms": "CC0-1.0 declared by both sampled live API responses; attribution retained; other outputs require own verification",
       "source": "https://paleobiodb.org/",
-      "disposition": "step21_hold_until_verified"
+      "disposition": "step21_verified_bounded_live_output_47502849207"
     },
     {
       "name": "GBIF",
-      "terms": "CC0, CC BY, CC BY-NC per dataset; multimedia may differ",
+      "terms": "CC0, CC BY, CC BY-NC by dataset/occurrence; multimedia may differ. Final run admitted 14 CC0 occurrences matching Field Museum dataset license; mixed-license disagreements require explicit original core occurrence verification",
       "source": "https://www.gbif.org/publishing-data",
-      "disposition": "step21_per_record_exclude_nc_from_commercial_profile"
+      "disposition": "step21_verified_bounded_cc0_47502849207_mixed_license_fallback_fixture_only"
     },
     {
       "name": "COCO",
