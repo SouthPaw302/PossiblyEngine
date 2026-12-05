@@ -9,7 +9,17 @@
       "output": "image_embeds",
       "source": "https://huggingface.co/Xenova/clip-vit-base-patch32/tree/4c1807b705b1d015fb032789cc4d221b23025a6f",
       "upstream": "openai/clip-vit-base-patch32",
-      "expected_license": "mit"
+      "license_review": {
+        "allowed_pinned_card_declarations": [
+          null,
+          "mit"
+        ],
+        "required_base_model": "openai/clip-vit-base-patch32",
+        "scope": "isolated research only; absent declaration is not permission to distribute",
+        "pinned_card": "https://huggingface.co/Xenova/clip-vit-base-patch32/blob/4c1807b705b1d015fb032789cc4d221b23025a6f/README.md",
+        "upstream_code_license": "https://github.com/openai/CLIP/blob/main/LICENSE",
+        "finding": "Pinned card front matter names base model but does not explicitly declare license; Hub page displays MIT. API metadata can omit inferred license. Explicit conflicting license fails closed. Upstream code license is not independent proof of converted weights terms."
+      }
     },
     {
       "id": "siglip2",

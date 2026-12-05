@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from huggingface_hub import HfApi, hf_hub_download
 import onnxruntime as ort
+import yaml
 
 HERE=Path(__file__).parent
 SEED=30215
@@ -69,9 +70,27 @@ def get_model(model,cache,out):
     card=info.card_data.to_dict() if info.card_data else {}
     upstream=api.model_info(model["upstream"])
     uc=upstream.card_data.to_dict() if upstream.card_data else {}
-    require(not model.get("expected_license") or card.get("license")==model["expected_license"],"converted license declaration mismatch")
-    identity={"repo":model["repository"],"revision":info.sha,"artifact":model["artifact"],"bytes":rec.size,"sha256":expected,"processor_sha256":sha(pre),"converted_license":card.get("license"),"upstream_repo":model["upstream"],"upstream_observed_revision":upstream.sha,"upstream_declared_license":uc.get("license"),"conversion_base_revision":"not independently established","redistribution":"hold"}
+    # An inferred Hub badge is not equivalent to explicit pinned-card metadata.
+    review=model.get("license_review")
+    card_hash=None; raw_license=None; raw_base=None
+    if review:
+        card_file=hf_hub_download(model["repository"],"README.md",revision=info.sha,cache_dir=cache)
+        card_hash=sha(card_file)
+        raw=Path(card_file).read_text(encoding="utf-8").splitlines()
+        require(raw and raw[0].strip()=="---","pinned card front matter missing")
+        end=next((i for i in range(1,len(raw)) if raw[i].strip()=="---"),None)
+        require(end is not None,"pinned card front matter incomplete")
+        meta=yaml.safe_load("\n".join(raw[1:end]))
+        require(isinstance(meta,dict),"invalid pinned card metadata")
+        raw_license=meta.get("license"); raw_base=meta.get("base_model")
+        require(raw_base==review["required_base_model"],"pinned conversion base mismatch")
+        require(raw_license in review["allowed_pinned_card_declarations"] and card.get("license") in review["allowed_pinned_card_declarations"],"unexpected explicit license declaration; review required")
+        require(raw_license is None or card.get("license") is None or raw_license==card.get("license"),"conflicting explicit license declarations")
+    else:
+        require(not model.get("expected_license") or card.get("license")==model["expected_license"],"converted license declaration mismatch")
+    identity={"repo":model["repository"],"revision":info.sha,"artifact":model["artifact"],"bytes":rec.size,"sha256":expected,"processor_sha256":sha(pre),"converted_license":card.get("license"),"upstream_repo":model["upstream"],"upstream_observed_revision":upstream.sha,"upstream_declared_license":uc.get("license"),"conversion_base_revision":"not independently established","redistribution":"hold","pinned_readme_sha256":card_hash,"pinned_readme_declared_license":raw_license,"pinned_readme_base_model":raw_base,"license_review_scope":"research only; no release clearance"}
     dump(out/"identity.json",identity)
+    print("VISUAL_IDENTITY "+json.dumps(identity,sort_keys=True),flush=True)
     return weight,cfg,identity,(time.perf_counter()-t)*1000
 def preprocess(images,cfg):
     require(cfg.get("do_normalize",True) and cfg.get("do_rescale",True),"unsupported normalization")

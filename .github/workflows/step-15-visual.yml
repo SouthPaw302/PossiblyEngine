@@ -2,7 +2,7 @@ name: Step 15 CPU visual retrieval
 on:
   push:
     branches: [main]
-    paths: ['research/visual/**','.github/workflows/step-15-visual.yml']
+    paths: ['research/visual/*.py','research/visual/candidates.json','.github/workflows/step-15-visual.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
           python-version: '3.12'
       - name: Install audited CPU profile and patched image library
         run: |
-          python -m pip install numpy==1.26.4 onnxruntime==1.21.0 huggingface_hub==0.36.2 Pillow==13.0.0
+          python -m pip install numpy==1.26.4 onnxruntime==1.21.0 huggingface_hub==0.36.2 Pillow==13.0.0 PyYAML==6.0.4
           mkdir -p out/visual/${{ matrix.model }}
           python -m pip freeze > out/visual/${{ matrix.model }}/requirements-resolved.txt
           lscpu > out/visual/${{ matrix.model }}/cpu.txt
