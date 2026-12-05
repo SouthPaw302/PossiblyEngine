@@ -1,0 +1,77 @@
+name: Step 13 native GodRender cinematic research
+on:
+  push:
+    branches: [main]
+    paths: ['research/cinematic/**', '.github/workflows/step-13-cinematic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-native-shot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb
+          path: godrender-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify source and install bounded research profile
+        run: |
+          set -euxo pipefail
+          mkdir -p out/cinematic/frames
+          test "$(git -C godrender-upstream rev-parse HEAD)" = 03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb
+          (cd godrender-upstream && python tools/verify_consolidation.py && python tools/verify_native_identity.py)
+          python -m pip install numpy==1.26.4 scipy==1.13.1 Pillow==13.0.0 opencv-python-headless==4.11.0.86
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg xvfb libgl1-mesa-dri time
+          python -m pip freeze > out/cinematic/python-versions.txt
+          ffmpeg -version > out/cinematic/ffmpeg-version.txt
+          ffmpeg -L > out/cinematic/ffmpeg-license.txt
+          dpkg-query -W ffmpeg xvfb libgl1-mesa-dri > out/cinematic/native-packages.txt
+          cp /usr/share/doc/ffmpeg/copyright out/cinematic/ffmpeg-copyright.txt
+          python - <<'PY'
+          import importlib.metadata as m,json
+          from pathlib import Path
+          rows=[]
+          for name in ['numpy','scipy','Pillow','opencv-python-headless']:
+              d=m.distribution(name)
+              rows.append({'name':name,'version':d.version,'license':d.metadata.get('License-Expression') or d.metadata.get('License'),'classifiers':[c for c in d.metadata.get_all('Classifier',[]) if c.startswith('License')],'license_files':[str(f) for f in d.files or [] if 'license' in str(f).lower() or 'notice' in str(f).lower()]})
+          Path('out/cinematic/python-licenses.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - name: Reuse exact state baseline and render native camera
+        run: |
+          set -euxo pipefail
+          export POSSIBLY_OUTPUT="$PWD/out/cinematic"
+          python research/experiments/integration.py
+          curl -fL --retry 2 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          sha256sum "$RUNNER_TEMP/godot.zip" > out/cinematic/godot-archive-sha256.txt
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          GODOT="$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64"
+          chmod +x "$GODOT"
+          "$GODOT" --version > out/cinematic/godot-version.txt
+          cp research/cinematic/capture.gd research/godot/step13_capture.gd
+          /usr/bin/time -v -o out/cinematic/camera-resource.txt xvfb-run -a -s '-screen 0 1280x720x24' "$GODOT" --path research/godot --rendering-method gl_compatibility --resolution 640x360 --script res://step13_capture.gd -- "$PWD/out/cinematic/possibly_phase0_state.json" "$PWD/out/cinematic/frames"
+          python research/cinematic/bridge.py prepare out/cinematic
+      - name: Execute authoritative native GodRender shot (synthetic, no FX)
+        run: |
+          set -euxo pipefail
+          /usr/bin/time -v -o out/cinematic/godrender-resource.txt python godrender-upstream/render/godrender_runtime.py shot --manifest "$PWD/out/cinematic/manifest.json" --input-root "$PWD/out/cinematic" --shot-id possibility --out "$PWD/out/cinematic/shot"
+          python research/cinematic/bridge.py verify out/cinematic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step-13-native-cinematic-evidence
+          path: out/cinematic/
+          retention-days: 7
+          if-no-files-found: error
