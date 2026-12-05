@@ -1,0 +1,132 @@
+{
+  "run_id": 47497580101,
+  "commit": "a6692a09f5292926d42a4cdae76c6d70d5449650",
+  "pbdb": [
+    {
+      "admitted": 100,
+      "age_checks": 300,
+      "distinct_accepted_names": 63,
+      "excluded_invalid_age": 0,
+      "geographic_cells_present": 100,
+      "interval_windows": [
+        {
+          "fully_contained": 8,
+          "max_ma": 2.58,
+          "min_ma": 0,
+          "possible_overlap": 15
+        },
+        {
+          "fully_contained": 30,
+          "max_ma": 23.03,
+          "min_ma": 2.58,
+          "possible_overlap": 38
+        },
+        {
+          "fully_contained": 58,
+          "max_ma": 66,
+          "min_ma": 23.03,
+          "possible_overlap": 62
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 252,
+          "min_ma": 66,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 541,
+          "min_ma": 252,
+          "possible_overlap": 0
+        }
+      ],
+      "live_license": {
+        "classification": "CC0-1.0",
+        "declaration": "Creative Commons CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "oldest_bound_ma": 48.07,
+      "peak_rss_kib": 24904,
+      "query_group": "Cetacea",
+      "receipt": {
+        "bytes": 57263,
+        "content_type": "application/json; charset=utf-8",
+        "download_ms": 920.3156700000009,
+        "final_url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Cetacea&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100",
+        "retrieved_utc": "2026-12-05T08:08:59.969787+00:00",
+        "sha256": "13f934d5a460543bd40ca513203e4198db0b3c70574d384dd67f6ffe39c921e1",
+        "url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Cetacea&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100"
+      },
+      "references_present": 100,
+      "returned": 100,
+      "scope": "bounded returned records, not species duration, diversity estimate or complete fossil history",
+      "source": "pbdb-cetacea",
+      "status": "PASS_EXECUTION",
+      "youngest_bound_ma": 0
+    },
+    {
+      "admitted": 100,
+      "age_checks": 300,
+      "distinct_accepted_names": 49,
+      "excluded_invalid_age": 0,
+      "geographic_cells_present": 100,
+      "interval_windows": [
+        {
+          "fully_contained": 0,
+          "max_ma": 2.58,
+          "min_ma": 0,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 23.03,
+          "min_ma": 2.58,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 66,
+          "min_ma": 23.03,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 0,
+          "max_ma": 252,
+          "min_ma": 66,
+          "possible_overlap": 0
+        },
+        {
+          "fully_contained": 100,
+          "max_ma": 541,
+          "min_ma": 252,
+          "possible_overlap": 100
+        }
+      ],
+      "live_license": {
+        "classification": "CC0-1.0",
+        "declaration": "Creative Commons CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "oldest_bound_ma": 538.8,
+      "peak_rss_kib": 24776,
+      "query_group": "Trilobita",
+      "receipt": {
+        "bytes": 53696,
+        "content_type": "application/json; charset=utf-8",
+        "download_ms": 6259.702352999994,
+        "final_url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Trilobita&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100",
+        "retrieved_utc": "2026-12-05T08:08:58.244067+00:00",
+        "sha256": "840fe3bf9d44359ab45d305ffc062201606d10727bb24fc7e6230d5544fd5dff",
+        "url": "https://paleobiodb.org/data1.2/occs/list.json?base_name=Trilobita&show=coords%2Cref&vocab=pbdb&datainfo=&rowcount=&limit=100"
+      },
+      "references_present": 100,
+      "returned": 100,
+      "scope": "bounded returned records, not species duration, diversity estimate or complete fossil history",
+      "source": "pbdb-trilobita",
+      "status": "PASS_EXECUTION",
+      "youngest_bound_ma": 298.9
+    }
+  ],
+  "gbif_status": "failed admission gate; detailed rejection reasons unavailable",
+  "aggregate": "skipped"
+}

@@ -22,6 +22,10 @@
     "documentation": "https://techdocs.gbif.org/en/openapi/v1/occurrence",
     "terms": "https://www.gbif.org/terms/data-user",
     "citation": "https://www.gbif.org/citation-guidelines",
-    "policy": "record and dataset license must match and be CC0 or CC BY 4.0 for admitted research subset; NC/unknown/mismatch excluded; no multimedia, names of observers, raw coordinates or raw source responses published; no occurrence-download DOI claimed"
+    "policy": "record and dataset license must match and be CC0 or CC BY 4.0 for admitted research subset; NC/unknown/mismatch excluded; no multimedia, names of observers, raw coordinates or raw source responses published; no occurrence-download DOI claimed",
+    "accepted_license_filters": [
+      "CC0_1_0",
+      "CC_BY_4_0"
+    ]
   }
 }

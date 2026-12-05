@@ -81,7 +81,8 @@ def gbif(out):
         match,mr=fetch("https://api.gbif.org/v1/species/match?"+urllib.parse.urlencode({"name":species,"strict":"true"}))
         key=match.get("usageKey");require(key and match.get("matchType")=="EXACT" and match.get("rank")=="SPECIES","taxon identity unresolved")
         params={"taxonKey":key,"country":conf["country"],"year":conf["year"],"hasCoordinate":"true","hasGeospatialIssue":"false","occurrenceStatus":"PRESENT","limit":conf["limit"]}
-        d,receipt=fetch(conf["endpoint"]+"?"+urllib.parse.urlencode(params))
+        params["license"]=conf["accepted_license_filters"]
+        d,receipt=fetch(conf["endpoint"]+"?"+urllib.parse.urlencode(params,doseq=True))
         found=d.get("results",[]);require(0<len(found)<=conf["limit"],"empty or oversized GBIF result")
         queries.append({"species":species,"taxon_key":key,"match_receipt":mr,"receipt":receipt,"returned":len(found),"provider_match_count":d.get("count"),"end_of_records":d.get("endOfRecords")})
         for r in found:
@@ -103,7 +104,10 @@ def gbif(out):
             unc=number(r.get("coordinateUncertaintyInMeters"))
             if unc is not None and unc<0:excluded["negative_uncertainty"]+=1;continue
             rows.append({"source":"GBIF","id":oid,"species":species,"taxon_key":key,"dataset_key":dk,"license":lc,"year":year,"basis_of_record":r.get("basisOfRecord"),"taxonomic_status":r.get("taxonomicStatus"),"coordinate_uncertainty_m":unc,"coordinate_precision_deg":number(r.get("coordinatePrecision")),"present_day_cell_1deg":cell,"issues":r.get("issues",[]),"evidence_class":"reported_modern_occurrence","citation_url":"https://www.gbif.org/occurrence/"+oid})
-    require(rows and {r["species"] for r in rows}==set(conf["species"]),"no licensed admitted data for one or more species")
+    diagnostic={"queries":queries,"returned":sum(q["returned"] for q in queries),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"dataset_licenses":{k:{"raw":v["license_raw"],"classified":v["license"]} for k,v in datasets.items()}}
+    dump(out/"diagnostic.json",diagnostic)
+    print("GBIF_DIAGNOSTIC "+json.dumps(diagnostic,sort_keys=True),flush=True)
+    require(rows and {r["species"] for r in rows}==set(conf["species"]),"no licensed admitted data for one or more species; see diagnostic")
     require(len(rows)+sum(excluded.values())==sum(q["returned"] for q in queries),"record accounting mismatch")
     dump(out/"records.json",rows);dump(out/"datasets.json",datasets)
     return {"source":"gbif","status":"PASS_EXECUTION","queries":queries,"returned":sum(q["returned"] for q in queries),"admitted":len(rows),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"dataset_count":len(datasets),"datasets":list(datasets.values()),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"uncertainty_known":sum(r["coordinate_uncertainty_m"] is not None for r in rows),"uncertainty_unknown":sum(r["coordinate_uncertainty_m"] is None for r in rows),"coarse_cells":len({tuple(r["present_day_cell_1deg"]) for r in rows}),"scope":"API sample only, not population abundance, range completeness, survey absence, or precise geographic location"}
