@@ -1,0 +1,81 @@
+name: Step 18 neural versus deterministic navigation
+on:
+  push:
+    branches: [main]
+    paths: ['research/navigation/*.py','.github/workflows/step-18-navigation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  HF_HUB_DISABLE_XET: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '2'
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==1.26.4 Pillow==13.0.0
+      - run: python -m research.navigation.exact_baseline --output out/navigation/exact
+      - run: |
+          python -m pip freeze > out/navigation/exact/requirements.txt
+          lscpu > out/navigation/exact/cpu.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: navigation-exact
+          path: out/navigation/exact/
+          retention-days: 7
+          if-no-files-found: error
+  neural:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [clip,siglip2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==1.26.4 Pillow==13.0.0 onnxruntime==1.21.0 huggingface_hub==0.36.2 PyYAML==6.0.4
+          mkdir -p out/navigation/${{ matrix.model }}
+          python -m pip freeze > out/navigation/${{ matrix.model }}/requirements.txt
+          lscpu > out/navigation/${{ matrix.model }}/cpu.txt
+      - run: python -m research.navigation.benchmark --model "${{ matrix.model }}" --output "out/navigation/${{ matrix.model }}" --cache "$RUNNER_TEMP/hf"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigation-${{ matrix.model }}
+          path: out/navigation/${{ matrix.model }}/
+          retention-days: 7
+          if-no-files-found: error
+  compare:
+    needs: [exact,neural]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==1.26.4 Pillow==13.0.0 onnxruntime==1.21.0 huggingface_hub==0.36.2 PyYAML==6.0.4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: navigation-*
+          path: out/navigation
+      - run: python -m research.navigation.aggregate out/navigation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: navigation-comparison
+          path: out/navigation/comparison.json
+          retention-days: 7
