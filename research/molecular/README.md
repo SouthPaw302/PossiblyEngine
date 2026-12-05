@@ -6,4 +6,4 @@ PDB atom-site table and independent structure parser sampled agreement, preserve
 
 For each record, derive exact ranges from a stored coordinate model and independently reconstruct one target point: three anchor ranges admit mirror solutions; fourth noncoplanar anchor disambiguates; contradictory fourth range rejected. This tests mathematical navigation using real-data coordinates, not actual measurement reconstruction, docking, folding, reaction design, or molecular dynamics. Aggregate independently rereads emitted atom coordinates, verifies counts/geometry/edges and provenance. Three CPU intake workers + final verification. Biopython pinned for reproducibility; release-specific security review remains.
 
-Status: submitted; pending actual runner evidence. Step 21 not initiated.
+Status: VERIFIED bounded live intake, run 47491374858, all four jobs passed. See EVIDENCE.md and results.json. Step 21 next, not initiated.

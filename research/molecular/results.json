@@ -1,0 +1,415 @@
+{
+  "constraint_cases_passed": 18,
+  "coordinate_records_verified": 5820,
+  "max_reconstruction_error_A": 8.331852114593072e-15,
+  "pdb_atom_site_rows": 5766,
+  "pdb_entries": 3,
+  "policy": "PDB deposited models not exact observations; PubChem computed conformers not measured geometry; derived distance probes not independent experimental evidence",
+  "pubchem_atoms": 54,
+  "pubchem_bonds": 54,
+  "pubchem_conformers": 3,
+  "records": [
+    {
+      "atom_count": 9,
+      "bbox_extent_A": [
+        3.2762000000000002,
+        2.1427,
+        1.7832
+      ],
+      "bonds": 8,
+      "centroid_A": [
+        0.3654555555555556,
+        -0.011722222222222238,
+        0.08863333333333333
+      ],
+      "connected_components": 1,
+      "constraint_probe": {
+        "contradictory_candidates": 0,
+        "evidence_class": "derived_synthetic_constraints_from_source_coordinates",
+        "four_anchor_candidates": 1,
+        "max_three_anchor_residual_A": 4.440892098500626e-16,
+        "mirror_fourth_range_residual_A": 1.812118638120652,
+        "scope": "single point with exact ranges in stored coordinate frame, not molecular folding or experimental validation",
+        "target_reconstruction_error_A": 3.8459253727671276e-16,
+        "three_anchor_candidates": 2
+      },
+      "elements": {
+        "C": 2,
+        "H": 6,
+        "O": 1
+      },
+      "evidence_class": "computational_conformer_proposal",
+      "formula": "C2H6O",
+      "id": 702,
+      "inchi_key": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+      "independent_atom_checks": 9,
+      "independent_bond_checks": 8,
+      "max_bond_A": 1.513796330422293,
+      "min_bond_A": 0.9725005449869938,
+      "molecular_weight_g_mol": 46.07,
+      "name": "Ethanol",
+      "parse_ms": 1.4082550000011906,
+      "property_receipt": {
+        "bytes": 214,
+        "content_type": "application/json",
+        "download_ms": 462.3534389999975,
+        "etag": null,
+        "final_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/702/property/MolecularFormula,InChIKey,MolecularWeight/JSON",
+        "last_modified": null,
+        "retrieved_utc": "2026-12-05T06:55:21.222683+00:00",
+        "sha256": "879d33d936de0505bc0e4e435afd4f79ccb86df11b3b2a06351cc5c742bb1206",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/702/property/MolecularFormula,InChIKey,MolecularWeight/JSON"
+      },
+      "radius_of_gyration_unweighted_A": 1.4952926698950864,
+      "receipt": {
+        "bytes": 1832,
+        "content_type": "chemical/x-mdl-sdfile",
+        "download_ms": 466.9653349999976,
+        "etag": null,
+        "final_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/702/SDF?record_type=3d",
+        "last_modified": null,
+        "retrieved_utc": "2026-12-05T06:55:20.310008+00:00",
+        "sha256": "f048222898cc7bca0ef8b54d7076900afc154341cd1893458c3a407e00cc37d0",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/702/SDF?record_type=3d"
+      },
+      "source": "NIH NCBI PubChem"
+    },
+    {
+      "atom_count": 21,
+      "bbox_extent_A": [
+        8.0419,
+        6.4788,
+        2.3506
+      ],
+      "bonds": 21,
+      "centroid_A": [
+        0.09818095238095237,
+        0.1553666666666667,
+        -0.008547619047619047
+      ],
+      "connected_components": 1,
+      "constraint_probe": {
+        "contradictory_candidates": 0,
+        "evidence_class": "derived_synthetic_constraints_from_source_coordinates",
+        "four_anchor_candidates": 1,
+        "max_three_anchor_residual_A": 4.440892098500626e-16,
+        "mirror_fourth_range_residual_A": 2.595759879193452,
+        "scope": "single point with exact ranges in stored coordinate frame, not molecular folding or experimental validation",
+        "target_reconstruction_error_A": 5.27910756352445e-15,
+        "three_anchor_candidates": 2
+      },
+      "elements": {
+        "C": 9,
+        "H": 8,
+        "O": 4
+      },
+      "evidence_class": "computational_conformer_proposal",
+      "formula": "C9H8O4",
+      "id": 2244,
+      "inchi_key": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+      "independent_atom_checks": 21,
+      "independent_bond_checks": 21,
+      "max_bond_A": 1.5000432860421062,
+      "min_bond_A": 0.9810130376299799,
+      "molecular_weight_g_mol": 180.16,
+      "name": "Aspirin",
+      "parse_ms": 1.3238590000028694,
+      "property_receipt": {
+        "bytes": 217,
+        "content_type": "application/json",
+        "download_ms": 148.73349199999808,
+        "etag": null,
+        "final_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/property/MolecularFormula,InChIKey,MolecularWeight/JSON",
+        "last_modified": null,
+        "retrieved_utc": "2026-12-05T06:55:22.349295+00:00",
+        "sha256": "2d597e9acdcfc945fcc2f57e2925d31a4342d526871d3eb01114a7094a239eb7",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/property/MolecularFormula,InChIKey,MolecularWeight/JSON"
+      },
+      "radius_of_gyration_unweighted_A": 2.943009412565474,
+      "receipt": {
+        "bytes": 4055,
+        "content_type": "chemical/x-mdl-sdfile",
+        "download_ms": 75.72128599999672,
+        "etag": null,
+        "final_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/SDF?record_type=3d",
+        "last_modified": null,
+        "retrieved_utc": "2026-12-05T06:55:21.750202+00:00",
+        "sha256": "1c7b4eab9d9c7a931937d5829bebd6bd23b7f2528ac0c319dc0ca90511317120",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/SDF?record_type=3d"
+      },
+      "source": "NIH NCBI PubChem"
+    },
+    {
+      "atom_count": 24,
+      "bbox_extent_A": [
+        7.3263,
+        6.362399999999999,
+        1.7995999999999999
+      ],
+      "bonds": 25,
+      "centroid_A": [
+        0.06355000000000005,
+        0.043154166666666736,
+        0.00034166666666666606
+      ],
+      "connected_components": 1,
+      "constraint_probe": {
+        "contradictory_candidates": 0,
+        "evidence_class": "derived_synthetic_constraints_from_source_coordinates",
+        "four_anchor_candidates": 1,
+        "max_three_anchor_residual_A": 4.440892098500626e-16,
+        "mirror_fourth_range_residual_A": 1.7985316549261783,
+        "scope": "single point with exact ranges in stored coordinate frame, not molecular folding or experimental validation",
+        "target_reconstruction_error_A": 1.5543122344752192e-15,
+        "three_anchor_candidates": 2
+      },
+      "elements": {
+        "C": 8,
+        "H": 10,
+        "N": 4,
+        "O": 2
+      },
+      "evidence_class": "computational_conformer_proposal",
+      "formula": "C8H10N4O2",
+      "id": 2519,
+      "inchi_key": "RYYVLZVUVIJVGH-UHFFFAOYSA-N",
+      "independent_atom_checks": 24,
+      "independent_bond_checks": 25,
+      "max_bond_A": 1.4592915541453668,
+      "min_bond_A": 1.081636292845243,
+      "molecular_weight_g_mol": 194.19,
+      "name": "Caffeine",
+      "parse_ms": 1.354818999999452,
+      "property_receipt": {
+        "bytes": 220,
+        "content_type": "application/json",
+        "download_ms": 238.79859700000594,
+        "etag": null,
+        "final_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2519/property/MolecularFormula,InChIKey,MolecularWeight/JSON",
+        "last_modified": null,
+        "retrieved_utc": "2026-12-05T06:55:23.655644+00:00",
+        "sha256": "e5195bfdfb29f56bd38c4283af5f5d464264b98e0a8c537b5901a789bc52868b",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2519/property/MolecularFormula,InChIKey,MolecularWeight/JSON"
+      },
+      "radius_of_gyration_unweighted_A": 3.0162883478562184,
+      "receipt": {
+        "bytes": 3950,
+        "content_type": "chemical/x-mdl-sdfile",
+        "download_ms": 165.45341199999797,
+        "etag": null,
+        "final_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2519/SDF?record_type=3d",
+        "last_modified": null,
+        "retrieved_utc": "2026-12-05T06:55:22.966461+00:00",
+        "sha256": "25ce0dcfbaa9aeb6907908138e69fde07af5d7e6237d6aa3102f0811c141b252",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2519/SDF?record_type=3d"
+      },
+      "source": "NIH NCBI PubChem"
+    },
+    {
+      "altloc_rows": 0,
+      "atom_count": 327,
+      "auth_chains": 1,
+      "bbox_extent_A": [
+        27.381,
+        21.453000000000003,
+        27.002
+      ],
+      "centroid_A": [
+        9.26882874617737,
+        9.787284403669725,
+        6.967088685015291
+      ],
+      "citation_doi": "10.1073/pnas.81.19.6014",
+      "citation_title": "Water structure of a hydrophobic protein at atomic resolution: Pentagon rings of water molecules in crystals of crambin.",
+      "constraint_probe": {
+        "contradictory_candidates": 0,
+        "evidence_class": "derived_synthetic_constraints_from_source_coordinates",
+        "four_anchor_candidates": 1,
+        "max_three_anchor_residual_A": 3.552713678800501e-15,
+        "mirror_fourth_range_residual_A": 21.650498333484464,
+        "scope": "single point with exact ranges in stored coordinate frame, not molecular folding or experimental validation",
+        "target_reconstruction_error_A": 3.8266474299528865e-15,
+        "three_anchor_candidates": 2
+      },
+      "elements": {
+        "C": 202,
+        "N": 55,
+        "O": 64,
+        "S": 6
+      },
+      "evidence_class": "experimentally_constrained_deposited_model",
+      "hetero_atom_rows": 0,
+      "id": "1CRN",
+      "independent_parser_checks": 41,
+      "label_chains": 1,
+      "latest_revision_date": "2024-10-30",
+      "max_parser_difference_A": 8.850097650281441e-7,
+      "method": [
+        "X-RAY DIFFRACTION"
+      ],
+      "name": "Crambin",
+      "parse_ms": 24.594425999964642,
+      "polymer_atom_rows": 327,
+      "radius_of_gyration_unweighted_A": 9.666285286168808,
+      "receipt": {
+        "bytes": 69506,
+        "content_type": "chemical/x-cif",
+        "download_ms": 79.87235200005216,
+        "etag": "W/\"0c26d3b48a1a8353a228047902cbf1f6-identity\"",
+        "final_url": "https://files.rcsb.org/download/1CRN.cif",
+        "last_modified": "Sun, 21 Sep 2025 23:51:25 GMT",
+        "retrieved_utc": "2026-12-05T06:55:18.851494+00:00",
+        "sha256": "23787562c427d7c1abe5420e86d5f1d0a6c7007dec1e8ce85645a6d69c32e8ba",
+        "url": "https://files.rcsb.org/download/1CRN.cif"
+      },
+      "reported_resolution_A": 1.5,
+      "source": "wwPDB/RCSB"
+    },
+    {
+      "altloc_rows": 0,
+      "atom_count": 660,
+      "auth_chains": 1,
+      "bbox_extent_A": [
+        30.865000000000002,
+        33.766,
+        37.995
+      ],
+      "centroid_A": [
+        30.295262121212122,
+        28.77100757575758,
+        15.131136363636363
+      ],
+      "citation_doi": "10.1016/0022-2836(87)90679-6",
+      "citation_title": "Structure of ubiquitin refined at 1.8 A resolution.",
+      "constraint_probe": {
+        "contradictory_candidates": 0,
+        "evidence_class": "derived_synthetic_constraints_from_source_coordinates",
+        "four_anchor_candidates": 1,
+        "max_three_anchor_residual_A": 3.552713678800501e-15,
+        "mirror_fourth_range_residual_A": 26.627324362077132,
+        "scope": "single point with exact ranges in stored coordinate frame, not molecular folding or experimental validation",
+        "target_reconstruction_error_A": 0,
+        "three_anchor_candidates": 2
+      },
+      "elements": {
+        "C": 378,
+        "N": 105,
+        "O": 176,
+        "S": 1
+      },
+      "evidence_class": "experimentally_constrained_deposited_model",
+      "hetero_atom_rows": 58,
+      "id": "1UBQ",
+      "independent_parser_checks": 42,
+      "label_chains": 2,
+      "latest_revision_date": "2024-02-14",
+      "max_parser_difference_A": 0.0000017395019540344947,
+      "method": [
+        "X-RAY DIFFRACTION"
+      ],
+      "name": "Ubiquitin",
+      "parse_ms": 37.70941599998423,
+      "polymer_atom_rows": 602,
+      "radius_of_gyration_unweighted_A": 12.039830765972008,
+      "receipt": {
+        "bytes": 103220,
+        "content_type": "chemical/x-cif",
+        "download_ms": 32.930006000015055,
+        "etag": "W/\"0acaee85db3e02e24f1df4059b0707a6-identity\"",
+        "final_url": "https://files.rcsb.org/download/1UBQ.cif",
+        "last_modified": "Mon, 22 Sep 2025 00:38:58 GMT",
+        "retrieved_utc": "2026-12-05T06:55:18.909385+00:00",
+        "sha256": "056f98710cb2b36f633c45e41902a02eb446e82871da21ff2dd44f74a56ca0f6",
+        "url": "https://files.rcsb.org/download/1UBQ.cif"
+      },
+      "reported_resolution_A": 1.8,
+      "source": "wwPDB/RCSB"
+    },
+    {
+      "altloc_rows": 0,
+      "atom_count": 4779,
+      "auth_chains": 4,
+      "bbox_extent_A": [
+        70.32300000000001,
+        57.212,
+        60.787000000000006
+      ],
+      "centroid_A": [
+        10.349734044779243,
+        13.256235404896422,
+        39.93556685499058
+      ],
+      "citation_doi": "10.1016/0022-2836(84)90472-8",
+      "citation_title": "The crystal structure of human deoxyhaemoglobin at 1.74 A resolution",
+      "constraint_probe": {
+        "contradictory_candidates": 0,
+        "evidence_class": "derived_synthetic_constraints_from_source_coordinates",
+        "four_anchor_candidates": 1,
+        "max_three_anchor_residual_A": 7.105427357601002e-15,
+        "mirror_fourth_range_residual_A": 45.97926417863926,
+        "scope": "single point with exact ranges in stored coordinate frame, not molecular folding or experimental validation",
+        "target_reconstruction_error_A": 8.331852114593072e-15,
+        "three_anchor_candidates": 2
+      },
+      "elements": {
+        "C": 2954,
+        "FE": 4,
+        "N": 780,
+        "O": 1027,
+        "P": 2,
+        "S": 12
+      },
+      "evidence_class": "experimentally_constrained_deposited_model",
+      "hetero_atom_rows": 395,
+      "id": "4HHB",
+      "independent_parser_checks": 41,
+      "label_chains": 14,
+      "latest_revision_date": "2026-08-12",
+      "max_parser_difference_A": 0.0000017700195300562882,
+      "method": [
+        "X-RAY DIFFRACTION"
+      ],
+      "name": "Human deoxyhemoglobin",
+      "parse_ms": 291.9425500000017,
+      "polymer_atom_rows": 4384,
+      "radius_of_gyration_unweighted_A": 23.56253724674385,
+      "receipt": {
+        "bytes": 772198,
+        "content_type": "chemical/x-cif",
+        "download_ms": 95.46125199999267,
+        "etag": "W/\"bed4278ac43bf879ab12e316ac3045f0-identity\"",
+        "final_url": "https://files.rcsb.org/download/4HHB.cif",
+        "last_modified": "Sun, 09 Aug 2026 00:43:01 GMT",
+        "retrieved_utc": "2026-12-05T06:55:21.553361+00:00",
+        "sha256": "2d3ca1bf21ddff35af2e2bc5d331720f7bfc46a16c4829ea3ec1b41062d5f5a6",
+        "url": "https://files.rcsb.org/download/4HHB.cif"
+      },
+      "reported_resolution_A": 1.74,
+      "source": "wwPDB/RCSB"
+    }
+  ],
+  "runs": [
+    {
+      "peak_rss_kib": 48520,
+      "source": "pubchem"
+    },
+    {
+      "peak_rss_kib": 58776,
+      "source": "pdb-small"
+    },
+    {
+      "peak_rss_kib": 79736,
+      "source": "pdb-large"
+    }
+  ],
+  "status": "PASS_BOUNDED_MOLECULAR_COMPARISON",
+  "run_id": 47491374858,
+  "commit": "096a947b73508d6993e426f05cf9f0f33e54c846",
+  "artifact_ids": {
+    "comparison": 15920850772,
+    "pdb_large": 15920238660,
+    "pdb_small": 15920203749,
+    "pubchem": 15919834367
+  },
+  "comparison_artifact_sha256": "4863ecd0e2dc3828b32c43a6707b43ee737f109ccc46eec00fbb955c70600c80"
+}
