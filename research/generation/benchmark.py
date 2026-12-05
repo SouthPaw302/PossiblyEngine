@@ -67,7 +67,32 @@ def load_model(cache,out):
     t=time.perf_counter()
     cfg=json.loads(paths["config.json"].read_text());scfg=json.loads(paths["scheduler_config.json"].read_text())
     model=UNet2DModel.from_config(cfg)
-    model.load_state_dict(load_file(str(paths[WEIGHT]),device="cpu"),strict=True)
+    # The pinned early Diffusers checkpoint predates current Attention names.
+    # Only rename explicitly identified legacy keys; never drop, initialize or
+    # silently reshape weights. Compare the entire mapped state to the model.
+    state=load_file(str(paths[WEIGHT]),device="cpu")
+    expected=model.state_dict()
+    rename={"query":"to_q","key":"to_k","value":"to_v","proj_attn":"to_out.0"}
+    mapped={};moves=[]
+    for k,v in state.items():
+        target=k
+        parts=k.split(".")
+        if k not in expected and len(parts)>=4 and parts[-2] in rename and "attentions" in parts and parts[-1] in ("weight","bias"):
+            target=".".join(parts[:-2]+[rename[parts[-2]],parts[-1]])
+            require(target in expected,"legacy key has no target: "+k)
+            moves.append({"from":k,"to":target,"shape":list(v.shape)})
+        require(target not in mapped,"duplicate mapped key: "+target)
+        require(target in expected,"unexpected checkpoint tensor: "+target)
+        require(v.shape==expected[target].shape,"shape mismatch: "+target)
+        require(v.dtype==expected[target].dtype,"dtype mismatch: "+target)
+        mapped[target]=v
+    require(len(moves)==48,"unexpected legacy mapping count")
+    require(set(mapped)==set(expected),"mapped tensor coverage incomplete")
+    receipt={"renamed_count":len(moves),"tensor_count":len(mapped),"missing":0,"unexpected":0,"strict":True,"moves":moves}
+    model.load_state_dict(mapped,strict=True)
+    dump(out/"checkpoint-mapping.json",receipt)
+    print("GEN_MAPPING "+json.dumps({k:v for k,v in receipt.items() if k!="moves"}),flush=True)
+    del mapped,state,expected
     model.eval().to("cpu");torch.set_num_threads(2)
     require(sum(p.numel() for p in model.parameters())>1_000_000,"unexpected model")
     return model,scfg,dl,(time.perf_counter()-t)*1000
