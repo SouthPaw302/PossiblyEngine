@@ -17,8 +17,12 @@ jobs:
           - {role: exact, shard: 0}
           - {role: math, shard: 0}
           - {role: math, shard: 1}
+          - {role: math, shard: 2}
+          - {role: math, shard: 3}
           - {role: coding, shard: 0}
           - {role: coding, shard: 1}
+          - {role: coding, shard: 2}
+          - {role: coding, shard: 3}
     env:
       HF_HUB_DISABLE_XET: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -37,7 +41,7 @@ jobs:
           python -m pip freeze > "out/math/${{ matrix.role }}-${{ matrix.shard }}/requirements.txt"
           lscpu > "out/math/${{ matrix.role }}-${{ matrix.shard }}/cpu.txt"
       - name: Execute exact solver or locked neural inference
-        run: python research/math/benchmark.py --role "${{ matrix.role }}" --shard "${{ matrix.shard }}" --output "out/math/${{ matrix.role }}-${{ matrix.shard }}" --cache "$RUNNER_TEMP/hf"
+        run: python research/math/benchmark.py --role "${{ matrix.role }}" --shard "${{ matrix.shard }}" --max-new 512 --output "out/math/${{ matrix.role }}-${{ matrix.shard }}" --cache "$RUNNER_TEMP/hf"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

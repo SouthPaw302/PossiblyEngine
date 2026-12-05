@@ -149,10 +149,10 @@ class Decoder:
         return self.tok.decode(generated,skip_special_tokens=True),len(generated),elapsed,ended
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--role",required=True,choices=["exact","math","coding"]);p.add_argument("--shard",type=int,default=0);p.add_argument("--output",required=True);p.add_argument("--cache",required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--role",required=True,choices=["exact","math","coding"]);p.add_argument("--shard",type=int,default=0);p.add_argument("--max-new",type=int,default=512);p.add_argument("--output",required=True);p.add_argument("--cache",required=True);a=p.parse_args()
     out=Path(a.output);out.mkdir(parents=True,exist_ok=True)
     fixture=write_fixture(out/"fixture.json");key=fixture_hash(fixture)
-    rows=fixture if a.role=="exact" else [r for i,r in enumerate(fixture) if (i//6)%2==a.shard]
+    rows=fixture if a.role=="exact" else [r for i,r in enumerate(fixture) if (i//6)%4==a.shard]
     model=None if a.role=="exact" else Decoder(a.role,a.cache,out)
     records=[]
     for r in rows:
@@ -160,10 +160,10 @@ def main():
             t=time.perf_counter();response=solve(r);elapsed=(time.perf_counter()-t)*1000;tokens=0;ended=True;answer=response
             require(answer==r["truth"],"independent reference disagreement "+r["id"])
         else:
-            response,tokens,elapsed,ended=model.run(r["prompt"]);answer=parse(response)
+            response,tokens,elapsed,ended=model.run(r["prompt"],max_new=a.max_new);answer=parse(response)
         ok=answer==r["truth"]
         item={"id":r["id"],"group":r["group"],"expected":r["truth"],"response":response,"parsed":answer,"correct":ok,"elapsed_ms":elapsed,"generated_tokens":tokens,"eos":ended}
         records.append(item);print("MATH_CASE "+json.dumps(item,sort_keys=True),flush=True)
-    summary={"status":"PASS_EXECUTION","role":a.role,"shard":a.shard,"fixture_sha256":key,"cases":len(records),"correct":sum(r["correct"] for r in records),"parse_failures":sum(r["parsed"] is None for r in records),"budget_exhausted":sum(not r["eos"] for r in records),"median_ms":float(np.median([r["elapsed_ms"] for r in records])),"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"download_ms":model.download_ms if model else 0,"load_ms":model.load_ms if model else 0,"records":records}
+    summary={"status":"PASS_EXECUTION","role":a.role,"shard":a.shard,"max_new":a.max_new,"fixture_sha256":key,"cases":len(records),"correct":sum(r["correct"] for r in records),"parse_failures":sum(r["parsed"] is None for r in records),"budget_exhausted":sum(not r["eos"] for r in records),"median_ms":float(np.median([r["elapsed_ms"] for r in records])),"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"download_ms":model.download_ms if model else 0,"load_ms":model.load_ms if model else 0,"records":records}
     dump(out/"result.json",summary);print("MATH_RESULT "+json.dumps({k:v for k,v in summary.items() if k!="records"}),flush=True)
 if __name__=="__main__":main()

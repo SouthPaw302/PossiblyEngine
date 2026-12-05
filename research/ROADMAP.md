@@ -17,7 +17,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 13 | GodRender cinematic integration | VERIFIED bounded synthetic native bridge: 48 decoded frames, 640x360, 24 fps, 2.0 s, max derived marker error 0.9401 px, run 47483523630; no FX or director approval. |
 | 14 | MiniLM model benchmark | VERIFIED bounded ranking smoke: warm batch 5.603 ms, pinned weight SHA-256, run 47420587849. |
 | 15 | Visual embedding models | VERIFIED bounded synthetic retrieval: 4/4 CPU benchmarks and aggregation passed, run 47485619155. Deterministic 34/36 top-1; SigLIP2 33/36; CLIP and ViT 30/36 each. No natural-image or cross-modal validation. |
-| 16 | Mathematical specialist models | PENDING: compare with deterministic solvers on held-out problems. |
+| 16 | Mathematical specialist models | PARTIAL: initial 80-token CPU comparison run 47486088461 passed execution (exact 24/24, Coder 3/24, Math 0/24 with all 24 truncated). Longer-budget control running; no model capability conclusion from truncated results. |
 | 17 | Constraint-guided image generation | PENDING: optional model/backend research, verify constraints and resource requirements. |
 | 18 | Neural versus deterministic navigation | PENDING: accuracy, time, resources, uncertainty and failure comparison. |
 | 19 | Earth and geography datasets | PENDING: evaluate SRTM, Copernicus, OpenStreetMap. |
