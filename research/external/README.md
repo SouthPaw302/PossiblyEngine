@@ -31,3 +31,13 @@ Status: experiments dispatched; results must be checked before closure.
 - Mitsuba 3: https://mitsuba.readthedocs.io/en/stable/src/key_topics/variants.html — scalar/LLVM/CUDA modes; differentiability not established by forward smoke.
 ## Research decisions
 Use an engine-independent state and evidence contract, separate representations from observations. A candidate is admitted only with source/version, domain and units, solver/render provenance and an appropriate validation test. Use standard interchange, not whole-project forks. Benchmark versions are deliberately fixed test baselines, not latest or production security recommendations; Step 6 reviews dependency terms and locks. Tests are synthetic, CPU-only, no private files or remote scientific catalogue retrieval.
+
+## Additional primary references
+- Dellaert and Kaess (2017), Factor Graphs for Robot Perception: https://www.cs.cmu.edu/~kaess/pub/Dellaert17fnt.html — exploit sparse local measurement factors; GTSAM runtime remains a candidate.
+- Khronos glTF 2.0: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html — right-handed Y-up geometry, not arbitrary world coordinates.
+- Zhang et al. (2023), ControlNet: https://openaccess.thecvf.com/content/ICCV2023/html/Zhang_Adding_Conditional_Control_to_Text-to-Image_Diffusion_Models_ICCV_2023_paper.html — spatial conditioning, not exact constraint proof.
+- V-JEPA 2 (2025): https://arxiv.org/abs/2506.09985 — learned predictive state and planning, not physical simulator or evidence guarantee.
+- OpenSpace official documentation: https://docs.openspaceproject.com/latest/ — multiscale astronomical visualizer, not selected as core.
+- Zarr: https://zarr.readthedocs.io/en/v2.13.6/ — chunked compressed multidimensional storage.
+
+First run 47481902862 passed 4/5 cases; rendering failed at the Mitsuba 3.6.4 camera API (look_at requires a transform instance and typed points). Corrected the call and strengthened the glTF fixture to test a non-symmetric Z-up to Y-up conversion. No failure is suppressed.

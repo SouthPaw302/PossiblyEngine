@@ -94,17 +94,17 @@ def geometry():
         return vals
     vals,ms=timed(replay);assert vals=={"a":[2.,0.,0.],"b":[-2.,0.,0.]}
     # glTF convention Y-up; explicit conversion from Z-up source.
-    box=trimesh.creation.box(extents=[2.,2.,2.]);box.apply_translation([2.,0.,0.])
+    box=trimesh.creation.box(extents=[2.,3.,4.]);box.apply_translation([2.,0.,1.]);box.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0]));assert np.allclose(box.bounds,[[1.,-1.,-1.5],[3.,3.,1.5]],atol=1e-8)
     glb=P/"candidate.glb";_,export_ms=timed(lambda:box.export(glb))
     loaded,import_ms=timed(lambda:trimesh.load(str(glb),force="mesh"))
     assert np.allclose(loaded.bounds,box.bounds,atol=1e-6) and len(loaded.faces)==12
-    assert math.isclose(loaded.volume,8.,rel_tol=1e-6)
+    assert math.isclose(loaded.volume,24.,rel_tol=1e-6)
     return dict(versions=versions("usd-core","trimesh","numpy"),variants=vals,usd_replay_ms=ms,usd_sha256=digest(root.read_bytes()),glb_sha256=digest(glb.read_bytes()),glb_faces=len(loaded.faces),volume=float(loaded.volume),export_ms=export_ms,import_ms=import_ms)
 def rendering():
     import mitsuba as mi,numpy as np
     mi.set_variant("scalar_rgb")
     def render(x):
-        scene=mi.load_dict({"type":"scene","integrator":{"type":"path","max_depth":2},"sensor":{"type":"perspective","to_world":mi.ScalarTransform4f.look_at(origin=[0,0,5],target=[0,0,0],up=[0,1,0]),"fov":45,"sampler":{"type":"independent","sample_count":8},"film":{"type":"hdrfilm","width":64,"height":64,"rfilter":{"type":"box"}}},"light":{"type":"constant","radiance":{"type":"rgb","value":[0.5,0.5,0.5]}},"sphere":{"type":"sphere","center":[x,0,0],"radius":0.8,"bsdf":{"type":"diffuse","reflectance":{"type":"rgb","value":[0.15,0.45,0.75]}}}})
+        scene=mi.load_dict({"type":"scene","integrator":{"type":"path","max_depth":2},"sensor":{"type":"perspective","to_world":mi.ScalarTransform4f().look_at(origin=mi.ScalarPoint3f(0,0,5),target=mi.ScalarPoint3f(0,0,0),up=mi.ScalarPoint3f(0,1,0)),"fov":45,"sampler":{"type":"independent","sample_count":8},"film":{"type":"hdrfilm","width":64,"height":64,"rfilter":{"type":"box"}}},"light":{"type":"constant","radiance":{"type":"rgb","value":[0.5,0.5,0.5]}},"sphere":{"type":"sphere","center":[x,0,0],"radius":0.8,"bsdf":{"type":"diffuse","reflectance":{"type":"rgb","value":[0.15,0.45,0.75]}}}})
         return np.array(mi.render(scene,seed=17,spp=8),dtype=np.float32)
     target,t=timed(lambda:render(.5))
     scores=[];times=[]
