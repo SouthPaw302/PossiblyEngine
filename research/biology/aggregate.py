@@ -1,6 +1,6 @@
 """Independent record accounting and closed-interval consistency checks."""
 import collections,json,sys
-from intake import license_class,license_decision,license_guards,scope_guards
+from intake import license_class,license_decision,license_guards,scope_guards,normalize_status
 from pathlib import Path
 root=Path(sys.argv[1])
 runs={r["source"]:r for p in root.glob("*/result.json") for r in [json.loads(p.read_text())]}
@@ -20,7 +20,7 @@ for key,run in runs.items():
         datasets=json.loads((folder/"datasets.json").read_text())
         assert len(rows)+sum(run["excluded"].values())==run["returned"]
         for r in rows:
-            assert r["evidence_class"]=="reported_modern_occurrence" and 2020<=r["year"]<=2022 and r["country_code"]=="US" and r["occurrence_status"]=="PRESENT"
+            assert r["evidence_class"]=="reported_modern_occurrence" and 2020<=r["year"]<=2022 and r["country_code"]=="US" and r["occurrence_status"]=="DETECTED" and normalize_status(r["occurrence_status_raw"])=="DETECTED"
             assert datasets[r["dataset_key"]]["license"]==r["dataset_license"]
             assert license_class(r["occurrence_license_raw"])==r["license"]
             assert license_decision(r["license"],r["dataset_license"],r["verbatim_license_raw"])==r["license_decision"]

@@ -1,0 +1,255 @@
+{
+  "run_id": 47502611754,
+  "commit": "0577dda3d00ce63d734dda42419877d15a1b9ece",
+  "diagnostic": {
+    "admitted_license_decisions": {},
+    "admitted_species_counts": {},
+    "dataset_licenses": {
+      "36f15a36-6b45-442e-9c31-cd633423aee0": {
+        "classified": "CC0-1.0",
+        "raw": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+      },
+      "50c9509d-22c7-4a22-a47d-8c48425ef4a7": {
+        "classified": "CC-BY-NC-4.0",
+        "raw": "http://creativecommons.org/licenses/by-nc/4.0/legalcode"
+      }
+    },
+    "detail_checks": [
+      {
+        "country": "United States of America",
+        "countryCode": "US",
+        "id": "3455494115",
+        "profile": "individual_licensed",
+        "receipt": {
+          "bytes": 6389,
+          "content_type": "application/json",
+          "download_ms": 758.3720880000016,
+          "final_url": "https://api.gbif.org/v1/occurrence/3455494115",
+          "retrieved_utc": "2026-12-05T09:07:57.680977+00:00",
+          "sha256": "d078384f7669b6afaa17716e53facbf1086b112ffaa1a6f63134365673dfb38b",
+          "url": "https://api.gbif.org/v1/occurrence/3455494115"
+        },
+        "scope_reasons": [
+          "status"
+        ],
+        "species": "Anas platyrhynchos",
+        "status": "DETECTED",
+        "year": 2022
+      },
+      {
+        "country": "United States of America",
+        "countryCode": "US",
+        "id": "4923519970",
+        "profile": "museum_cc0",
+        "receipt": {
+          "bytes": 6369,
+          "content_type": "application/json",
+          "download_ms": 5303.558508999999,
+          "final_url": "https://api.gbif.org/v1/occurrence/4923519970",
+          "retrieved_utc": "2026-12-05T09:08:05.664697+00:00",
+          "sha256": "b8b13ecbbcc778ba9a166b1961a79a18bbc22d8bce9d385782412e3bf684b159",
+          "url": "https://api.gbif.org/v1/occurrence/4923519970"
+        },
+        "scope_reasons": [
+          "status"
+        ],
+        "species": "Anas platyrhynchos",
+        "status": "DETECTED",
+        "year": 2022
+      },
+      {
+        "country": "United States of America",
+        "countryCode": "US",
+        "id": "3455477732",
+        "profile": "individual_licensed",
+        "receipt": {
+          "bytes": 6725,
+          "content_type": "application/json",
+          "download_ms": 651.5773280000019,
+          "final_url": "https://api.gbif.org/v1/occurrence/3455477732",
+          "retrieved_utc": "2026-12-05T09:08:09.627025+00:00",
+          "sha256": "4b930dbd374756832f013a10f812d601fbd5525e10617b6ff612cd9dcfc2b86c",
+          "url": "https://api.gbif.org/v1/occurrence/3455477732"
+        },
+        "scope_reasons": [
+          "status"
+        ],
+        "species": "Corvus corax",
+        "status": "DETECTED",
+        "year": 2022
+      },
+      {
+        "country": "United States of America",
+        "countryCode": "US",
+        "id": "4923514836",
+        "profile": "museum_cc0",
+        "receipt": {
+          "bytes": 5745,
+          "content_type": "application/json",
+          "download_ms": 554.4117210000081,
+          "final_url": "https://api.gbif.org/v1/occurrence/4923514836",
+          "retrieved_utc": "2026-12-05T09:08:11.440266+00:00",
+          "sha256": "bb1445f9162bf00fa7175f1f9464329e0ae16a4acacf3d39d20f9abe21f4ce8b",
+          "url": "https://api.gbif.org/v1/occurrence/4923514836"
+        },
+        "scope_reasons": [
+          "status"
+        ],
+        "species": "Corvus corax",
+        "status": "DETECTED",
+        "year": 2022
+      }
+    ],
+    "excluded": {
+      "invalid_scope": 74
+    },
+    "license_guard_checks": 9,
+    "queries": [
+      {
+        "end_of_records": false,
+        "match_receipt": {
+          "bytes": 446,
+          "content_type": "application/json",
+          "download_ms": 632.1062800000021,
+          "final_url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true",
+          "retrieved_utc": "2026-12-05T09:07:53.500511+00:00",
+          "sha256": "cad4dbcda99a03e7355586b6e134cdf8c03f7de2fa5084c795e04f541fa8229c",
+          "url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true"
+        },
+        "provider_match_count": 13801,
+        "query_profile": "individual_licensed",
+        "receipt": {
+          "bytes": 204841,
+          "content_type": "application/json",
+          "download_ms": 1290.6973059999984,
+          "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+          "retrieved_utc": "2026-12-05T09:07:55.141560+00:00",
+          "sha256": "eb177cab1827faecbb58cc96002a556196d6789416977d9b0cfcecf70edc0fee",
+          "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=50c9509d-22c7-4a22-a47d-8c48425ef4a7"
+        },
+        "requested_dataset_keys": [
+          "50c9509d-22c7-4a22-a47d-8c48425ef4a7"
+        ],
+        "returned": 30,
+        "species": "Anas platyrhynchos",
+        "taxon_key": 9761484
+      },
+      {
+        "end_of_records": true,
+        "match_receipt": {
+          "bytes": 446,
+          "content_type": "application/json",
+          "download_ms": 632.1062800000021,
+          "final_url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true",
+          "retrieved_utc": "2026-12-05T09:07:53.500511+00:00",
+          "sha256": "cad4dbcda99a03e7355586b6e134cdf8c03f7de2fa5084c795e04f541fa8229c",
+          "url": "https://api.gbif.org/v1/species/match?name=Anas+platyrhynchos&strict=true"
+        },
+        "provider_match_count": 13,
+        "query_profile": "museum_cc0",
+        "receipt": {
+          "bytes": 83671,
+          "content_type": "application/json",
+          "download_ms": 932.4327100000005,
+          "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8",
+          "retrieved_utc": "2026-12-05T09:07:58.964050+00:00",
+          "sha256": "cb616caf356eeab6ba9d3f1e62eff4bd3da443622dbfda5b7b83b9da4c9cc222",
+          "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9761484&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8"
+        },
+        "requested_dataset_keys": [
+          "36f15a36-6b45-442e-9c31-cd633423aee0",
+          "830fd460-f762-11e1-a439-00145eb45e9a",
+          "84b018de-f762-11e1-a439-00145eb45e9a",
+          "a82d2421-be5a-4779-babc-da0b634a7ba8"
+        ],
+        "returned": 13,
+        "species": "Anas platyrhynchos",
+        "taxon_key": 9761484
+      },
+      {
+        "end_of_records": false,
+        "match_receipt": {
+          "bytes": 430,
+          "content_type": "application/json",
+          "download_ms": 528.972245999995,
+          "final_url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true",
+          "retrieved_utc": "2026-12-05T09:08:06.544141+00:00",
+          "sha256": "f981989652d64803c3cbfe0a0907ad7532f4ca92410c732aff60d8b08ba95360",
+          "url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true"
+        },
+        "provider_match_count": 3281,
+        "query_profile": "individual_licensed",
+        "receipt": {
+          "bytes": 226576,
+          "content_type": "application/json",
+          "download_ms": 1728.8870110000119,
+          "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+          "retrieved_utc": "2026-12-05T09:08:08.623298+00:00",
+          "sha256": "abd3949f3b3457a8536bb318807ef49cec8dc53b174b4ef37d5032f2206a39c0",
+          "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=50c9509d-22c7-4a22-a47d-8c48425ef4a7"
+        },
+        "requested_dataset_keys": [
+          "50c9509d-22c7-4a22-a47d-8c48425ef4a7"
+        ],
+        "returned": 30,
+        "species": "Corvus corax",
+        "taxon_key": 2482492
+      },
+      {
+        "end_of_records": true,
+        "match_receipt": {
+          "bytes": 430,
+          "content_type": "application/json",
+          "download_ms": 528.972245999995,
+          "final_url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true",
+          "retrieved_utc": "2026-12-05T09:08:06.544141+00:00",
+          "sha256": "f981989652d64803c3cbfe0a0907ad7532f4ca92410c732aff60d8b08ba95360",
+          "url": "https://api.gbif.org/v1/species/match?name=Corvus+corax&strict=true"
+        },
+        "provider_match_count": 1,
+        "query_profile": "museum_cc0",
+        "receipt": {
+          "bytes": 5823,
+          "content_type": "application/json",
+          "download_ms": 557.5836779999861,
+          "final_url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8",
+          "retrieved_utc": "2026-12-05T09:08:10.535190+00:00",
+          "sha256": "968b63b413f30d4f366bb47c356244c674ee4734cb69024d933161644c56b41e",
+          "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2482492&country=US&year=2020%2C2022&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=30&license=CC0_1_0&license=CC_BY_4_0&datasetKey=36f15a36-6b45-442e-9c31-cd633423aee0&datasetKey=830fd460-f762-11e1-a439-00145eb45e9a&datasetKey=84b018de-f762-11e1-a439-00145eb45e9a&datasetKey=a82d2421-be5a-4779-babc-da0b634a7ba8"
+        },
+        "requested_dataset_keys": [
+          "36f15a36-6b45-442e-9c31-cd633423aee0",
+          "830fd460-f762-11e1-a439-00145eb45e9a",
+          "84b018de-f762-11e1-a439-00145eb45e9a",
+          "a82d2421-be5a-4779-babc-da0b634a7ba8"
+        ],
+        "returned": 1,
+        "species": "Corvus corax",
+        "taxon_key": 2482492
+      }
+    ],
+    "record_license_counts": {
+      "CC-BY-4.0": 45,
+      "CC0-1.0": 29
+    },
+    "returned": 74,
+    "scope_examples": {
+      "status": {
+        "country": "United States of America",
+        "countryCode": "US",
+        "hasGeospatialIssues": null,
+        "has_coordinates": true,
+        "id": "3455494115",
+        "status": "DETECTED",
+        "year": 2022,
+        "year_type": "int"
+      }
+    },
+    "scope_field_failures": {
+      "status": 74
+    },
+    "scope_guard_checks": 8
+  },
+  "reference": "https://gbif.github.io/gbif-api/apidocs/src-html/org/gbif/api/vocabulary/OccurrenceStatus.html",
+  "resolution": "normalize documented aliases only; raw status retained"
+}

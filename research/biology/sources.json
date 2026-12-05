@@ -37,6 +37,17 @@
       "84b018de-f762-11e1-a439-00145eb45e9a",
       "a82d2421-be5a-4779-babc-da0b634a7ba8"
     ],
-    "dataset_policy": "Primary iNaturalist individual licenses; fallback Field Museum, UW Burke, Sam Noble, Carnegie Museum bird collections, CC0 dataset declarations checked live; maximum two searches per species of 30 records each, record-level verification unchanged. Avoid broad eBird-dominated sample and do not assume dataset declaration overrides individual license."
+    "dataset_policy": "Prefer CC0 museum pool (prior live results: 13 mallard and 1 raven); fallback to individual-license iNaturalist if no admitted record for a species. Maximum two searches per species, 30 records per query. Dataset and occurrence license gates unchanged.",
+    "status_policy": {
+      "canonical": "DETECTED",
+      "accepted_alias": "PRESENT",
+      "rejected": [
+        "NOT_DETECTED",
+        "ABSENT",
+        "unknown",
+        "missing"
+      ],
+      "reference": "https://gbif.github.io/gbif-api/apidocs/src-html/org/gbif/api/vocabulary/OccurrenceStatus.html"
+    }
   }
 }

@@ -96,6 +96,11 @@ def pbdb(group,out):
     stats=[{"min_ma":lo,"max_ma":hi,"possible_overlap":sum(overlaps(r["min_ma"],r["max_ma"],lo,hi) for r in rows),"fully_contained":sum(contained(r["min_ma"],r["max_ma"],lo,hi) for r in rows)} for lo,hi in windows]
     dump(out/"records.json",rows)
     return {"source":"pbdb-"+group.lower(),"status":"PASS_EXECUTION","receipt":receipt,"live_license":{"declaration":lic,"url":url,"classification":klass},"query_group":group,"returned":len(records),"admitted":len(rows),"excluded_invalid_age":skipped,"references_present":sum(r["reference_id"] is not None for r in rows),"geographic_cells_present":sum(r["present_day_cell_1deg"] is not None for r in rows),"distinct_accepted_names":len({r["accepted_name"] for r in rows}),"age_checks":sum(r["age_checks"] for r in rows),"youngest_bound_ma":min(r["min_ma"] for r in rows),"oldest_bound_ma":max(r["max_ma"] for r in rows),"interval_windows":stats,"scope":"bounded returned records, not species duration, diversity estimate or complete fossil history"}
+def normalize_status(value):
+    # GBIF OccurrenceStatus.normalize(): deprecated PRESENT/ABSENT are aliases.
+    # The occurrence must be detected; missing or unknown is never inferred.
+    status=str(value or "").strip().upper()
+    return {"PRESENT":"DETECTED","DETECTED":"DETECTED","ABSENT":"NOT_DETECTED","NOT_DETECTED":"NOT_DETECTED"}.get(status)
 def scope_record(r):
     # GBIF JSON and Darwin Core exports can encode country names/codes and
     # numbers differently. Normalize only documented, unambiguous equivalents.
@@ -106,8 +111,8 @@ def scope_record(r):
     countries={"us","united states","united states of america","united_states","united_states_of_america"}
     fields=[str(r[k]).strip().lower() for k in ("countryCode","country") if r.get(k) not in (None,"")]
     if not fields or any(x not in countries for x in fields):reasons.append("country")
-    status=str(r.get("occurrenceStatus") or "").strip().upper()
-    if status!="PRESENT":reasons.append("status")
+    status=normalize_status(r.get("occurrenceStatus"))
+    if status!="DETECTED":reasons.append("status")
     try:cell=cells(r.get("decimalLongitude"),r.get("decimalLatitude"))
     except ValueError:cell=None
     if cell is None:reasons.append("coordinate")
@@ -123,18 +128,22 @@ def scope_guards():
     assert scope_record({**clean,"occurrenceStatus":None})[2]==["status"]
     assert scope_record({**clean,"decimalLatitude":None})[2]==["coordinate"]
     assert scope_record({**clean,"hasGeospatialIssues":True})[2]==["geospatial_issue"]
-    return 8
+    assert scope_record({**clean,"occurrenceStatus":"DETECTED"})[2]==[]
+    assert scope_record({**clean,"occurrenceStatus":"NOT_DETECTED"})[2]==["status"]
+    assert scope_record({**clean,"occurrenceStatus":"unknown"})[2]==["status"]
+    assert normalize_status("ABSENT")==normalize_status("NOT_DETECTED")=="NOT_DETECTED"
+    return 12
 def gbif(out):
     conf=CFG["gbif"];rows=[];seen=set();datasets={};queries=[];excluded=collections.Counter();liccounts=collections.Counter();modes=collections.Counter();guards=license_guards();sg=scope_guards();scope_failures=collections.Counter();scope_examples={};detail_checks=[]
     for species in conf["species"]:
         # Resolve accepted species identity before search, no fuzzy taxon substitution.
         match,mr=fetch("https://api.gbif.org/v1/species/match?"+urllib.parse.urlencode({"name":species,"strict":"true"}))
         key=match.get("usageKey");require(key and match.get("matchType")=="EXACT" and match.get("rank")=="SPECIES","taxon identity unresolved")
-        # Start with publisher-specific pools; fallback to curated CC0 museums.
+        # Prefer the verified public CC0 museum pool, then individual-license fallback.
         # No change to taxon, year, country or occurrence requirements.
-        for profile,dataset_keys in [("individual_licensed",conf["primary_dataset_keys"]),("museum_cc0",conf["fallback_dataset_keys"])]:
+        for profile,dataset_keys in [("museum_cc0",conf["fallback_dataset_keys"]),("individual_licensed",conf["primary_dataset_keys"])]:
             if any(r["species"]==species for r in rows):break
-            params={"taxonKey":key,"country":conf["country"],"year":conf["year"],"hasCoordinate":"true","hasGeospatialIssue":"false","occurrenceStatus":"PRESENT","limit":conf["limit"]}
+            params={"taxonKey":key,"country":conf["country"],"year":conf["year"],"hasCoordinate":"true","hasGeospatialIssue":"false","occurrenceStatus":"DETECTED","limit":conf["limit"]}
             params["license"]=conf["accepted_license_filters"]
             if dataset_keys:params["datasetKey"]=dataset_keys
             d,receipt=fetch(conf["endpoint"]+"?"+urllib.parse.urlencode(params,doseq=True))
@@ -149,6 +158,7 @@ def gbif(out):
                 if lc not in ("CC0-1.0","CC-BY-4.0"):excluded["license_"+lc]+=1;continue
                 dk=r.get("datasetKey")
                 if not dk:excluded["missing_dataset"]+=1;continue
+                if dk not in dataset_keys:excluded["dataset_outside_query"]+=1;continue
                 if dk not in datasets:
                     meta,dr=fetch("https://api.gbif.org/v1/dataset/"+urllib.parse.quote(dk,safe=""))
                     require(meta.get("key")==dk,"dataset identity mismatch")
@@ -187,7 +197,7 @@ def gbif(out):
                     mode=license_decision(lc,m["license"],raw)
                 if mode is None:excluded["unverified_license_disagreement"]+=1;continue
                 modes[mode]+=1
-                rows.append({"source":"GBIF","id":oid,"species":species,"taxon_key":key,"dataset_key":dk,"license":lc,"occurrence_license_raw":r.get("license"),"dataset_license":m["license"],"license_decision":mode,"verbatim_license_raw":raw,"verbatim_receipt":vr,"publisher_key":m["publishing_organization_key"],"year":year,"country_code":"US","occurrence_status":"PRESENT","scope_profile":profile,"basis_of_record":r.get("basisOfRecord"),"taxonomic_status":r.get("taxonomicStatus"),"coordinate_uncertainty_m":unc,"coordinate_precision_deg":number(r.get("coordinatePrecision")),"present_day_cell_1deg":cell,"issues":r.get("issues",[]),"evidence_class":"reported_modern_occurrence","citation_url":"https://www.gbif.org/occurrence/"+oid})
+                rows.append({"source":"GBIF","id":oid,"species":species,"taxon_key":key,"dataset_key":dk,"license":lc,"occurrence_license_raw":r.get("license"),"dataset_license":m["license"],"license_decision":mode,"verbatim_license_raw":raw,"verbatim_receipt":vr,"publisher_key":m["publishing_organization_key"],"year":year,"country_code":"US","occurrence_status":"DETECTED","occurrence_status_raw":r.get("occurrenceStatus"),"scope_profile":profile,"basis_of_record":r.get("basisOfRecord"),"taxonomic_status":r.get("taxonomicStatus"),"coordinate_uncertainty_m":unc,"coordinate_precision_deg":number(r.get("coordinatePrecision")),"present_day_cell_1deg":cell,"issues":r.get("issues",[]),"evidence_class":"reported_modern_occurrence","citation_url":"https://www.gbif.org/occurrence/"+oid})
     diagnostic={"queries":queries,"returned":sum(q["returned"] for q in queries),"admitted_species_counts":dict(collections.Counter(r["species"] for r in rows)),"excluded":dict(excluded),"record_license_counts":dict(liccounts),"admitted_license_decisions":dict(modes),"license_guard_checks":guards,"scope_guard_checks":sg,"scope_field_failures":dict(scope_failures),"scope_examples":scope_examples,"detail_checks":detail_checks,"dataset_licenses":{k:{"raw":v["license_raw"],"classified":v["license"]} for k,v in datasets.items()}}
     dump(out/"diagnostic.json",diagnostic)
     print("GBIF_DIAGNOSTIC "+json.dumps(diagnostic,sort_keys=True),flush=True)
