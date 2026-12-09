@@ -354,6 +354,8 @@ def solve(store,state_id,capability,config,*,limit=None,timeout_ms=None,_clock=t
 
 def exact_math(group,p):
     """Typed arithmetic fixture adapter; exact fractions, no language model."""
+    if group=="geometry" and type(p) is list and len(p)==2 and all(type(v) is list and len(v)==3 for v in p):
+        p=p[0]+p[1]
     check(type(p) is list and all(type(x) is int for x in p),"integer fixture parameters")
     if group=="rational":
         a,b,c,d=p;return str(F(a,b)+F(c,d))
