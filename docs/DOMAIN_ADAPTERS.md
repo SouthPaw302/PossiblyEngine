@@ -17,4 +17,4 @@ POSSIBLY_CATALOGUE_DIR="$PWD/out/catalogues" godot --path navigator
 ```
 On Windows set the corresponding environment variable. Archived data retention is time limited; if artifacts expire, separately authorized re-intake and digest requalification required. Local bundle is trusted input; manifest hash checks are not a signature or OS sandbox. Source-specific terms remain research-only (including HYG attribution/share-alike, separate ODbL, provider product terms, per-object rights); no bulk redistribution clearance. CI publishes compact receipts rather than raw data or licensed catalogue bundles. Step 29 release checks remain.
 
-Status: submitted for verification; Step 29 not initiated.
+Status: VERIFIED run 48258302772, 19 layers and 11451 rows, 247-record audit, five native captures. See docs/evidence/step-28.md. Gaia separately reopened by owner Dec 9; noncommercial research-only layer, not part of the 19-layer baseline.

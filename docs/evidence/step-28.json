@@ -1,0 +1,236 @@
+{
+  "database_audit": {
+    "kinds": {
+      "evidence": 71,
+      "frame": 38,
+      "source": 18,
+      "space": 60,
+      "state": 60
+    },
+    "records": 247
+  },
+  "guard_checks": {
+    "changed_content": 1,
+    "computed_proposals": 3,
+    "coordinate_datums": 2,
+    "missing_and_held_sources": 4,
+    "nulls": 2,
+    "units": 19
+  },
+  "layers": 19,
+  "policy": "bounded archived catalogues, NASA live bounded intake, source-specific rights; no global or physical-world inference claim",
+  "records": [
+    {
+      "key": "hyg",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 1900,
+      "selection_id": "sha256:0317296db5333d41ee22d16b8b4b2958aadea2e03680800f2313763d305e40f4",
+      "sha256": "20940eb46a9eddc7c89e4ad431fa13d4e0dc5a439b2f872fe6c397dcb2029eb9"
+    },
+    {
+      "key": "exoplanets",
+      "null_values": 7,
+      "origin": "empirical",
+      "rows": 128,
+      "selection_id": "sha256:8f4d5b21eb82a57e1bdd487dece8876d417913ec3c67f18d0944588e7bf1946d",
+      "sha256": "5447368308e2c55cf193716e330ba4283322ca151df04a3f90986502d38385b0"
+    },
+    {
+      "key": "srtm",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 1681,
+      "selection_id": "sha256:ced2679b60eb52a6c1edde23d13a2bb5c57a737495e2f75e1e1564042dcee72d",
+      "sha256": "5e4f912d5cb217170a1c1bf4cd6befaf9142a5c432bb90a51d0e1127e7c99392"
+    },
+    {
+      "key": "copernicus",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 1681,
+      "selection_id": "sha256:a61e2790f6941c5920e7e4fe22bdeac844d8f4e4b90c4c8f6f05254c4ed69b9d",
+      "sha256": "3110bc2154eb8150431a26c14dfab5369fb1b945ad0d08d34875e421e9c54acb"
+    },
+    {
+      "key": "osm",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 1,
+      "selection_id": "sha256:8e1dd6982e43849d92213190e8d05b079d70b6c43ab132de2203bdfe8ba81697",
+      "sha256": "0a880d00ced5cf78db7873016d6cd3d53a602d7568abd82192d880da154b2e7b"
+    },
+    {
+      "key": "pdb-1crn",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 327,
+      "selection_id": "sha256:0c3f2830a3d224574f2a66c0ce395141c0fcffc18233f39806db4033206f1631",
+      "sha256": "0113f367d6ca01ae8a898699a09a46dd63b964c99def362e6380856cf8642cc9"
+    },
+    {
+      "key": "pdb-1ubq",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 660,
+      "selection_id": "sha256:74caea52d3d27a5dd7c61ece915df6beb6eb7e569761a6e37a2870368399977c",
+      "sha256": "b8546edf19825577ea17777769bf7e137e2ba43260852ad67371ffe577b7c763"
+    },
+    {
+      "key": "pdb-4hhb-1",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 4096,
+      "selection_id": "sha256:b25761b9e1a3a40066cc622ca7eee633a0eccc610af8a718b39647fe2937f688",
+      "sha256": "a1d465853c4f648511924c443cbb8d151b687bc67ffa9ca3ffd030a02a290d5d"
+    },
+    {
+      "key": "pdb-4hhb-2",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 683,
+      "selection_id": "sha256:746ae9b21bb8c321544eaf610048047824bcb685a77c7f18cb62007d90b1cd47",
+      "sha256": "055e2c0ada12d5199d1452d790518135698e3bf5bdc3186b59dd1270820cafa7"
+    },
+    {
+      "key": "pubchem-702",
+      "null_values": 0,
+      "origin": "computed",
+      "rows": 9,
+      "selection_id": "sha256:a8cc1bfc7dd997ee582047c7e8ddfa4c4030989493d0253c0353005b12ba6a62",
+      "sha256": "2ef9835122bc9569029158997d9ffdccdea3738404f59406430eee2a29c16c2b"
+    },
+    {
+      "key": "pubchem-2244",
+      "null_values": 0,
+      "origin": "computed",
+      "rows": 21,
+      "selection_id": "sha256:94687be6744ef6eff8762493454516b823d778164b2ff87e8b27d3c404fbf5a4",
+      "sha256": "4e068aabd4436dc0cfa2fc4a119b42363221fece0eb19165a6f11d57c6670ba4"
+    },
+    {
+      "key": "pubchem-2519",
+      "null_values": 0,
+      "origin": "computed",
+      "rows": 24,
+      "selection_id": "sha256:27993f86e7a415fb1af23290d916149b07aabc828d3ffb7e4daab81442095143",
+      "sha256": "47d97c419012232cb136cf27b24ce3af94f0a1915abf50906789eb95ac6f6a6a"
+    },
+    {
+      "key": "pbdb-cetacea",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 100,
+      "selection_id": "sha256:1e176cf5d2cd82f9fcfd270843d4f7a6965137853b858663fef7440ca576c2c3",
+      "sha256": "d70fe2dbb3ebd2c988c26a4af7cd6815828f5a42c1ce85d995ad32067f34752c"
+    },
+    {
+      "key": "pbdb-trilobita",
+      "null_values": 0,
+      "origin": "empirical",
+      "rows": 100,
+      "selection_id": "sha256:df1c5b13e386ba250296edcc99278603999c1207f6507ec7a1a8d51f7615eec3",
+      "sha256": "79fca1ebe2cfd4cb487c9826b7bb64c3492ea89a3830f20556c3d61a4b3e1533"
+    },
+    {
+      "key": "gbif",
+      "null_values": 2,
+      "origin": "empirical",
+      "rows": 14,
+      "selection_id": "sha256:52d796d9799b73a5165b23f59fcc1f371834f3dd1569d54545598e573703fc31",
+      "sha256": "838a98888bc39ce2db1d19f9399eaa4c1f4618a68d6673f5f8ce4d67e7158a8a"
+    },
+    {
+      "key": "coco",
+      "null_values": 0,
+      "origin": "authored",
+      "rows": 12,
+      "selection_id": "sha256:5791e532f7a5c18d19da1d2a8c410fc7d581565667b56b924c9e5028bfaaaf61",
+      "sha256": "44b6975f920a776c839e941d56ace4f1bda62dd385dac10064f1d3dd2a02e69e"
+    },
+    {
+      "key": "mesh-c158361c7f80",
+      "null_values": 0,
+      "origin": "authored",
+      "rows": 1,
+      "selection_id": "sha256:6a71555ac4e5249c8dbc70647d30ef28a9ddbd4f65c4bb6b4da60bf25b7a0461",
+      "sha256": "e298628b11ccdb08963b5ad5859ff71977758b3cc2f99ca91a7526ef90128611"
+    },
+    {
+      "key": "mesh-e82736ff838a",
+      "null_values": 0,
+      "origin": "authored",
+      "rows": 1,
+      "selection_id": "sha256:7b0682d11dc43af1c9c07420547bd6fb062924bb261697d369e1fa0fb637ffcb",
+      "sha256": "f2c631fd5473a81eff89d345cc5473dc0e43ee6c3ed90fb7e0a3ebcb6e4133ab"
+    },
+    {
+      "key": "worlds",
+      "null_values": 0,
+      "origin": "synthetic",
+      "rows": 12,
+      "selection_id": "sha256:b98c0422384b400fca16b1f170adfb7078528a6670d111fa11b3fda33de2d5a8",
+      "sha256": "425a8147cab98b4119b489a46cb0d68e1ae5ddea0e573fabb0e767e19a187f88"
+    }
+  ],
+  "rows": 11451,
+  "status": "PASS_DOMAIN_ADAPTERS",
+  "native": {
+    "audit": {
+      "kinds": {
+        "evidence": 8,
+        "frame": 4,
+        "source": 4,
+        "space": 4,
+        "state": 7
+      },
+      "records": 27
+    },
+    "captures": [
+      {
+        "height": 900,
+        "name": "terrain",
+        "sha256": "6095497faa58402c31e7b0fdfe527cdd528e280c94711bf0ed134d693eab6e7a",
+        "width": 1440
+      },
+      {
+        "height": 900,
+        "name": "contradiction",
+        "sha256": "f347ac8f93717f46bdd7e6d04a210e37d6f337769a3d5a4321f55ea748ab9a34",
+        "width": 1440
+      },
+      {
+        "height": 900,
+        "name": "stellar",
+        "sha256": "3fedbe5ff3b66b00f270b2af15be97b0354a3673bd112473b2283078dce27770",
+        "width": 1440
+      },
+      {
+        "height": 900,
+        "name": "unique",
+        "sha256": "ed4c527e590e3bc42c317b1648554aafecc9eed77741513deec64e3850edc5e6",
+        "width": 1440
+      },
+      {
+        "height": 900,
+        "name": "hyg",
+        "sha256": "04e8f8821067ab91fd3b6515f0c6e25e095418b3b33f5751416aaed3a8321743",
+        "width": 1440
+      }
+    ],
+    "interaction": {
+      "errors": [],
+      "final_state": "sha256:da6f44c4c7fe8baea65df5b79e4a45cdf714cfdf0cc1e210e5b8983d27a0fb71",
+      "screenshots": 4,
+      "status": "PASS_NATIVE_NAVIGATOR",
+      "terrain_child": "sha256:da6f44c4c7fe8baea65df5b79e4a45cdf714cfdf0cc1e210e5b8983d27a0fb71",
+      "terrain_root": "sha256:e1b439c6f9b58eadd437eb9d286eef5d63fb82b49806fb970543b45e3d6dffa2"
+    },
+    "status": "PASS_ADAPTER_NATIVE"
+  },
+  "run_id": 48258302772,
+  "commit": "ad7bd46ab036b4cbcb2288831508c5ab1f510f1e",
+  "artifact_id": 16262615042,
+  "artifact_zip_sha256": "577ce7a393ba39a820426c2b350705f016d5a4d047e77ed70312e7867fcb032d",
+  "native_regression_run": 48258302852
+}

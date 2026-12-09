@@ -10,6 +10,7 @@ Constraint-driven navigation of mathematical possibility spaces. Research Steps 
 - [State and evidence contract](docs/STATE_EVIDENCE.md) (Step 25 verified)
 - [Solver API](docs/SOLVER_API.md) (Step 26 verified)
 - [Native Virtual Navigator](docs/NAVIGATOR.md) (Step 27 verified)
-- [Scientific domain adapters](docs/DOMAIN_ADAPTERS.md) (Step 28, verification pending)
+- [Scientific domain adapters](docs/DOMAIN_ADAPTERS.md) (Step 28 verified; Gaia extension submitted)
+- [Local release candidate](docs/RELEASE_CANDIDATE.md) (Step 29 submitted)
 
-Reproduce individual experiments using their pinned workflow profiles, not a single combined environment. Do not restart Gaia automatically. No private assets, bundled model weights or third-party source code copied here. No project license selected. Steps 25–29 require explicit direction after research review.
+Reproduce individual experiments using their pinned workflow profiles, not a single combined environment. Owner reopened bounded Gaia intake Dec 9; no bulk intake. No private assets, bundled model weights or third-party source code copied here. No project license selected. Steps 25–29 require explicit direction after research review.

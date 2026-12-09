@@ -496,6 +496,19 @@ func _self_test() -> void:
 			_require(packet["state_id"] == catalogue_state,"catalogue camera state")
 		domain_picker.select(0)
 		domain_picker.item_selected.emit(0)
+	for gaia_key in ["catalogue-gaia-dr3","catalogue-gaia-dr4"]:
+		if domain_keys.has(gaia_key):
+			var gi = domain_keys.find(gaia_key)
+			domain_picker.select(gi)
+			domain_picker.item_selected.emit(gi)
+			_require(packet.get("domain") == gaia_key and candidates.item_count > 0,"Gaia catalogue integration "+gaia_key)
+			if packet.get("domain") == gaia_key:
+				await _capture(gaia_key)
+				var gs = str(packet["state_id"])
+				angle.value = 145
+				_require(packet["state_id"] == gs,"Gaia camera state")
+			domain_picker.select(0)
+			domain_picker.item_selected.emit(0)
 	var file = FileAccess.open(test_dir.path_join("interaction.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify({"status":"PASS_NATIVE_NAVIGATOR" if test_errors.is_empty() else "FAIL","errors":test_errors,"terrain_root":root_id,"terrain_child":first_id,"final_state":packet["state_id"],"screenshots":4}))
 	file.close()

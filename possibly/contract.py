@@ -22,7 +22,7 @@ DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*[1-9])?\Z")
 UNITS = {
     "1": "dimensionless", "arbitrary": "synthetic", "voxel": "grid",
     "pixel": "raster", "m": "length", "km": "length", "pc": "length",
-    "AU": "length", "angstrom": "length", "deg": "angle", "rad": "angle",
+    "AU": "length", "angstrom": "length", "deg": "angle", "rad": "angle", "mas": "angle", "mas/yr": "angular_velocity",
     "s": "time", "day": "time", "yr": "time", "Ma": "time",
     "K": "temperature", "kg": "mass", "u": "mass", "m/s": "velocity",
     "km/s": "velocity", "mag": "magnitude", "count": "count",

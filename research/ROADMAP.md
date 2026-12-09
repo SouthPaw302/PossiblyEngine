@@ -10,7 +10,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 6 | Dependencies and licenses | VERIFIED scoped audit: 7 isolated Python environments, 10 upstream and 10 converted model revisions, 4 patched profiles replayed with zero reported advisories; source-term policy and unresolved distribution holds documented. No blanket redistribution clearance. |
 | 7 | CPU and distributed computing | VERIFIED: serial/local replay; 21/21 distributed jobs, aggregate counts and checksums agree. |
 | 8 | Mathematical solver architectures | VERIFIED synthetic baseline: exact algebra, numerical least squares, posterior grid, Z3 unique/ambiguous/unsatisfiable cases. |
-| 9 | Gaia data and Gaia Sky interchange | DEFERRED further work by owner. Bounded DR3 (4 rows), DR4 (14 rows), and VOTable export passed; live Gaia Sky runtime not verified. |
+| 9 | Gaia data and Gaia Sky interchange | REOPENED by owner on Dec 9; earlier bounded DR3 (4 rows), DR4 (14 rows), and VOTable export passed; new live intake and native navigator verification submitted; live Gaia Sky runtime not verified. |
 | 10 | HYG stellar catalogue | VERIFIED bounded experiment: 119626 source rows, 109400 usable positions, 1900 within 20 pc, 224 of these magnitude <=6; run 47422269811. |
 | 11 | NASA exoplanet catalogue | VERIFIED bounded experiment: 128 planet records, 74 hosts, 121 semi-major axes available; run 47422269811. |
 | 12 | Native Godot rendering | VERIFIED: synthetic headless state consumer and real HYG catalogue graphical capture (1900 markers, 960x540, nonblank check); run 47422269811. Interactive UI not built. |
@@ -33,7 +33,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 25 | State and evidence contract — VERIFIED run 48249668042; 96 tests across two Python versions, byte-identical state/records, independent 26-record audit |
 | 26 | Exact and probabilistic solver API — VERIFIED run 48253171965; 80 tests, 24 math subcases, 30 world and 24 visual replays, 141-record audit |
 | 27 | Virtual Navigator interface — VERIFIED run 48255132502; 6 bridge tests, native interactions, four 1440x900 captures, 15-record audit |
-| 28 | Domain adapters — submitted for bounded scientific catalogue and native verification |
-| 29 | Validation and deployment |
+| 28 | Domain adapters — VERIFIED run 48258302772, 19 layers, 11451 catalogue rows, 247-record audit, five native captures; Gaia extension separately submitted |
+| 29 | Validation and deployment — local source release candidate submitted; public release remains gated |
 
-Steps 7 and 8 already verified; Step 9 deferred. Research tranche closed: 23/24 verified within scope, Step 9 deferred by owner. Steps 25–27 verified; Step 28 submitted for verification; Step 29 not initiated. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Research baseline 23/24 verified and Gaia deferred at Step 24; owner reopened Gaia Dec 9. Steps 25–28 verified; Step 29 release candidate verification submitted separately. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Only the owner-authorized bounded Gaia re-intake is reopened; no automatic bulk intake.
