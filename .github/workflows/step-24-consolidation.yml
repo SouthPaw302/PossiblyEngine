@@ -1,0 +1,26 @@
+name: Step 24 research consolidation audit
+on:
+  push:
+    branches: [main]
+    paths: ['research/consolidation/index.json','research/consolidation/ARCHITECTURE.md','research/consolidation/audit.py','.github/workflows/step-24-consolidation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python research/consolidation/audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: consolidation-audit
+          path: research/consolidation/audit-result.json
+          retention-days: 7

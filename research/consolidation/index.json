@@ -1,0 +1,579 @@
+{
+  "schema": "possibly.research-consolidation.v1",
+  "baseline_commit": "72e1a9f67b517a9d4683a69bdc6cee24c6b1b93b",
+  "scope": "Steps 1–23 at pinned baseline; historical receipt recheck via GitHub API, not new experiment execution or exhaustive run history. Steps 1 and 4 rely on repository inventory records.",
+  "runs": [
+    {
+      "id": 47427926059,
+      "head_sha": "fa0a753c1071ad48670daac1829b46233e877557",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47428414377,
+      "head_sha": "faa3f365d85868153f509edcd2964b112fbc2d84",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47482004023,
+      "head_sha": "e161e2aaf3ee87b9b8fa192d095a210b1a3804a3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47482361234,
+      "head_sha": "240af77dbc8faf97e3473b96fbfdda39dbac94b6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47482474635,
+      "head_sha": "52cf8f3743c5fb044cb5512e181532dba3e1794c",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47279600752,
+      "head_sha": "9b566e722b1c7df161b5422082465172773da526",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420283012,
+      "head_sha": "5a56b1a2c8bb744b06cf5dfb23470e9d5360b288",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 47421241964,
+      "head_sha": "50b82b1dc29fc00e01ca64d6aaf6619ac4e12f1b",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47421241957,
+      "head_sha": "50b82b1dc29fc00e01ca64d6aaf6619ac4e12f1b",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 47422269811,
+      "head_sha": "196eb309df14632cbf1827d388b084770d5f980f",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47483523630,
+      "head_sha": "fc56ef46524cb5695da008170b9c10332e3f5b82",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420587849,
+      "head_sha": "353b756d90ac1f52f210f0b0e9b0efeb7b1fbde1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47485619155,
+      "head_sha": "2e548cd031cfba3f28a79d631fa977a5c153fda2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47486088461,
+      "head_sha": "a346e6f7e45eb3b400ba3d4688fc48d45c8b688f",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47486964460,
+      "head_sha": "1bd25f44eaed1420f3448540ddaed2ae60e973d4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47488072827,
+      "head_sha": "b0b6c2af641c12654983fde96ea65764562aa798",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47488654050,
+      "head_sha": "842b76af030f57409b0f5d26b42a3ac39016d051",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47489056557,
+      "head_sha": "7d414ee5eeeba52533a553a7eb2d513e5dc97a92",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47491374858,
+      "head_sha": "096a947b73508d6993e426f05cf9f0f33e54c846",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47502849207,
+      "head_sha": "c1ee3f791983cea2efc1e3bc492737d3a9fef70c",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47503531036,
+      "head_sha": "02e4a42580cb73a330cf7eeacb02ab2383715c1c",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47507520145,
+      "head_sha": "300f20f913c6fe5bee4313dc0682ec33b1416bae",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/INVENTORY.md",
+          "git_blob_sha1": "41512fdf76c99c8edd933bba5f51aa60fe96d3e0"
+        }
+      ],
+      "run_ids": [],
+      "limits": "inventory scope; not every repository module inspected"
+    },
+    {
+      "step": 2,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/reuse/registry.json",
+          "git_blob_sha1": "61e044572c0241b86668264f1aa12a0847d6aca9"
+        },
+        {
+          "path": "research/reuse/EVIDENCE.md",
+          "git_blob_sha1": "0402003fb2e61d121dde01ad2686fcf4ac2ca502"
+        }
+      ],
+      "run_ids": [
+        47427926059
+      ],
+      "limits": "portability probes; no integrated service"
+    },
+    {
+      "step": 3,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/models/registry.json",
+          "git_blob_sha1": "1ac69f36ced8dbe76fa3696ce2eb7de6eb5c65f9"
+        },
+        {
+          "path": "research/models/STEP-3-EVIDENCE.md",
+          "git_blob_sha1": "347f95ac5a43720b07d9a67140ea23409f7dcd01"
+        }
+      ],
+      "run_ids": [
+        47428414377
+      ],
+      "limits": "lock metadata, not all weights executed"
+    },
+    {
+      "step": 4,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/drive/inventory-summary.json",
+          "git_blob_sha1": "68a9270fe7b95c233fb7042c7e0df9cf25ebbd2e"
+        },
+        {
+          "path": "research/drive/README.md",
+          "git_blob_sha1": "2141bd14c671c8ed88f5608200d98e7f2861826a"
+        }
+      ],
+      "run_ids": [],
+      "limits": "recorded inventory and sampled checks; no fresh Drive traversal"
+    },
+    {
+      "step": 5,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/external/README.md",
+          "git_blob_sha1": "38dc336d11f1806e507d8b41a1039f43a5794727"
+        },
+        {
+          "path": "research/external/results.json",
+          "git_blob_sha1": "a3c8e9f0eb82649f7caa9b7fe9ede3dbeb371095"
+        }
+      ],
+      "run_ids": [
+        47482004023
+      ],
+      "limits": "bounded comparisons"
+    },
+    {
+      "step": 6,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/licenses/README.md",
+          "git_blob_sha1": "9dc38fbf0a3900cb9da6c2f6f560fb1e4f998015"
+        },
+        {
+          "path": "research/licenses/profiles.json",
+          "git_blob_sha1": "ef42cb83e9c42355c0a04af74e0f2cfcc05aa5f8"
+        },
+        {
+          "path": "research/licenses/evidence.json",
+          "git_blob_sha1": "91a5029e28f54834dd114bc0864e5c8e9c5e0680"
+        },
+        {
+          "path": "research/licenses/source-terms.json",
+          "git_blob_sha1": "feb854f6e5db9eba904bc65b4d0e1895ff930d90"
+        }
+      ],
+      "run_ids": [
+        47482361234,
+        47482474635
+      ],
+      "limits": "research profiles; no current release clearance"
+    },
+    {
+      "step": 7,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/evidence/README.md",
+          "git_blob_sha1": "2257f419294e8e56e1b62465fdb8fb4053bb51ae"
+        },
+        {
+          "path": "research/evidence/ci-replay-2026-12-04.md",
+          "git_blob_sha1": "dd1bf05dbd51a90b4c25e062dadc6bb6a98825ba"
+        }
+      ],
+      "run_ids": [
+        47279600752
+      ],
+      "limits": "21 actual jobs; no workflow-level speedup"
+    },
+    {
+      "step": 8,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/experiments/integration.py",
+          "git_blob_sha1": "e6d542f29654a59e0d10d96e5fc693b57f523e83"
+        },
+        {
+          "path": "research/experiments/exact_solver.py",
+          "git_blob_sha1": "dbb149655a4d86c6af5c564970a8ed9bc76ec8dd"
+        },
+        {
+          "path": "research/evidence/alternate-archives-and-solver.md",
+          "git_blob_sha1": "7a922aef9874b786491b4a6152131d7cc136aa67"
+        }
+      ],
+      "run_ids": [
+        47421241964
+      ],
+      "limits": "finite exact and numerical synthetic tests"
+    },
+    {
+      "step": 9,
+      "status": "deferred",
+      "evidence": [
+        {
+          "path": "research/evidence/alternate-archives-and-solver.md",
+          "git_blob_sha1": "7a922aef9874b786491b4a6152131d7cc136aa67"
+        },
+        {
+          "path": "research/evidence/model-and-gaia-2026-12-04.md",
+          "git_blob_sha1": "31ca6f104b8bb2e829470c627e803d15c4b582cd"
+        }
+      ],
+      "run_ids": [
+        47420283012,
+        47421241957
+      ],
+      "limits": "owner deferred; failed aggregate runs, some job-level evidence; no live Gaia Sky"
+    },
+    {
+      "step": 10,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/datasets/hyg_intake.py",
+          "git_blob_sha1": "5209a56ddd074c5d03358f3cb8e983d64c2ad9aa"
+        },
+        {
+          "path": "research/datasets/README.md",
+          "git_blob_sha1": "3424537466c6b4d898fc216d49b213d2daf7a7fa"
+        }
+      ],
+      "run_ids": [
+        47422269811
+      ],
+      "limits": "bounded HYG catalogue"
+    },
+    {
+      "step": 11,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/datasets/exoplanet_intake.py",
+          "git_blob_sha1": "3e93b313a6138d256d9cfac9fea69c2ba445eebc"
+        },
+        {
+          "path": "research/datasets/README.md",
+          "git_blob_sha1": "3424537466c6b4d898fc216d49b213d2daf7a7fa"
+        }
+      ],
+      "run_ids": [
+        47422269811
+      ],
+      "limits": "bounded composite catalogue"
+    },
+    {
+      "step": 12,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/godot/hyg_render.gd",
+          "git_blob_sha1": "566818dc6a05c9951f238ae0bedfaebf6afd93cf"
+        },
+        {
+          "path": "research/godot/state_smoke.gd",
+          "git_blob_sha1": "fede7906f58cedbdd3de563242d195e4fe0b6ea1"
+        },
+        {
+          "path": "research/datasets/README.md",
+          "git_blob_sha1": "3424537466c6b4d898fc216d49b213d2daf7a7fa"
+        }
+      ],
+      "run_ids": [
+        47422269811
+      ],
+      "limits": "native graphical capture; interactive UI absent"
+    },
+    {
+      "step": 13,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/cinematic/EVIDENCE.md",
+          "git_blob_sha1": "c450120d7f96f161f2a45cd1357e45c51997c256"
+        },
+        {
+          "path": "research/cinematic/bridge.py",
+          "git_blob_sha1": "b6673178c1fcea9eb66c2bf0ba42cd2f2ea3facf"
+        }
+      ],
+      "run_ids": [
+        47483523630
+      ],
+      "limits": "bounded native bridge; not director approval"
+    },
+    {
+      "step": 14,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/evidence/model-and-gaia-2026-12-04.md",
+          "git_blob_sha1": "31ca6f104b8bb2e829470c627e803d15c4b582cd"
+        },
+        {
+          "path": "research/models/benchmark_minilm.py",
+          "git_blob_sha1": "645d27e73c0083bef5242b6a118f5d7501ed8e3a"
+        }
+      ],
+      "run_ids": [
+        47420587849
+      ],
+      "limits": "one ranking smoke"
+    },
+    {
+      "step": 15,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/visual/EVIDENCE.md",
+          "git_blob_sha1": "b3e0e992a8683d72f2ecd489fca5e0139d62815a"
+        },
+        {
+          "path": "research/visual/results.json",
+          "git_blob_sha1": "1ffb75f24acf37e93a4bfca43f8e56b9db2c6a23"
+        }
+      ],
+      "run_ids": [
+        47485619155
+      ],
+      "limits": "synthetic image retrieval"
+    },
+    {
+      "step": 16,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/math/EVIDENCE.md",
+          "git_blob_sha1": "478848c8eb88d16df4014d8afdf39afb7bc8ab53"
+        },
+        {
+          "path": "research/math/results-512.json",
+          "git_blob_sha1": "c694d4529b0e8d3c767bdf49809e1b9356d297db"
+        },
+        {
+          "path": "research/math/baseline-80.json",
+          "git_blob_sha1": "74a5b4a87a96240f3e1b6a2e0ed4d40301b22c7a"
+        }
+      ],
+      "run_ids": [
+        47486088461,
+        47486964460
+      ],
+      "limits": "strict output differs from manual review"
+    },
+    {
+      "step": 17,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/generation/EVIDENCE.md",
+          "git_blob_sha1": "0d76bbf8e73acb46fc3651ef957a8a3cba811afa"
+        },
+        {
+          "path": "research/generation/results.json",
+          "git_blob_sha1": "56dfb8a40b0e338b3436e5f77ddfed3cdb9d5557"
+        }
+      ],
+      "run_ids": [
+        47488072827
+      ],
+      "limits": "guided generation not exact admissibility"
+    },
+    {
+      "step": 18,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/navigation/EVIDENCE.md",
+          "git_blob_sha1": "6a182ac1e4c3ddd83d54f237a6aba8f800fb2a57"
+        },
+        {
+          "path": "research/navigation/results.json",
+          "git_blob_sha1": "b44415417cebf1cd20015436bfae85747bc1e9db"
+        }
+      ],
+      "run_ids": [
+        47488654050
+      ],
+      "limits": "finite grammar; approximate coverage risk"
+    },
+    {
+      "step": 19,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/earth/EVIDENCE.md",
+          "git_blob_sha1": "017f203afe4c55867c46e3ceb6bb4dfd8982ad4b"
+        },
+        {
+          "path": "research/earth/results.json",
+          "git_blob_sha1": "805912a6717d4c3556a947abc25b4c8f0bb61c78"
+        }
+      ],
+      "run_ids": [
+        47489056557
+      ],
+      "limits": "unfused elevation vertical datums"
+    },
+    {
+      "step": 20,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/molecular/EVIDENCE.md",
+          "git_blob_sha1": "2c1a7549de7505c0da84baffef9d63ed7cb9334a"
+        },
+        {
+          "path": "research/molecular/results.json",
+          "git_blob_sha1": "5883ba746943831ece016f083033430b8ea76276"
+        }
+      ],
+      "run_ids": [
+        47491374858
+      ],
+      "limits": "deposited structures vs computed conformers"
+    },
+    {
+      "step": 21,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/biology/EVIDENCE.md",
+          "git_blob_sha1": "fb7b8df769fed4036530087250ee3c04edc6bdc7"
+        },
+        {
+          "path": "research/biology/results.json",
+          "git_blob_sha1": "72ae68da5832c5cd2dd47a0559a186908ee6e7d5"
+        }
+      ],
+      "run_ids": [
+        47502849207
+      ],
+      "limits": "occurrences not evolution; mixed license fallback fixture only"
+    },
+    {
+      "step": 22,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/reconstruction/EVIDENCE.md",
+          "git_blob_sha1": "5bcb5f471f44fef21c043dec6871c2596664c30b"
+        },
+        {
+          "path": "research/reconstruction/results.json",
+          "git_blob_sha1": "10c36683060a8468cf09f550a996d6c37c096fab"
+        }
+      ],
+      "run_ids": [
+        47503531036
+      ],
+      "limits": "ShapeNet access hold; box-like mesh sample"
+    },
+    {
+      "step": 23,
+      "status": "verified_bounded",
+      "evidence": [
+        {
+          "path": "research/worlds/EVIDENCE.md",
+          "git_blob_sha1": "bba50e506ca61c227362c860930b2e6749fc678a"
+        },
+        {
+          "path": "research/worlds/results.json",
+          "git_blob_sha1": "d0d3f281e252311d86750d197d61ceae6f266933"
+        }
+      ],
+      "run_ids": [
+        47507520145
+      ],
+      "limits": "finite synthetic worlds and linear wave"
+    }
+  ],
+  "holds": [
+    "Gaia deferred by owner",
+    "ShapeNet manual gate and noncommercial terms",
+    "all weight redistribution held",
+    "source-specific data licensing and attribution",
+    "release-specific dependency/security/notice audit",
+    "no project license selected",
+    "no unrestricted inverse reconstruction or general physics claim"
+  ]
+}
