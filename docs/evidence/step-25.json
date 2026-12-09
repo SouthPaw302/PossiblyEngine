@@ -1,0 +1,84 @@
+{
+  "byte_identical_records": true,
+  "byte_identical_state": true,
+  "independent_replay": {
+    "kinds": {
+      "evidence": 22,
+      "frame": 1,
+      "source": 1,
+      "space": 1,
+      "state": 1
+    },
+    "records": 26
+  },
+  "receipts": [
+    {
+      "elapsed_ms": 367.49859599999013,
+      "errors": 0,
+      "failures": 0,
+      "migration_record_ids_sha256": "dde80ba68706966774a6afc6bc721785784278a994728ef91c8a9db188f2052d",
+      "migration_records": 26,
+      "migration_state_id": "sha256:052167c8f74b21c5219d15463c258622499aad7e213a8666bcc9766452a1a99e",
+      "policy": "offline reference contract, not scientific certification or adversarial local filesystem security",
+      "python": "3.12.16",
+      "skips": 0,
+      "sqlite": "3.45.1",
+      "status": "PASS_STATE_EVIDENCE_CONTRACT",
+      "store_audit": {
+        "kinds": {
+          "evidence": 22,
+          "frame": 1,
+          "source": 1,
+          "space": 1,
+          "state": 1
+        },
+        "records": 26
+      },
+      "tests": 48
+    },
+    {
+      "elapsed_ms": 1148.0898780000005,
+      "errors": 0,
+      "failures": 0,
+      "migration_record_ids_sha256": "dde80ba68706966774a6afc6bc721785784278a994728ef91c8a9db188f2052d",
+      "migration_records": 26,
+      "migration_state_id": "sha256:052167c8f74b21c5219d15463c258622499aad7e213a8666bcc9766452a1a99e",
+      "policy": "offline reference contract, not scientific certification or adversarial local filesystem security",
+      "python": "3.13.18",
+      "skips": 0,
+      "sqlite": "3.45.1",
+      "status": "PASS_STATE_EVIDENCE_CONTRACT",
+      "store_audit": {
+        "kinds": {
+          "evidence": 22,
+          "frame": 1,
+          "source": 1,
+          "space": 1,
+          "state": 1
+        },
+        "records": 26
+      },
+      "tests": 48
+    }
+  ],
+  "records_sha256": "d24431618359a2e5c3635c413feb8ef46c0d7aa20e87b38414d840f681055f4c",
+  "state_id": "sha256:052167c8f74b21c5219d15463c258622499aad7e213a8666bcc9766452a1a99e",
+  "status": "PASS_CONTRACT_CROSS_VERSION",
+  "run_id": 48249668042,
+  "commit": "0dbe858839f828ba20f7a5f751c2d859413f08fa",
+  "artifact_ids": [
+    {
+      "id": 16258715240,
+      "name": "contract-3.12"
+    },
+    {
+      "id": 16258690384,
+      "name": "contract-comparison"
+    },
+    {
+      "id": 16258387599,
+      "name": "contract-3.13"
+    }
+  ],
+  "comparison_artifact_sha256": "2fb51d4aed6b53be8000b1820cfa1612d073680aa97014faac8e55d3c00ea824"
+}

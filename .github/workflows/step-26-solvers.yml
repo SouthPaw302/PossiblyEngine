@@ -1,0 +1,31 @@
+name: Step 26 exact and probabilistic solver API
+on:
+  push:
+    branches: [main]
+    paths: ['possibly/solver.py','tests/test_solver.py','tools/verify_solver.py','.github/workflows/step-26-solvers.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  solver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==1.26.4 scipy==1.15.3 Pillow==13.0.0
+          python -m pip check
+      - run: python -m tools.verify_solver
+      - uses: actions/upload-artifact@v4
+        with:
+          name: solver-api
+          path: out/solver/
+          retention-days: 7

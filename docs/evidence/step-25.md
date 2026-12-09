@@ -1,0 +1,3 @@
+# Step 25 verified
+
+[Run 48249668042](https://github.com/SouthPaw302/PossiblyEngine/actions/runs/48249668042), all three jobs passed. 48 tests each on Python 3.12.16 and 3.13.18 (96 executions), no failures or skips. Canonical migrated state and record arrays byte-identical; independent SQLite replay audited 26 records (22 evidence, source, frame, space, state). State ID `sha256:052167c8f74b21c5219d15463c258622499aad7e213a8666bcc9766452a1a99e`. Comparison ZIP SHA-256 `2fb51d4aed6b53be8000b1820cfa1612d073680aa97014faac8e55d3c00ea824`. Full receipt in step-25.json. Structural contract only; no scientific certification, adversarial filesystem protection, or deployment.

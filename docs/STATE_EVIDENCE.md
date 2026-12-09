@@ -27,4 +27,4 @@ Explicit migration from the historical `research/experiments/integration.py` syn
 
 Run from root: `python -m tools.verify_contract`. CI uses two Python versions, runs 48 tests each, compares byte-identical migration artifacts and independently replays them. Expected behavior: canonical roundtrip, duplicates/nonfinite/invalid frame/unit/license/digest rejection, null versus zero, source origin and inference lineage guards, contradiction retention, branching/history, transaction rollback, idempotence, render isolation, tamper detection, version and legacy migration. No general scientific truth, full cross-language, database threat model or production performance claim.
 
-Status: submitted for live runner verification. Step 26 not initiated.
+Status: VERIFIED run 48249668042, 96 tests across two Python versions and independent 26-record replay. See docs/evidence/step-25.md. Step 26 implements the separate solver API.
