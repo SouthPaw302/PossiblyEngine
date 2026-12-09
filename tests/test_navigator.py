@@ -1,4 +1,7 @@
 import tempfile
+import subprocess
+import sys
+import json
 import unittest
 from pathlib import Path
 from possibly import Store, ContractError
@@ -53,4 +56,11 @@ class NavigatorTests(unittest.TestCase):
         a=snapshot(self.store,"terrain")
         with self.assertRaises(ContractError):snapshot(self.store,"stellar",a["state_id"])
         self.assertEqual(self.store.audit()["kinds"]["state"],2)
+    def test_absolute_bridge_from_unrelated_directory(self):
+        bridge=Path(__file__).resolve().parents[1]/"tools"/"navigator_bridge.py"
+        result=subprocess.run([sys.executable,str(bridge),"--db",str(Path(self.tmp.name)/"external.sqlite"),"--domain","terrain"],cwd=self.tmp.name,capture_output=True,text=True,timeout=30,check=True)
+        self.assertEqual(result.stderr,"")
+        packet=json.loads(result.stdout)
+        self.assertEqual(packet["schema"],"possibly.navigator.v1")
+        self.assertEqual(packet["solver"]["admitted_count"],64)
 if __name__=="__main__":unittest.main()

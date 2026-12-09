@@ -240,16 +240,20 @@ func _build() -> void:
 	_camera()
 
 func _request(extra: PackedStringArray) -> Dictionary:
-	var args = PackedStringArray(["-m","possibly.navigator","--db",db_path,"--domain",domain])
+	var bridge = ProjectSettings.globalize_path("res://../tools/navigator_bridge.py").simplify_path()
+	var args = PackedStringArray([bridge,"--db",db_path,"--domain",domain])
 	args.append_array(extra)
 	var output: Array = []
-	var code = OS.execute(python,args,output,false)
+	var code = OS.execute(python,args,output,true)
 	var raw = "" if output.is_empty() else str(output[0])
-	var parsed = JSON.parse_string(raw)
+	var parser = JSON.new()
+	var parsed: Variant = null
+	if not raw.strip_edges().is_empty() and parser.parse(raw) == OK: parsed = parser.data
 	if code != 0 or not parsed is Dictionary or parsed.get("schema") != "possibly.navigator.v1" or parsed.has("error"):
 		status.text = "REQUEST ERROR"
 		var message = str(parsed.get("error","Bridge did not return a valid response")) if parsed is Dictionary else "Bridge unavailable"
 		details.text = message
+		push_error("Navigator bridge exit "+str(code)+"; entry "+bridge+"; response "+raw.left(1200))
 		return {}
 	return parsed
 

@@ -2,7 +2,7 @@ name: Step 27 native Virtual Navigator
 on:
   push:
     branches: [main]
-    paths: ['navigator/**','possibly/navigator.py','tests/test_navigator.py','tools/verify_navigator.py','.github/workflows/step-27-navigator.yml']
+    paths: ['navigator/**','possibly/navigator.py','tests/test_navigator.py','tools/verify_navigator.py','tools/navigator_bridge.py','.github/workflows/step-27-navigator.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -o pipefail
           export POSSIBLY_PYTHON="$(command -v python)"
-          xvfb-run -a -s '-screen 0 1600x1000x24' "$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64" --path "$PWD/navigator" --rendering-method gl_compatibility --resolution 1440x900 --quit-after 1800 -- --db "$PWD/out/navigator/navigator.sqlite" --self-test "$PWD/out/navigator" 2>&1 | tee out/navigator/native.log
+          xvfb-run -a -s '-screen 0 1600x1000x24' "$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64" --path "$PWD/navigator" --rendering-method gl_compatibility --audio-driver Dummy --resolution 1440x900 --quit-after 1800 -- --db "$PWD/out/navigator/navigator.sqlite" --self-test "$PWD/out/navigator" 2>&1 | tee out/navigator/native.log
           test -f out/navigator/interaction.json
           python -m tools.verify_navigator
       - uses: actions/upload-artifact@v4
