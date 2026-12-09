@@ -1,0 +1,3 @@
+# Step 27 verified
+
+[Run 48255132502](https://github.com/SouthPaw302/PossiblyEngine/actions/runs/48255132502) native job 148134858563 passed six bridge tests, graphical interactions and 4 distinct 1440×900 captures. Database audited 15 records (5 states, 3 evidence, 3 sources, 2 frames, 2 spaces); six solver receipts replayed. Prior native run 48253785028 failed initial bridge communication; absolute launcher and diagnostics repaired it. [Native capture artifact](https://github.com/SouthPaw302/PossiblyEngine/actions/runs/48255132502/artifacts/16260453109), ZIP SHA-256 8d62a53b7d17859ddf0e57798e9bcf220f35769cbdeb0fff177329653cd309aa. Synthetic bounded interface only; no physical time propagation, manual usability approval, browser or deployment. See step-27.json.

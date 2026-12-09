@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 from .contract import canonical, check, decimal, identity, hash_bytes, envelope, ContractError
 from .store import Store
@@ -95,14 +96,27 @@ def observe(store,domain,state_id,variable,value,kind,sigma=None):
     return snapshot(store,domain,ids[-1])
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--db",required=True);p.add_argument("--domain",choices=DOMAINS,required=True)
+    p.add_argument("--db",required=True);p.add_argument("--domain",required=True)
+    p.add_argument("--filter",nargs=3,metavar=("COLUMN","OP","VALUE"))
     p.add_argument("--state");p.add_argument("--candidate",type=int,default=0);p.add_argument("--limit",type=int)
     p.add_argument("--observe",nargs=2,metavar=("VARIABLE","VALUE"));p.add_argument("--kind",choices=("exact","stddev"),default="exact");p.add_argument("--sigma")
     a=p.parse_args()
     try:
         path=Path(a.db);path.parent.mkdir(parents=True,exist_ok=True)
         with Store(path) as store:
-            if a.observe:
+            if a.domain.startswith("catalogue-"):
+                from .catalogue import load_layer,packet
+                check(not a.observe and a.limit is None,"catalogue mode is read-only; use filters")
+                directory=os.environ.get("POSSIBLY_CATALOGUE_DIR")
+                check(bool(directory),"catalogue bundle not configured")
+                layer=load_layer(directory,a.domain.removeprefix("catalogue-"))
+                filters=[]
+                if a.filter:
+                    col,op,val=a.filter
+                    check(col in layer["columns"],"unknown filter column")
+                    filters=[{"column":col,"op":op,"value":val,"unit":layer["columns"][col]}]
+                r=packet(store,layer,a.candidate,filters)
+            elif a.observe:
                 check(a.state is not None,"observation requires parent snapshot")
                 r=observe(store,a.domain,a.state,*a.observe,a.kind,a.sigma)
             else:r=snapshot(store,a.domain,a.state,a.candidate,a.limit)

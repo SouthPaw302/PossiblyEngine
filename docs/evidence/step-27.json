@@ -1,0 +1,58 @@
+{
+  "captures": [
+    {
+      "colors": 7637,
+      "height": 900,
+      "name": "terrain",
+      "sha256": "169083f9906b91a257dfb2ef247d8a8b95a72550a119f47650bc75c6e2540bbd",
+      "width": 1440
+    },
+    {
+      "colors": 2128,
+      "height": 900,
+      "name": "contradiction",
+      "sha256": "10b9cab9cc67e187c72550a94548777f2b53e42797779b72d18cf0e7284febd0",
+      "width": 1440
+    },
+    {
+      "colors": 2415,
+      "height": 900,
+      "name": "stellar",
+      "sha256": "825168dc28e71769ff2b0819ba2f218cdd9f5c34c9eb01bcb233025ebb054d2e",
+      "width": 1440
+    },
+    {
+      "colors": 2107,
+      "height": 900,
+      "name": "unique",
+      "sha256": "b8f590726c271e4ecb027ced79148762c6bd326d5f24e08af9da2c673fc43e35",
+      "width": 1440
+    }
+  ],
+  "database_audit": {
+    "kinds": {
+      "evidence": 3,
+      "frame": 2,
+      "source": 3,
+      "space": 2,
+      "state": 5
+    },
+    "records": 15
+  },
+  "interaction": {
+    "errors": [],
+    "final_state": "sha256:bca005588be2469977856460cf11526f00a38f427192bf2cc356cd4c8e9e7ec3",
+    "screenshots": 4,
+    "status": "PASS_NATIVE_NAVIGATOR",
+    "terrain_child": "sha256:bca005588be2469977856460cf11526f00a38f427192bf2cc356cd4c8e9e7ec3",
+    "terrain_root": "sha256:e1b439c6f9b58eadd437eb9d286eef5d63fb82b49806fb970543b45e3d6dffa2"
+  },
+  "policy": "native synthetic interaction smoke, not empirical astronomy, physical time propagation, browser or production release",
+  "solver_receipts": 6,
+  "status": "PASS_NATIVE_NAVIGATOR",
+  "run_id": 48255132502,
+  "commit": "146f329887077bb7676911cd62b45482c4a0c94e",
+  "artifact_id": 16260453109,
+  "artifact_zip_sha256": "8d62a53b7d17859ddf0e57798e9bcf220f35769cbdeb0fff177329653cd309aa",
+  "failed_prior_run": 48253785028
+}

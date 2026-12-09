@@ -1,0 +1,84 @@
+{
+  "schema": "possibly.adapter-artifacts.v1",
+  "repository": "SouthPaw302/PossiblyEngine",
+  "artifacts": [
+    {
+      "key": "hyg",
+      "run": 47422269811,
+      "id": 15888246996,
+      "sha256": "3de9e4d2175fb1c82a992c3e805421a728618f1f1e97b4bba3b0031b89a8a082"
+    },
+    {
+      "key": "srtm",
+      "run": 47489056557,
+      "id": 15919378821,
+      "sha256": "20e8b364c3a5ac095275afb4ef8d876157efe57caf81ab05e3adfa2ee6e02dd9"
+    },
+    {
+      "key": "copernicus",
+      "run": 47489056557,
+      "id": 15920100439,
+      "sha256": "05f7bf59d6a0ffdf4a3d82aa98e1cf81afc6411cceabee5adabfa2dbb9b0cb49"
+    },
+    {
+      "key": "osm",
+      "run": 47489056557,
+      "id": 15919851734,
+      "sha256": "afd72ffd744db8fe18e8d3c71ee8e7319a83166ff76c31f2c1bb012836e1828d"
+    },
+    {
+      "key": "pdb-small",
+      "run": 47491374858,
+      "id": 15920203749,
+      "sha256": "6ae92f530e8851addfc740a3d4fd94ec95022ecdfa7941fd405c8af27820d819"
+    },
+    {
+      "key": "pdb-large",
+      "run": 47491374858,
+      "id": 15920238660,
+      "sha256": "b75c37346b839429d48136af438118f46287356cad96b0d624ac99fbe94513fc"
+    },
+    {
+      "key": "pubchem",
+      "run": 47491374858,
+      "id": 15919834367,
+      "sha256": "32062004d453d4b5cffc5c6daa3fe6cfc1df567120ffc58099b6e2dfff3e3c5a"
+    },
+    {
+      "key": "cetacea",
+      "run": 47502849207,
+      "id": 15926055191,
+      "sha256": "aaa544e0acaf5e9505bf84d6f08c5c70029c3dff8e995c0dc2eaab90316068e4"
+    },
+    {
+      "key": "trilobita",
+      "run": 47502849207,
+      "id": 15926080076,
+      "sha256": "043a9ebb20e65302d4825dd763dabdb3f8ca8a3d01eb3c5fb12377bb7da96f73"
+    },
+    {
+      "key": "gbif",
+      "run": 47502849207,
+      "id": 15925940402,
+      "sha256": "ab1fa88412fb3dcf864eebeacc2c6db3567cfa0b592a4d6b80823943675ba8d0"
+    },
+    {
+      "key": "coco",
+      "run": 47503531036,
+      "id": 15925832255,
+      "sha256": "12e4ad10ae60634833e3eb7c69a5f74868df1c79600b2af7547558491d31750c"
+    },
+    {
+      "key": "objaverse",
+      "run": 47503531036,
+      "id": 15925737560,
+      "sha256": "74f857a183fc8f086459c7ae67df69dec63877ad5c6d68426f1561e225aff7ac"
+    },
+    {
+      "key": "terrain",
+      "run": 47507520145,
+      "id": 15927167720,
+      "sha256": "106dd1ad2e6d12e46e6ba253648d369bc92f7c5dffd83f7be9216300fab35b42"
+    }
+  ]
+}

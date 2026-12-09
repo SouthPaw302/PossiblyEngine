@@ -8,6 +8,8 @@ const MUTED = Color("#9bb1c7")
 const ACCENT = Color("#6ce0c1")
 var domain: String = "terrain"
 var remembered: Dictionary = {}
+var domain_keys: Array[String] = ["terrain","stellar"]
+var catalogue_filters: Dictionary = {}
 var packet: Dictionary = {}
 var db_path: String
 var python: String
@@ -139,6 +141,13 @@ func _build() -> void:
 	domain_picker = OptionButton.new()
 	domain_picker.add_item("Procedural terrain")
 	domain_picker.add_item("Synthetic stellar field")
+	var directory = OS.get_environment("POSSIBLY_CATALOGUE_DIR")
+	if not directory.is_empty():
+		var manifest = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join("manifest.json")))
+		if manifest is Dictionary and manifest.get("schema") == "possibly.catalogue-manifest.v1":
+			for entry in manifest["layers"]:
+				domain_keys.append("catalogue-"+str(entry["key"]))
+				domain_picker.add_item(str(entry["title"]))
 	left.add_child(domain_picker)
 	domain_picker.item_selected.connect(_switch_domain)
 	left.add_child(label("Add synthetic observation", 14, MUTED))
@@ -164,7 +173,9 @@ func _build() -> void:
 	partial_button.pressed.connect(func(): _refresh(0, 1))
 	reset_button = button("Full search")
 	left.add_child(reset_button)
-	reset_button.pressed.connect(func(): _refresh())
+	reset_button.pressed.connect(func():
+		catalogue_filters.erase(domain)
+		_refresh())
 	left.add_child(label("Evidence / provenance", 14, MUTED))
 	evidence = rich(left, 110)
 	var middle = panel(content)
@@ -259,19 +270,24 @@ func _request(extra: PackedStringArray) -> Dictionary:
 
 func _refresh(candidate: int = 0, limit: int = 0) -> void:
 	var args = PackedStringArray(["--candidate",str(candidate)])
-	if remembered.has(domain): args.append_array(PackedStringArray(["--state",str(remembered[domain])]))
+	if remembered.has(domain) and not domain.begins_with("catalogue-"): args.append_array(PackedStringArray(["--state",str(remembered[domain])]))
+	if catalogue_filters.has(domain): args.append_array(PackedStringArray(catalogue_filters[domain]))
 	if limit > 0: args.append_array(PackedStringArray(["--limit",str(limit)]))
 	var r = _request(args)
 	if not r.is_empty(): _apply(r)
 
 func _switch_domain(i: int) -> void:
 	if refreshing: return
-	domain = "terrain" if i == 0 else "stellar"
+	domain = domain_keys[i]
 	_refresh()
 
 func _add_observation() -> void:
 	if packet.is_empty() or field_picker.selected < 0: return
 	var field: Dictionary = packet["fields"][field_picker.selected]
+	if domain.begins_with("catalogue-"):
+		catalogue_filters[domain] = ["--filter",str(field["name"]),"eq",value_input.text.strip_edges()]
+		_refresh()
+		return
 	var kind = "exact" if uncertainty_picker.selected == 0 else "stddev"
 	var args = PackedStringArray(["--state",str(packet["state_id"]),"--observe",str(field["name"]),value_input.text.strip_edges(),"--kind",kind])
 	if kind == "stddev": args.append_array(PackedStringArray(["--sigma",sigma_input.text.strip_edges()]))
@@ -296,6 +312,13 @@ func _apply(r: Dictionary) -> void:
 	var solver: Dictionary = r["solver"]
 	var outcome = str(solver["status"])
 	status.text = outcome.to_upper()
+	var is_catalogue = r.has("catalogue")
+	if is_catalogue: status.text = "CATALOGUE MATCHES"
+	add_button.text = "Filter exact value" if is_catalogue else "Add evidence + solve"
+	partial_button.disabled = is_catalogue
+	uncertainty_picker.disabled = is_catalogue
+	sigma_input.visible = not is_catalogue and uncertainty_picker.selected == 1
+	reset_button.text = "Clear filter" if is_catalogue else "Full search"
 	status.add_theme_color_override("font_color",Color("#ff928c") if outcome in ["inconsistent","error"] else Color("#f5c47f") if outcome in ["partial","timeout","ambiguous"] else ACCENT)
 	counts.text = "%s / %s candidates visited   ·   %s admitted   ·   %s" % [solver.get("visited",0),solver.get("domain_count",0),solver.get("admitted_count",0),"complete declared search" if solver["complete"] else "INCOMPLETE / no proof"]
 	var prev_field = field_picker.selected
@@ -305,9 +328,11 @@ func _apply(r: Dictionary) -> void:
 	candidates.clear()
 	var weights = solver.get("posterior",{})
 	var ws = weights.get("weights") if weights is Dictionary else null
+	if is_catalogue: counts.text = "%s matches · %s unknown · %s excluded · bounded catalogue only" % [solver.get("admitted_count",0),r["catalogue"]["unknown"],r["catalogue"]["excluded"]]
 	for i in range(solver.get("candidates",[]).size()):
 		var row: Dictionary = solver["candidates"][i]
 		var name_text = "Seed "+str(row.get("seed")) if domain == "terrain" else "Star "+str(int(row.get("index",0))+1)
+		if is_catalogue: name_text = str(r["catalogue"]["labels"][i])
 		if ws is Array: name_text += "   %.3f" % float(ws[i])
 		candidates.add_item(name_text)
 	if r["selected_index"] != null: candidates.select(int(r["selected_index"]))
@@ -322,6 +347,8 @@ func _apply(r: Dictionary) -> void:
 	summary_text += "\n\nSELECTED\n"+JSON.stringify(r["selected"],"  ")
 	summary_text += "\n\nPROOF\n"+str(solver.get("proof"))+"\nCoverage: "+str(weights.get("coverage") if weights is Dictionary else null)
 	summary_text += "\n\nReceipt\n"+str(r["receipt_id"])
+	if is_catalogue:
+		summary_text += "\n\nSelected record state\n"+str(r.get("selected_state_id"))+"\n\nSOURCE\n"+JSON.stringify(r["catalogue"]["source"],"  ")
 	details.text = summary_text
 	history_picker.clear()
 	for i in range(r["history"].size()):
@@ -368,6 +395,11 @@ func _draw_geometry() -> void:
 			var y = int(p[1])
 			_marker(Vector3(x-(n-1)/2.0,float(h[y][x])*0.14-5.4,-(y-(n-1)/2.0)),0.48,Color("#6ce0c1"))
 		caption_line.text = "Seed "+str(t["seed"])+" · 32×32 height field · cyan markers are observation probes"
+	elif g["kind"] == "catalogue":
+		for pt in g["points"]:
+			var xyz: Array = pt["xyz"]
+			_marker(Vector3(float(xyz[0]),float(xyz[2]),-float(xyz[1])),0.5 if pt["selected"] else 0.15,Color("#ffd27d") if pt["selected"] else Color("#9dcfff"))
+		caption_line.text = "Normalized preview of "+str(g["points"].size())+" catalogue points; no metric scale." if not g["points"].is_empty() else "Catalogue metadata only. No spatial geometry inferred."
 	elif domain == "stellar":
 		for star in g["stars"]:
 			var c = Color("#ffd27d") if star["selected"] else Color("#9dcfff") if star["admitted"] else Color("#37475e")
@@ -452,6 +484,18 @@ func _self_test() -> void:
 	domain_picker.select(0)
 	domain_picker.item_selected.emit(0)
 	_require(packet["state_id"] == first_id,"domain remembers branch")
+	if domain_keys.has("catalogue-hyg"):
+		var hyg_index = domain_keys.find("catalogue-hyg")
+		domain_picker.select(hyg_index)
+		domain_picker.item_selected.emit(hyg_index)
+		_require(packet.get("domain") == "catalogue-hyg" and candidates.item_count == 1900,"HYG catalogue integration")
+		if packet.get("domain") == "catalogue-hyg":
+			await _capture("hyg")
+			var catalogue_state = str(packet["state_id"])
+			angle.value = 90
+			_require(packet["state_id"] == catalogue_state,"catalogue camera state")
+		domain_picker.select(0)
+		domain_picker.item_selected.emit(0)
 	var file = FileAccess.open(test_dir.path_join("interaction.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify({"status":"PASS_NATIVE_NAVIGATOR" if test_errors.is_empty() else "FAIL","errors":test_errors,"terrain_root":root_id,"terrain_child":first_id,"final_state":packet["state_id"],"screenshots":4}))
 	file.close()

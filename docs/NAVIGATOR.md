@@ -11,6 +11,6 @@ Three-panel layout: domain and evidence controls, native 3D viewport, candidate 
 
 CI exercises Python bridge, actual graphical native engine with Mesa software GL under Xvfb, emitted GUI control signals for candidate/camera/partial/full/add/contradiction/undo/domain/unique actions, four PNG captures and independent SQLite/receipt replay. This is scripted GUI interaction, not manual usability acceptance or a browser/native executable package. No full application security, release license clearance, physical dynamics or real-star data claim. No new Gaia access. Step 28 not initiated.
 
-Status: submitted for live native runner verification.
+Status: VERIFIED run 48255132502. Four native graphical captures, six bridge tests, interaction and 15-record audit; see docs/evidence/step-27.md. Step 28 adds scientific catalogue support.
 
 First native run 48253785028: five Python tests passed and software OpenGL initialized, but initial bridge returned no valid JSON. The process working-directory hypothesis is addressed by an absolute launcher that inserts the resolved repository root into sys.path, tested from an unrelated working directory. Capture stderr and exit code on bridge errors; use dummy audio in headless CI. Exact root cause not confirmed by first run because stderr was not retained. Native verification still required.
