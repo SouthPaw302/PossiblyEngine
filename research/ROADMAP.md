@@ -25,7 +25,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 21 | Evolution and biological datasets | VERIFIED bounded live intake, run 47502849207, all 4 jobs passed: 200 PBDB fossil occurrences, 600 interval checks, 14 GBIF occurrences (13 mallard, 1 raven), all 214 CC0. GBIF DETECTED vocabulary compatibility repaired; 9 license and 12 scope guards passed. Mixed-license fallback tested by fixtures only in final run; no evolutionary inference or broad dataset clearance. |
 | 22 | Visual reconstruction datasets | VERIFIED bounded research and access disposition, run 47503531036, all 4 jobs passed: COCO 36,781 annotation index and 12 masks, Objaverse 5,000 metadata records and 2 authored box-like meshes, 14 single-view ambiguity cases, 2 second-view discrimination cases. ShapeNet gated, no assets accessed. No general 3D reconstruction or image rights clearance. |
 | 23 | Synthetic mathematical worlds | VERIFIED bounded CPU experiments, run 47507520145, all 5 jobs passed: 12 terrain worlds, 344064 grid cells, 680984 triangles, 12 optimal path cases, 4096 seed states and 30 constraint cases (11 ambiguous, 13 unique, 6 inconsistent), wave convergence orders 1.973 and 1.993. Synthetic finite scope only. |
-| 24 | Research consolidation | SUBMITTED: evidence index, rechecked workflow receipts, architecture decision and 25–29 acceptance gates; offline consistency audit pending. |
+| 24 | Research consolidation | VERIFIED: run 48248361364, 50 blob checks across 46 evidence files, 22 rechecked historical run receipts (20 success, 2 failure), architecture and implementation gates. 23 research steps verified including consolidation; Step 9 owner-deferred. Not a production clearance. |
 
 ## Implementation (after research review)
 | Step | Objective |
@@ -36,4 +36,4 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Steps 7 and 8 already verified; Step 9 deferred. Next numerical research item requiring work: **24**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Steps 7 and 8 already verified; Step 9 deferred. Research tranche closed: 23/24 verified within scope, Step 9 deferred by owner. Next implementation step requiring explicit direction: **25**. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.

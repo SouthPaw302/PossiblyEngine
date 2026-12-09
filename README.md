@@ -1,9 +1,10 @@
 # PossiblyEngine — Virtual Navigator
-Constraint-driven navigation of mathematical possibility spaces. Research Steps 1–23 verified within bounded scopes except owner-deferred Gaia (9). Step 24 consolidates the research into an implementation decision, not a finished navigator.
+Constraint-driven navigation of mathematical possibility spaces. Research Steps 1–24 closed: 23 verified within bounded scopes and Gaia (9) deferred by owner. Step 24 consolidation audit passed in run 48248361364. The architecture is a selected implementation design, not a finished navigator.
 
 - [Numbered roadmap](research/ROADMAP.md)
 - [Architecture decision and acceptance gates](research/consolidation/ARCHITECTURE.md)
 - [Frozen evidence index](research/consolidation/index.json)
+- [Research consolidation audit](research/consolidation/EVIDENCE.md)
 - [Dependency and source terms](research/licenses/README.md)
 - [Agent handoff](HANDOFF.md)
 

@@ -1,0 +1,18 @@
+{
+  "architecture_sha256": "dd59d5ac73c2237bf0f691d7bfc11e9982a161af39432e3fc64dd4b119bc008c",
+  "baseline_commit": "72e1a9f67b517a9d4683a69bdc6cee24c6b1b93b",
+  "evidence_blob_checks": 50,
+  "failed_run_receipts": 2,
+  "index_sha256": "a0b5b26ff65c603fa95eb5dc1a81d57038aedab48fcc21021264c584ca38cc6f",
+  "policy": "Offline consistency of frozen receipts and evidence paths; not independent experiment rerun, production clearance or exhaustive historical workflow census.",
+  "run_receipts": 22,
+  "status": "PASS_RESEARCH_CONSOLIDATION_AUDIT",
+  "steps_deferred": 1,
+  "steps_verified_bounded": 22,
+  "successful_run_receipts": 20,
+  "unique_evidence_paths": 46,
+  "run_id": 48248361364,
+  "commit": "5d038112d5a839f916417471adcdf5a00657b742",
+  "artifact_id": 16257199533,
+  "artifact_zip_sha256": "3c6c4fc16517641552130cf82c943c290dbd5ebadb84226821738e709ece2225"
+}
