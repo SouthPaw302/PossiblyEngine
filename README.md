@@ -8,6 +8,7 @@ Constraint-driven navigation of mathematical possibility spaces. Research Steps 
 - [Dependency and source terms](research/licenses/README.md)
 - [Agent handoff](HANDOFF.md)
 - [State and evidence contract](docs/STATE_EVIDENCE.md) (Step 25 verified)
-- [Solver API](docs/SOLVER_API.md) (Step 26, verification pending)
+- [Solver API](docs/SOLVER_API.md) (Step 26 verified)
+- [Native Virtual Navigator](docs/NAVIGATOR.md) (Step 27, verification pending)
 
 Reproduce individual experiments using their pinned workflow profiles, not a single combined environment. Do not restart Gaia automatically. No private assets, bundled model weights or third-party source code copied here. No project license selected. Steps 25–29 require explicit direction after research review.

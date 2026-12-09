@@ -1,0 +1,455 @@
+extends Control
+# Native presentation only. The local Python bridge owns all evidence mutations.
+const BG = Color("#08121f")
+const PANEL = Color("#111f30")
+const LINE = Color("#263c50")
+const INK = Color("#e2edf6")
+const MUTED = Color("#9bb1c7")
+const ACCENT = Color("#6ce0c1")
+var domain: String = "terrain"
+var remembered: Dictionary = {}
+var packet: Dictionary = {}
+var db_path: String
+var python: String
+var status: Label
+var headline: Label
+var counts: Label
+var caption_line: Label
+var details: RichTextLabel
+var evidence: RichTextLabel
+var candidates: ItemList
+var field_picker: OptionButton
+var uncertainty_picker: OptionButton
+var value_input: LineEdit
+var sigma_input: LineEdit
+var domain_picker: OptionButton
+var history_picker: OptionButton
+var undo_button: Button
+var add_button: Button
+var partial_button: Button
+var reset_button: Button
+var angle: HSlider
+var zoom: HSlider
+var viewport: SubViewport
+var scene: Node3D
+var camera: Camera3D
+var objects: Node3D
+var refreshing := false
+var test_dir := ""
+var test_errors: Array[String] = []
+
+func _ready() -> void:
+	var args = OS.get_cmdline_user_args()
+	python = OS.get_environment("POSSIBLY_PYTHON")
+	if python.is_empty(): python = "python3"
+	db_path = OS.get_environment("POSSIBLY_NAV_DB")
+	if db_path.is_empty(): db_path = ProjectSettings.globalize_path("user://navigator.sqlite")
+	for i in range(args.size()-1):
+		if args[i] == "--db": db_path = args[i+1]
+		if args[i] == "--self-test": test_dir = args[i+1]
+	theme = Theme.new()
+	theme.default_font_size = 15
+	_build()
+	_refresh()
+	if not test_dir.is_empty(): call_deferred("_self_test")
+
+func style(fill: Color, border: Color = LINE) -> StyleBoxFlat:
+	var s = StyleBoxFlat.new()
+	s.bg_color = fill
+	s.border_color = border
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(8)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
+
+func label(text: String, size: int = 15, color: Color = INK) -> Label:
+	var l = Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+func button(text: String) -> Button:
+	var b = Button.new()
+	b.text = text
+	b.add_theme_stylebox_override("normal", style(Color("#1b3448")))
+	b.add_theme_stylebox_override("hover", style(Color("#285064"), ACCENT))
+	b.add_theme_stylebox_override("pressed", style(Color("#245b59"), ACCENT))
+	b.add_theme_stylebox_override("disabled", style(PANEL))
+	return b
+
+func panel(parent: Container, min_width: int = 0) -> VBoxContainer:
+	var p = PanelContainer.new()
+	p.custom_minimum_size.x = min_width
+	p.add_theme_stylebox_override("panel", style(PANEL))
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(p)
+	var v = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 9)
+	p.add_child(v)
+	return v
+
+func rich(parent: Container, min_height: int) -> RichTextLabel:
+	var r = RichTextLabel.new()
+	r.bbcode_enabled = false
+	r.custom_minimum_size.y = min_height
+	r.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	r.add_theme_color_override("default_color", INK)
+	r.add_theme_font_size_override("normal_font_size", 14)
+	parent.add_child(r)
+	return r
+
+func _build() -> void:
+	var bg = ColorRect.new()
+	bg.color = BG
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var margin = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for k in ["margin_left","margin_top","margin_right","margin_bottom"]: margin.add_theme_constant_override(k, 14)
+	add_child(margin)
+	var outer = VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	margin.add_child(outer)
+	var top = HBoxContainer.new()
+	outer.add_child(top)
+	var brand = label("POSSIBLY / ENGINE", 24, ACCENT)
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(brand)
+	top.add_child(label("VIRTUAL NAVIGATOR     /     LOCAL CPU     /     SYNTHETIC LAB", 14, MUTED))
+	var sub = HBoxContainer.new()
+	outer.add_child(sub)
+	headline = label("Loading mathematical space", 20)
+	headline.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub.add_child(headline)
+	status = label("CONNECTING", 17, ACCENT)
+	sub.add_child(status)
+	counts = label("", 14, MUTED)
+	outer.add_child(counts)
+	var content = HBoxContainer.new()
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 10)
+	outer.add_child(content)
+	var left = panel(content, 250)
+	left.add_child(label("01  /  CONSTRAINTS", 17, ACCENT))
+	domain_picker = OptionButton.new()
+	domain_picker.add_item("Procedural terrain")
+	domain_picker.add_item("Synthetic stellar field")
+	left.add_child(domain_picker)
+	domain_picker.item_selected.connect(_switch_domain)
+	left.add_child(label("Add synthetic observation", 14, MUTED))
+	field_picker = OptionButton.new()
+	left.add_child(field_picker)
+	value_input = LineEdit.new()
+	value_input.placeholder_text = "Canonical decimal value"
+	left.add_child(value_input)
+	uncertainty_picker = OptionButton.new()
+	uncertainty_picker.add_item("Exact constraint")
+	uncertainty_picker.add_item("Gaussian uncertainty")
+	left.add_child(uncertainty_picker)
+	sigma_input = LineEdit.new()
+	sigma_input.placeholder_text = "Positive standard deviation"
+	sigma_input.visible = false
+	left.add_child(sigma_input)
+	uncertainty_picker.item_selected.connect(func(i): sigma_input.visible = i == 1)
+	add_button = button("Add evidence + solve")
+	left.add_child(add_button)
+	add_button.pressed.connect(_add_observation)
+	partial_button = button("Test limited search")
+	left.add_child(partial_button)
+	partial_button.pressed.connect(func(): _refresh(0, 1))
+	reset_button = button("Full search")
+	left.add_child(reset_button)
+	reset_button.pressed.connect(func(): _refresh())
+	left.add_child(label("Evidence / provenance", 14, MUTED))
+	evidence = rich(left, 110)
+	var middle = panel(content)
+	middle.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_child(label("02  /  POSSIBILITY VIEW", 17, ACCENT))
+	var container = SubViewportContainer.new()
+	container.stretch = true
+	container.custom_minimum_size = Vector2(420, 280)
+	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	middle.add_child(container)
+	viewport = SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	container.add_child(viewport)
+	scene = Node3D.new()
+	viewport.add_child(scene)
+	var env = WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color("#091526")
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color("#a3c7d8")
+	env.environment.ambient_light_energy = 0.75
+	scene.add_child(env)
+	var sun = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55,-25,0)
+	sun.light_energy = 1.1
+	scene.add_child(sun)
+	objects = Node3D.new()
+	scene.add_child(objects)
+	camera = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
+	scene.add_child(camera)
+	var controls = HBoxContainer.new()
+	middle.add_child(controls)
+	controls.add_child(label("Orbit",14,MUTED))
+	angle = HSlider.new()
+	angle.min_value = 0
+	angle.max_value = 360
+	angle.value = 40
+	angle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(angle)
+	controls.add_child(label("Zoom",14,MUTED))
+	zoom = HSlider.new()
+	zoom.min_value = 12
+	zoom.max_value = 60
+	zoom.value = 39
+	zoom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(zoom)
+	angle.value_changed.connect(func(_v): _camera())
+	zoom.value_changed.connect(func(_v): _camera())
+	caption_line = label("Illustrative geometry; not a new observation.", 13, MUTED)
+	caption_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	middle.add_child(caption_line)
+	var right = panel(content, 300)
+	right.add_child(label("03  /  STATE INSPECTOR", 17, ACCENT))
+	candidates = ItemList.new()
+	candidates.custom_minimum_size.y = 128
+	candidates.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(candidates)
+	candidates.item_selected.connect(func(i): 
+		if not refreshing: _refresh(i))
+	details = rich(right, 150)
+	right.add_child(label("Snapshot timeline", 14, MUTED))
+	history_picker = OptionButton.new()
+	right.add_child(history_picker)
+	history_picker.item_selected.connect(_choose_history)
+	undo_button = button("Previous snapshot / undo")
+	right.add_child(undo_button)
+	undo_button.pressed.connect(_undo)
+	outer.add_child(label("EVIDENCE FIRST   ·   Camera and candidate preview never rewrite a state   ·   No physical epoch propagation", 13, MUTED))
+	_camera()
+
+func _request(extra: PackedStringArray) -> Dictionary:
+	var args = PackedStringArray(["-m","possibly.navigator","--db",db_path,"--domain",domain])
+	args.append_array(extra)
+	var output: Array = []
+	var code = OS.execute(python,args,output,false)
+	var raw = "" if output.is_empty() else str(output[0])
+	var parsed = JSON.parse_string(raw)
+	if code != 0 or not parsed is Dictionary or parsed.get("schema") != "possibly.navigator.v1" or parsed.has("error"):
+		status.text = "REQUEST ERROR"
+		var message = str(parsed.get("error","Bridge did not return a valid response")) if parsed is Dictionary else "Bridge unavailable"
+		details.text = message
+		return {}
+	return parsed
+
+func _refresh(candidate: int = 0, limit: int = 0) -> void:
+	var args = PackedStringArray(["--candidate",str(candidate)])
+	if remembered.has(domain): args.append_array(PackedStringArray(["--state",str(remembered[domain])]))
+	if limit > 0: args.append_array(PackedStringArray(["--limit",str(limit)]))
+	var r = _request(args)
+	if not r.is_empty(): _apply(r)
+
+func _switch_domain(i: int) -> void:
+	if refreshing: return
+	domain = "terrain" if i == 0 else "stellar"
+	_refresh()
+
+func _add_observation() -> void:
+	if packet.is_empty() or field_picker.selected < 0: return
+	var field: Dictionary = packet["fields"][field_picker.selected]
+	var kind = "exact" if uncertainty_picker.selected == 0 else "stddev"
+	var args = PackedStringArray(["--state",str(packet["state_id"]),"--observe",str(field["name"]),value_input.text.strip_edges(),"--kind",kind])
+	if kind == "stddev": args.append_array(PackedStringArray(["--sigma",sigma_input.text.strip_edges()]))
+	var r = _request(args)
+	if not r.is_empty():
+		value_input.clear()
+		_apply(r)
+
+func _choose_history(i: int) -> void:
+	if refreshing or i < 0: return
+	remembered[domain] = packet["history"][i]["id"]
+	_refresh()
+
+func _undo() -> void:
+	if packet.get("history",[]).size() > 1: _choose_history(1)
+
+func _apply(r: Dictionary) -> void:
+	refreshing = true
+	packet = r
+	remembered[domain] = r["state_id"]
+	headline.text = r["title"]
+	var solver: Dictionary = r["solver"]
+	var outcome = str(solver["status"])
+	status.text = outcome.to_upper()
+	status.add_theme_color_override("font_color",Color("#ff928c") if outcome in ["inconsistent","error"] else Color("#f5c47f") if outcome in ["partial","timeout","ambiguous"] else ACCENT)
+	counts.text = "%s / %s candidates visited   ·   %s admitted   ·   %s" % [solver.get("visited",0),solver.get("domain_count",0),solver.get("admitted_count",0),"complete declared search" if solver["complete"] else "INCOMPLETE / no proof"]
+	var prev_field = field_picker.selected
+	field_picker.clear()
+	for f in r["fields"]: field_picker.add_item(str(f["label"]))
+	field_picker.select(clampi(prev_field,0,field_picker.item_count-1))
+	candidates.clear()
+	var weights = solver.get("posterior",{})
+	var ws = weights.get("weights") if weights is Dictionary else null
+	for i in range(solver.get("candidates",[]).size()):
+		var row: Dictionary = solver["candidates"][i]
+		var name_text = "Seed "+str(row.get("seed")) if domain == "terrain" else "Star "+str(int(row.get("index",0))+1)
+		if ws is Array: name_text += "   %.3f" % float(ws[i])
+		candidates.add_item(name_text)
+	if r["selected_index"] != null: candidates.select(int(r["selected_index"]))
+	var ev_lines: Array[String] = []
+	for e in r["evidence"]:
+		var v: Dictionary = e["record"]
+		ev_lines.append("%s = %s %s\n%s / %s\n%s" % [v["variable"],v["value"],v["unit"],v["class"],v["origin"],JSON.stringify(v["uncertainty"])])
+		for src in e["sources"]:
+			ev_lines.append("Source: "+str(src["locator"])+"\n"+str(src["rights"]["attribution"])+"\nDigest: "+str(src["content_sha256"]).substr(0,16)+"…")
+	evidence.text = "\n\n".join(ev_lines) if not ev_lines.is_empty() else "No observations yet.\nAll displayed candidates are synthetic possibilities."
+	var summary_text = str(r["description"])+"\n\nSTATE\n"+str(r["state_id"])+"\n\nFRAME\n"+str(r["frame"]["body"]["definition"])
+	summary_text += "\n\nSELECTED\n"+JSON.stringify(r["selected"],"  ")
+	summary_text += "\n\nPROOF\n"+str(solver.get("proof"))+"\nCoverage: "+str(weights.get("coverage") if weights is Dictionary else null)
+	summary_text += "\n\nReceipt\n"+str(r["receipt_id"])
+	details.text = summary_text
+	history_picker.clear()
+	for i in range(r["history"].size()):
+		history_picker.add_item(("Current" if i == 0 else "Previous "+str(i))+" · "+str(r["history"][i]["note"]))
+	history_picker.select(0)
+	undo_button.disabled = r["history"].size() < 2
+	_draw_geometry()
+	refreshing = false
+
+func _material(c: Color) -> StandardMaterial3D:
+	var m = StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.9
+	return m
+
+func _draw_geometry() -> void:
+	for child in objects.get_children():
+		objects.remove_child(child)
+		child.queue_free()
+	var g: Dictionary = packet["geometry"]
+	if domain == "terrain" and g["terrain"] != null:
+		var t: Dictionary = g["terrain"]
+		var h: Array = t["heights"]
+		var n: int = int(t["size"])
+		var st = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for y in range(n-1):
+			for x in range(n-1):
+				for p in [Vector2i(x,y),Vector2i(x,y+1),Vector2i(x+1,y),Vector2i(x+1,y),Vector2i(x,y+1),Vector2i(x+1,y+1)]:
+					var height: float = float(h[p.y][p.x])
+					var color = Color("#356b7a").lerp(Color("#d8c699"),height/100.0)
+					st.set_color(color)
+					st.add_vertex(Vector3(p.x-(n-1)/2.0,height*0.14-6.0,-(p.y-(n-1)/2.0)))
+		st.generate_normals()
+		var terrain = MeshInstance3D.new()
+		terrain.mesh = st.commit()
+		var m = _material(Color.WHITE)
+		m.vertex_color_use_as_albedo = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		terrain.material_override = m
+		objects.add_child(terrain)
+		for p in t["probes"]:
+			var x = int(p[0])
+			var y = int(p[1])
+			_marker(Vector3(x-(n-1)/2.0,float(h[y][x])*0.14-5.4,-(y-(n-1)/2.0)),0.48,Color("#6ce0c1"))
+		caption_line.text = "Seed "+str(t["seed"])+" · 32×32 height field · cyan markers are observation probes"
+	elif domain == "stellar":
+		for star in g["stars"]:
+			var c = Color("#ffd27d") if star["selected"] else Color("#9dcfff") if star["admitted"] else Color("#37475e")
+			_marker(Vector3(float(star["x"]),float(star["z"]),-float(star["y"]))*2.0,0.62 if star["selected"] else 0.35,c)
+		caption_line.text = "Seven authored markers · parsec-labelled synthetic coordinates · gold = preview, dim = excluded"
+	else:
+		caption_line.text = "No admitted candidate available. No geometry invented."
+	_camera()
+
+func _marker(p: Vector3, radius: float, c: Color) -> void:
+	var node = MeshInstance3D.new()
+	var mesh = SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius*2.0
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	node.mesh = mesh
+	var m = _material(c)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	node.material_override = m
+	objects.add_child(node)
+	node.position = p
+
+func _camera() -> void:
+	if camera == null: return
+	var theta = deg_to_rad(angle.value if angle != null else 40.0)
+	camera.position = Vector3(cos(theta)*42.0,34.0,sin(theta)*42.0)
+	camera.look_at(Vector3.ZERO)
+	camera.size = zoom.value if zoom != null else 39.0
+
+func _require(ok: bool, msg: String) -> void:
+	if not ok: test_errors.append(msg)
+
+func _capture(name: String) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image = get_viewport().get_texture().get_image()
+	_require(image != null and image.save_png(test_dir.path_join(name+".png")) == OK,"capture "+name)
+
+func _self_test() -> void:
+	DirAccess.make_dir_recursive_absolute(test_dir)
+	_require(not packet.is_empty(),"initial bridge")
+	if packet.is_empty():
+		get_tree().quit(2)
+		return
+	var root_id = str(packet["state_id"])
+	_require(packet["solver"]["status"] == "unconstrained" and candidates.item_count == 64,"terrain initial")
+	await _capture("terrain")
+	angle.value = 120
+	zoom.value = 28
+	_require(packet["state_id"] == root_id,"camera changed state")
+	candidates.select(1)
+	candidates.item_selected.emit(1)
+	_require(packet["state_id"] == root_id and int(packet["selected_index"]) == 1,"candidate preview changed state")
+	partial_button.pressed.emit()
+	_require(packet["solver"]["status"] == "partial" and packet["solver"]["proof"] == null,"partial")
+	reset_button.pressed.emit()
+	_require(packet["solver"]["status"] == "unconstrained","full search")
+	# Original Step 23 generator provides a valid exact probe in the first row.
+	var expected = str(packet["solver"]["candidates"][0]["h0"])
+	field_picker.select(0)
+	value_input.text = expected
+	add_button.pressed.emit()
+	_require(packet["state_id"] != root_id and packet["evidence"].size() == 1,"observation history")
+	var first_id = str(packet["state_id"])
+	value_input.text = "101"
+	add_button.pressed.emit()
+	_require(packet["solver"]["status"] == "inconsistent" and candidates.item_count == 0 and packet["evidence"].size() == 2,"conflict retained")
+	await _capture("contradiction")
+	undo_button.pressed.emit()
+	_require(packet["state_id"] == first_id and packet["evidence"].size() == 1,"undo")
+	domain_picker.select(1)
+	domain_picker.item_selected.emit(1)
+	_require(packet["domain"] == "stellar" and candidates.item_count == 7,"stellar switch")
+	await _capture("stellar")
+	field_picker.select(0)
+	value_input.text = "-4"
+	add_button.pressed.emit()
+	_require(packet["solver"]["status"] == "unique" and candidates.item_count == 1,"stellar unique")
+	await _capture("unique")
+	domain_picker.select(0)
+	domain_picker.item_selected.emit(0)
+	_require(packet["state_id"] == first_id,"domain remembers branch")
+	var file = FileAccess.open(test_dir.path_join("interaction.json"),FileAccess.WRITE)
+	file.store_string(JSON.stringify({"status":"PASS_NATIVE_NAVIGATOR" if test_errors.is_empty() else "FAIL","errors":test_errors,"terrain_root":root_id,"terrain_child":first_id,"final_state":packet["state_id"],"screenshots":4}))
+	file.close()
+	print("NAVIGATOR_INTERACTION ",JSON.stringify(test_errors))
+	get_tree().quit(0 if test_errors.is_empty() else 1)

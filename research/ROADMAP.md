@@ -31,9 +31,9 @@ Use whole-number step identifiers only, across research and implementation. Hist
 | Step | Objective |
 |---|---|
 | 25 | State and evidence contract — VERIFIED run 48249668042; 96 tests across two Python versions, byte-identical state/records, independent 26-record audit |
-| 26 | Exact and probabilistic solver API — submitted for CI verification |
-| 27 | Virtual Navigator interface |
+| 26 | Exact and probabilistic solver API — VERIFIED run 48253171965; 80 tests, 24 math subcases, 30 world and 24 visual replays, 141-record audit |
+| 27 | Virtual Navigator interface — submitted for native graphical verification |
 | 28 | Domain adapters |
 | 29 | Validation and deployment |
 
-Steps 7 and 8 already verified; Step 9 deferred. Research tranche closed: 23/24 verified within scope, Step 9 deferred by owner. Step 25 verified; Step 26 submitted for live verification; Step 27 not initiated. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.
+Steps 7 and 8 already verified; Step 9 deferred. Research tranche closed: 23/24 verified within scope, Step 9 deferred by owner. Steps 25–26 verified; Step 27 submitted for native verification; Step 28 not initiated. Step 13 native cinematic proof verified; optional browser backend and production review not claimed. Release-specific licensing and security gates remain at integration and deployment. Do not promote synthetic or bounded tests into broad validation claims. Do not restart Gaia automatically.

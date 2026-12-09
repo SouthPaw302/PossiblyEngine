@@ -16,6 +16,6 @@ Range-fit is an isolated NumPy/SciPy weighted least-squares adapter, 1–3 unbou
 
 Run `python -m tools.verify_solver` from root in the pinned numerical profile. Replay original Step 25 suite (48 tests), 32 new solver tests (including 24 math fixture subcases and Step 8 mirror/unique/contradiction and range fit), original Step 18 image fixture (24 queries, hard-pixel mismatch and soft residual feature table, compare weights and ranking against NumPy oracle), Step 23 seed grammar (30 cases, 4096 seeds, scalar oracle). Derived image feature tables are synthetic adapters, not generic image reconstruction. Receipts stored and read back, independent database audit. Numerical dependencies from a research profile; fresh release audit still needed. Z3/CP-SAT remain optional previously qualified adapters, not wired to this initial API. No UI, worker dispatch or live datasets yet. Step 27 not initiated.
 
-Status: submitted for live runner verification.
+Status: VERIFIED run 48253171965, 80 tests and original fixture replays. See docs/evidence/step-26.md.
 
 First CI run 48251316363: all state tests and all other solver tests passed; four geometry subcases failed parameter validation because historical vectors are nested. Accept the exact two-by-three integer shape (or the existing flat six integers); original fixture unchanged. Full replay rerun required.
