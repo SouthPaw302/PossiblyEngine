@@ -1,0 +1,48 @@
+name: Step 25 state and evidence contract
+on:
+  push:
+    branches: [main]
+    paths: ['possibly/**','tests/**','tools/verify_contract.py','.github/workflows/step-25-contract.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12','3.13']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m tools.verify_contract
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contract-${{ matrix.python }}
+          path: out/contract/
+          retention-days: 7
+  compare:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: contract-*
+          path: out/contract-compare
+      - run: python -m tools.compare_contract
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contract-comparison
+          path: out/contract-compare/comparison.json
+          retention-days: 7

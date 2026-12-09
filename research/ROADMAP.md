@@ -30,7 +30,7 @@ Use whole-number step identifiers only, across research and implementation. Hist
 ## Implementation (after research review)
 | Step | Objective |
 |---|---|
-| 25 | State and evidence contract |
+| 25 | State and evidence contract — submitted for CI verification |
 | 26 | Exact and probabilistic solver API |
 | 27 | Virtual Navigator interface |
 | 28 | Domain adapters |
