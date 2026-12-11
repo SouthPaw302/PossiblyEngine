@@ -16,9 +16,9 @@ if [ ! -x "$EDITOR" ]; then
   chmod +x "$EDITOR"
   rm -f "$CACHE/editor.zip"
 fi
-if [ ! -s "$TEMPLATES/web_nothreads_release.zip" ]; then
+if [ ! -s "$TEMPLATES/web_nothreads_release.zip" ] || [ ! -s "$TEMPLATES/web_nothreads_debug.zip" ]; then
   curl --fail --location --retry 3 --max-time 480 "$BASE/Godot_v$VERSION-stable_export_templates.tpz" -o "$CACHE/templates.tpz"
-  unzip -j -o "$CACHE/templates.tpz" 'templates/web_nothreads_release.zip' -d "$TEMPLATES"
+  unzip -j -o "$CACHE/templates.tpz" 'templates/web_nothreads_release.zip' 'templates/web_nothreads_debug.zip' -d "$TEMPLATES"
   rm -f "$CACHE/templates.tpz"
 fi
 "$EDITOR" --version
