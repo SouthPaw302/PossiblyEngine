@@ -12,7 +12,7 @@ CORPUS={
 "stars":("docs/DOMAIN_ADAPTERS.md","The seven mission stars are synthetic. Real HYG and NASA catalogue layers are separate and use source metadata. Display coordinates are not necessarily physical scale."),
 "artifact":("research/artifact-analysis/README.md","Image measurements include source-pixel distances, gradient coherence, symmetry and frequency analysis. A pattern alone cannot establish the material, age or authorship of a historical artifact."),
 "probability":("docs/SOLVER_API.md","A posterior is conditional on the stated prior and likelihood. Incomplete search is not proof that excluded possibilities are impossible."),
-"distributed":("research/consolidation/ARCHITECTURE.md","Independent finite searches can be partitioned, reconciled and verified. NeuralMesh dispatch and GodRender cinematic production are not yet connected to this game."),
+"distributed":("research/consolidation/ARCHITECTURE.md","Independent finite searches can be partitioned, reconciled and verified. NeuralMesh can supply specialist chat through its existing configured endpoint; the observatory can request the original GodRender bounded cinematic research replay. Neither is a guarantee of live cinematic production or a verified remote connection."),
 "science":("research/ROADMAP.md","The research program includes bounded astronomy, terrain, molecules, biology, visual reconstruction and distributed computing. A research benchmark is not a deployed capability."),
 "evidence":("docs/STATE_EVIDENCE.md","Evidence is recorded separately from candidate proposals. Rendering does not manufacture observations; undo revisits an earlier state.")
 }
