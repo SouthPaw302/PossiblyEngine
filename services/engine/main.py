@@ -35,6 +35,7 @@ class Navigation(Strict):
     observations: list[Observation] = Field(default_factory=list,max_length=12)
     candidate: int = Field(default=0,ge=0,le=63)
     limit: int | None = Field(default=None,ge=1,le=64)
+    render_extent: Literal[32,96] = 32
 
 class Catalogue(Strict):
     key: str = Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
@@ -92,6 +93,12 @@ def navigate(req:Navigation):
                 result=observe(store,req.domain,result["state_id"],o.variable,o.value,o.kind,o.sigma,timestamp=stamp)
                 log.append({**o.model_dump(),"timestamp":stamp})
             result=snapshot(store,req.domain,result["state_id"],req.candidate,req.limit)
+            if req.domain=="terrain" and req.render_extent==96 and result["geometry"]["terrain"] is not None:
+                from research.worlds.world import field, digest
+                t=result["geometry"]["terrain"]
+                # Expand the same deterministic world; the original probe positions stay fixed.
+                grid=field(int(t["seed"]),96,-32,-32)
+                t.update({"size":96,"heights":grid.tolist(),"probes":[[x+32,y+32] for x,y in t["probes"]],"origin":[-32,-32],"grid_sha256":digest(grid)})
             return {**result,"observation_log":log,"storage":"replayed synthetic session; no remote persistence"}
 
 @app.post("/api/catalogue")
@@ -224,3 +231,23 @@ def guide_job_status(request_id:str):
         return status(request_id)
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise HTTPException(503,"Guide runner unavailable or failed") from exc
+
+class RouteRequest(Strict):
+    seed: int=Field(ge=0,le=63)
+
+@app.post("/api/game/route")
+def game_route(req:RouteRequest):
+    from research.worlds.world import field, digest
+    from research.worlds.benchmark import search, path_cost
+    grid=field(req.seed,96,-32,-32)
+    start=(39,35);goal=(59,61)
+    cost,route,expanded=search(grid,start,goal,True)
+    oracle,_,_=search(grid,start,goal,False)
+    if cost!=oracle or cost!=path_cost(grid,route):raise HTTPException(500,"Route validation mismatch")
+    return {"seed":req.seed,"cost":cost,"expanded":expanded,"points":[[x-47.5,float(grid[y,x])*.14-5.75,-(y-47.5)] for y,x in route],"grid_sha256":digest(grid),"source":"research/worlds/benchmark.py","interpretation":"Optimal four-neighbor route in this synthetic cost model; not physical travel time"}
+
+@app.get("/api/game/wave")
+def game_wave():
+    from research.worlds.benchmark import wave_sequence
+    r=wave_sequence(32,4)
+    return {**r,"frames":[f.round(6).tolist() for f in r["frames"]],"source":"research/worlds/benchmark.py","interpretation":"Periodic linear wave with constant speed; normalized synthetic space and time"}
