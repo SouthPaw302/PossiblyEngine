@@ -49,6 +49,13 @@ var game_top: HBoxContainer
 var game_sub: HBoxContainer
 var game_focus := Vector3.ZERO
 var game_pitch := 0.60
+var wave_frames: Array = []
+var wave_times: Array = []
+var wave_mesh: MeshInstance3D
+var wave_index := 0
+var wave_clock := 0.0
+var wave_playing := false
+var wave_active := false
 var web_logs: Dictionary = {"terrain": [], "stellar": []}
 var web_callback: JavaScriptObject
 var web_partial_limit := 0
@@ -460,6 +467,8 @@ func _draw_geometry() -> void:
 				for p in [Vector2i(x,y),Vector2i(x,y+1),Vector2i(x+1,y),Vector2i(x+1,y),Vector2i(x,y+1),Vector2i(x+1,y+1)]:
 					var height: float = float(h[p.y][p.x])
 					var color = Color("#356b7a").lerp(Color("#d8c699"),height/100.0)
+					if game_mode:
+						color = Color("#284d49").lerp(Color("#658d51"),clampf(height/55.0,0,1)) if height < 55 else Color("#658d51").lerp(Color("#e6d8bd"),clampf((height-55)/45.0,0,1))
 					st.set_color(color)
 					st.add_vertex(Vector3(p.x-(n-1)/2.0,height*0.14-6.0,-(p.y-(n-1)/2.0)))
 		st.generate_normals()
@@ -474,7 +483,7 @@ func _draw_geometry() -> void:
 			var x = int(p[0])
 			var y = int(p[1])
 			_marker(Vector3(x-(n-1)/2.0,float(h[y][x])*0.14-5.4,-(y-(n-1)/2.0)),0.48,Color("#6ce0c1"))
-		caption_line.text = "Seed "+str(t["seed"])+" · 32×32 height field · cyan markers are observation probes"
+		caption_line.text = "Seed "+str(t["seed"])+" · "+str(n)+"×"+str(n)+" height field · cyan markers are observation probes"
 	elif g["kind"] == "catalogue":
 		for pt in g["points"]:
 			var xyz: Array = pt["xyz"]
@@ -682,7 +691,7 @@ func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -
 			payload.merge({"column":f[1],"op":f[2],"value":f[3]})
 	else:
 		route = "navigate"
-		payload = {"domain":domain,"candidate":candidate,"limit":limit if limit > 0 else null,"observations":web_logs[domain] if pending == null else pending}
+		payload = {"domain":domain,"candidate":candidate,"limit":limit if limit > 0 else null,"observations":web_logs[domain] if pending == null else pending,"render_extent":96 if game_mode and domain == "terrain" else 32}
 	var result: Dictionary = await _web_api(route,payload)
 	if result.get("schema") == "possibly.navigator.v1":
 		if route == "navigate":
@@ -701,12 +710,20 @@ func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -
 func _web_command(args: Array) -> void:
 	if args.is_empty() or web_busy: return
 	var command = str(args[0])
-	if command == "game_mode" and args.size() > 1:
+	if command == "wave":
+		_web_wave()
+	elif command == "wave_toggle":
+		wave_playing = not wave_playing
+	elif command == "route" and game_mode and not wave_active:
+		_web_route()
+	elif command == "game_mode" and args.size() > 1:
 		_set_game_mode(bool(args[1]))
 	elif command == "mission" and args.size() > 2:
 		var next_domain = str(args[1])
 		var log: Variant = JSON.parse_string(str(args[2]))
 		if next_domain in ["terrain","stellar"] and log is Array:
+			wave_active = false
+			wave_playing = false
 			domain = next_domain
 			domain_picker.select(domain_keys.find(domain))
 			artifact_toggle.select(0)
@@ -756,6 +773,12 @@ func _set_game_mode(active: bool) -> void:
 	_camera()
 
 func _process(delta: float) -> void:
+	if wave_active and wave_playing and not wave_frames.is_empty():
+		wave_clock += delta
+		if wave_clock >= 0.28:
+			wave_clock = 0.0
+			wave_index = (wave_index+1)%wave_frames.size()
+			_draw_wave()
 	if not game_mode or domain == "artifact" or camera == null: return
 	var forward = -camera.global_transform.basis.z
 	forward.y = 0
@@ -773,3 +796,68 @@ func _process(delta: float) -> void:
 		game_focus.x = clampf(game_focus.x,-40,40)
 		game_focus.z = clampf(game_focus.z,-40,40)
 		_camera()
+
+func _web_route() -> void:
+	if domain != "terrain" or packet.get("selected") == null: return
+	_web_lock(true)
+	var result: Dictionary = await _web_api("game/route",{"seed":int(packet["selected"]["seed"])})
+	_web_lock(false)
+	if not result.has("points"): return
+	for child in objects.get_children():
+		if child.name == "SurveyRoute":
+			objects.remove_child(child)
+			child.queue_free()
+	var route = MeshInstance3D.new()
+	route.name = "SurveyRoute"
+	var line = ImmediateMesh.new()
+	var material = _material(Color("#ffdd78"))
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,material)
+	for p in result["points"]:
+		line.surface_add_vertex(Vector3(float(p[0]),float(p[1]),float(p[2])))
+	line.surface_end()
+	route.mesh = line
+	objects.add_child(route)
+	caption_line.text = "Optimal survey route · cost "+str(result["cost"])+" · not real travel time"
+	JavaScriptBridge.get_interface("window").possiblyGameRoute = JSON.stringify(result)
+
+func _web_wave() -> void:
+	_web_lock(true)
+	var result: Dictionary = await _web_api("game/wave")
+	_web_lock(false)
+	if not result.has("frames"): return
+	wave_active = true
+	wave_frames = result["frames"]
+	wave_times = result["times"]
+	wave_index = 0
+	wave_clock = 0
+	wave_playing = true
+	solver_content.show()
+	artifact_panel.hide()
+	_set_game_mode(true)
+	for child in objects.get_children():
+		objects.remove_child(child)
+		child.queue_free()
+	wave_mesh = MeshInstance3D.new()
+	var material = _material(Color.WHITE)
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	wave_mesh.material_override = material
+	objects.add_child(wave_mesh)
+	_draw_wave()
+	JavaScriptBridge.get_interface("window").possiblyGameWave = JSON.stringify({"frames":wave_frames.size(),"l2_error":result["l2_error"],"steps":result["steps"],"cfl":result["cfl"],"max_discrete_replay_error":result["max_discrete_replay_error"],"source":result["source"]})
+
+func _draw_wave() -> void:
+	var h: Array = wave_frames[wave_index]
+	var n: int = h.size()
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for y in range(n-1):
+		for x in range(n-1):
+			for p in [Vector2i(x,y),Vector2i(x,y+1),Vector2i(x+1,y),Vector2i(x+1,y),Vector2i(x,y+1),Vector2i(x+1,y+1)]:
+				var v: float = float(h[p.y][p.x])
+				st.set_color(Color("#235b9a").lerp(Color("#e9c46a"),clampf((v+1.0)/2.0,0,1)))
+				st.add_vertex(Vector3(p.x-(n-1)/2.0,v*5.0,-(p.y-(n-1)/2.0)))
+	st.generate_normals()
+	wave_mesh.mesh = st.commit()
+	caption_line.text = "Wave chamber · normalized t = %.3f · numerical simulation" % float(wave_times[wave_index])
