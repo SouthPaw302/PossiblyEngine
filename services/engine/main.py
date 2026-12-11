@@ -97,7 +97,7 @@ def navigate(req:Navigation):
 @app.post("/api/catalogue")
 def catalogue(req:Catalogue):
     directory=catalogue_dir()
-    if not directory:
+    if not directory or not (directory/"manifest.json").is_file():
         raise HTTPException(503,"No scientific catalogue bundle configured")
     layer=load_layer(directory,req.key)
     filters=[]
