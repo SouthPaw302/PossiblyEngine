@@ -1,0 +1,83 @@
+name: CPU research guide (Nemotron Bolt)
+run-name: Guide ${{ inputs.request_id || 'CPU benchmark' }}
+on:
+  push:
+    branches: [game/exploration]
+    paths: ['.github/workflows/guide-cpu.yml']
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Unique project guide request
+        type: string
+        required: false
+        default: benchmark
+      payload:
+        description: JSON project test question and mission state; no private information
+        type: string
+        required: false
+        default: '{}'
+permissions:
+  contents: read
+jobs:
+  cpu-guide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      POSSIBLY_GUIDE_URL: http://127.0.0.1:8089/v1
+      POSSIBLY_GUIDE_MODEL: nemotron-bolt
+      GUIDE_PAYLOAD: ${{ inputs.payload || '{}' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing scientific core
+        run: python -m pip install -r requirements.txt
+      - name: Download pinned CPU runtime and official model
+        run: |
+          set -euo pipefail
+          free -h
+          df -h .
+          mkdir -p /tmp/possibly-llama
+          curl -fsSL --retry 3 https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b11459 -o /tmp/llama-release.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          assets=json.loads(Path("/tmp/llama-release.json").read_text())["assets"]
+          a=next(a for a in assets if a["name"]=="llama-b11459-bin-ubuntu-x64.tar.gz" or a["name"]=="llama-b11459-bin-ubuntu-x64.zip")
+          Path("/tmp/llama-url").write_text(a["browser_download_url"])
+          Path("/tmp/llama-name").write_text(a["name"])
+          Path("/tmp/llama-digest").write_text(a.get("digest") or "")
+          PY
+          name="$(cat /tmp/llama-name)"
+          curl -fL --retry 3 "$(cat /tmp/llama-url)" -o "/tmp/$name"
+          digest="$(cat /tmp/llama-digest)"
+          if [[ "$digest" == sha256:* ]]; then echo "${digest#sha256:}  /tmp/$name" | sha256sum -c; fi
+          if [[ "$name" == *.zip ]]; then unzip -q "/tmp/$name" -d /tmp/possibly-llama; else tar -xzf "/tmp/$name" -C /tmp/possibly-llama; fi
+          curl -fL --retry 3 --max-time 600 'https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/resolve/f42033d1f1cbbb6c01610ee05d33644e7a611f49/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf' -o /tmp/bolt.gguf
+          echo '813360d24b7a366bd376f6ad479d4064d33c00568a9ca69eee514832f31f6514  /tmp/bolt.gguf' | sha256sum -c
+      - name: Run real CPU model and grounded guide
+        run: |
+          set -euo pipefail
+          server="$(find /tmp/possibly-llama -type f -name llama-server | head -1)"
+          test -x "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          "$server" -m /tmp/bolt.gguf --alias nemotron-bolt --host 127.0.0.1 --port 8089 -ngl 0 -c 4096 -t 4 --jinja --parallel 1 > /tmp/guide-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -70 /tmp/guide-server.log' EXIT
+          for i in {1..120}; do
+            if curl -fsS http://127.0.0.1:8089/health; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8089/health
+          python -m tools.guide_cpu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guide-${{ inputs.request_id || 'benchmark' }}
+          path: guide-result.json
+          retention-days: 1
+          if-no-files-found: error
