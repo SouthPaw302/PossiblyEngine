@@ -10,7 +10,7 @@ var domain: String = "terrain"
 var remembered: Dictionary = {}
 var domain_keys: Array[String] = ["terrain","stellar","artifact"]
 const ArtifactPanel = preload("res://artifact_panel.gd")
-var artifact_panel: VBoxContainer
+var artifact_panel: ArtifactPanel
 var solver_content: HBoxContainer
 var artifact_toggle: OptionButton
 var catalogue_filters: Dictionary = {}
@@ -46,6 +46,9 @@ var test_errors: Array[String] = []
 
 func _ready() -> void:
 	var args = OS.get_cmdline_user_args()
+	var artifact_test_source := ""
+	for i in range(args.size()-1):
+		if args[i] == "--artifact-test": artifact_test_source = args[i+1]
 	python = OS.get_environment("POSSIBLY_PYTHON")
 	if python.is_empty(): python = "python3"
 	db_path = OS.get_environment("POSSIBLY_NAV_DB")
@@ -57,7 +60,8 @@ func _ready() -> void:
 	theme.default_font_size = 15
 	_build()
 	_refresh()
-	if not test_dir.is_empty(): call_deferred("_self_test")
+	if not artifact_test_source.is_empty(): call_deferred("_artifact_test", artifact_test_source)
+	elif not test_dir.is_empty(): call_deferred("_self_test")
 
 func style(fill: Color, border: Color = LINE) -> StyleBoxFlat:
 	var s = StyleBoxFlat.new()
@@ -284,6 +288,7 @@ func _request(extra: PackedStringArray) -> Dictionary:
 	return parsed
 
 func _refresh(candidate: int = 0, limit: int = 0) -> void:
+	if domain == "artifact": return
 	var args = PackedStringArray(["--candidate",str(candidate)])
 	if remembered.has(domain) and not domain.begins_with("catalogue-"): args.append_array(PackedStringArray(["--state",str(remembered[domain])]))
 	if catalogue_filters.has(domain): args.append_array(PackedStringArray(catalogue_filters[domain]))
@@ -544,4 +549,31 @@ func _self_test() -> void:
 	file.store_string(JSON.stringify({"status":"PASS_NATIVE_NAVIGATOR" if test_errors.is_empty() else "FAIL","errors":test_errors,"terrain_root":root_id,"terrain_child":first_id,"final_state":packet["state_id"],"screenshots":4}))
 	file.close()
 	print("NAVIGATOR_INTERACTION ",JSON.stringify(test_errors))
+	get_tree().quit(0 if test_errors.is_empty() else 1)
+
+func _artifact_test(path: String) -> void:
+	_switch_domain(domain_keys.find("artifact"))
+	_require(artifact_panel.visible and not solver_content.visible, "artifact workspace")
+	artifact_panel.load_source(path)
+	_require(not artifact_panel.receipt.is_empty(), "artifact receipt")
+	if not artifact_panel.receipt.is_empty():
+		_require(int(artifact_panel.receipt["width"]) == 128, "source dimensions")
+		artifact_panel.mode.select(1)
+		artifact_panel._show_layer()
+		_require(artifact_panel.image_view.texture != null, "negative layer")
+		artifact_panel.zoom.value = 2.0
+		_require(artifact_panel.image_view.custom_minimum_size.x == 256, "display zoom")
+		await get_tree().process_frame
+		artifact_panel.selected_points.clear()
+		var event = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = true
+		event.position = Vector2(20,20)
+		artifact_panel._image_input(event)
+		event.position = Vector2(40,20)
+		artifact_panel._image_input(event)
+		_require(artifact_panel.selected_points.size() == 2 and artifact_panel.coordinates.text.contains("Distance"), "point measurement")
+	_switch_domain(0)
+	_require(solver_content.visible and not artifact_panel.visible and packet.get("domain") == "terrain", "return to terrain")
+	print("ARTIFACT_NAVIGATOR_TEST ",JSON.stringify(test_errors))
 	get_tree().quit(0 if test_errors.is_empty() else 1)
