@@ -3,7 +3,8 @@
   "services": {
     "web": {
       "root": "services/web/",
-      "framework": "vite"
+      "framework": "vite",
+      "buildCommand": "npm run build:full"
     },
     "engine": {
       "root": ".",
