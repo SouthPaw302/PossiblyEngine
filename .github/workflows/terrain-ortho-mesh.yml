@@ -1,0 +1,73 @@
+name: Empirical terrain imagery and distributed catalogue qualification
+on:
+  push:
+    branches: [main]
+    paths: ['possibly/terrain_surface.py','possibly/terrain_imagery.py','tools/provision_terrain_imagery.py','tools/mesh_catalogue_benchmark.py','.github/workflows/terrain-ortho-mesh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  terrain-ortho:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Restore existing catalogue data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m tools.fetch_adapter_artifacts out/adapter-input
+          python research/datasets/exoplanet_intake.py
+          python -m tools.build_catalogues out/adapter-input out/catalogues out/exoplanets/state.json
+      - run: python -m tools.provision_terrain_imagery --catalogues out/catalogues
+      - name: Verify imagery association for both independent elevation datums
+        run: |
+          python - <<'PY'
+          from possibly.atlas_cinema import snapshot
+          for key in ('srtm','copernicus'):
+              s=snapshot('out/catalogues',key,42)
+              assert s['surface']['imagery']['sha256'] and len(s['surface']['triangles'])>0
+          print('PASS_TWO_DATUM_ORTHO_ASSOCIATION')
+          PY
+  neuralmesh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      POSSIBLY_MESH_URL: ${{ secrets.POSSIBLY_MESH_URL }}
+      POSSIBLY_MESH_TOKEN: ${{ secrets.POSSIBLY_MESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require authorized remote credentials
+        run: |
+          if [ -z "$POSSIBLY_MESH_URL" ] || [ -z "$POSSIBLY_MESH_TOKEN" ]; then
+            echo "::error::Blocked: owner-authorized NeuralMesh URL and token are not configured in this repository"
+            exit 2
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Restore existing catalogue data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m tools.fetch_adapter_artifacts out/adapter-input
+          python research/datasets/exoplanet_intake.py
+          python -m tools.build_catalogues out/adapter-input out/catalogues out/exoplanets/state.json
+      - run: python -m tools.mesh_catalogue_benchmark --catalogues out/catalogues
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh-catalogue-proof
+          path: mesh-catalogue-proof.json
+          if-no-files-found: ignore
+          retention-days: 7

@@ -283,7 +283,8 @@ def game_atlas(req:Catalogue):
         raise HTTPException(503,"Scientific catalogue bundle not provisioned")
     layer=load_layer(directory,req.key)
     if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
-    return atlas_geometry(layer,req.candidate)
+    from possibly.terrain_imagery import attach
+    return attach(directory,atlas_geometry(layer,req.candidate))
 
 class AtlasGuideRequest(Strict):
     key: str = Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")

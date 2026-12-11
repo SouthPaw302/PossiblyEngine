@@ -306,6 +306,14 @@ func _lab_result(prefix: String) -> void:
 		var summary: Dictionary = q.duplicate()
 		summary.erase("points")
 		summary.erase("surface")
+		if q.get("surface") is Dictionary:
+			var terrain_summary: Dictionary = q["surface"].duplicate()
+			for field in ["vertices","triangles","uv","row_indices"]: terrain_summary.erase(field)
+			if terrain_summary.get("imagery") is Dictionary:
+				terrain_summary["imagery"] = terrain_summary["imagery"].duplicate()
+				terrain_summary["imagery"].erase("png")
+				info.text += " · USGS/USDA NAIP aerial imagery"
+			summary["terrain"] = terrain_summary
 		summary.erase("intervals")
 		notebook.text = JSON.stringify(summary,"  ")
 	else:

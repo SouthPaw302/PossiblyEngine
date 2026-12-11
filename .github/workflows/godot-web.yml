@@ -141,7 +141,7 @@ jobs:
           for entry in layers:
               if entry['key'] in ('srtm','copernicus'):
                   surface=c.post('/api/game/atlas',json={'key':entry['key'],'candidate':42}).json()['surface']
-                  assert len(surface['vertices'])==1681 and surface['selected_vertex']==42
+                  assert len(surface['vertices'])==1681 and surface['row_indices'][surface['selected_vertex']]==42 and len(surface['triangles'])>0
                   print('PASS_EMPIRICAL_DEM_SURFACE',entry['key'],len(surface['vertices']))
           print('PASS_REAL_CATALOGUE_ATLAS',len(layers),total)
           PY

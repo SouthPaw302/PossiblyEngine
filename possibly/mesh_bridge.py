@@ -58,3 +58,8 @@ def catalogue_status(request_id,layer,index):
         raise ValueError("Mesh facts do not match selected catalogue record")
     facts="; ".join(k+": "+(str(v)+" "+layer["columns"][k] if v is not None else "not reported") for k,v in row["values"].items())
     return {**result,"mode":"catalogue-mesh-verified","record_id":row["id"],"layer_sha256":hash_bytes(canonical(layer)),"answer":row["label"]+" ["+row["id"]+"] — "+facts+"; "+layer["limitations"]+"\nModel explanation (not scientific evidence): "+proposal["explanation"][:1200],"facts":row["values"],"source":layer["source"],"model_fact_check":"exact match"}
+
+def distributed_proof(result):
+    """Require real multi-job execution metadata, not just a good answer."""
+    e=result.get("execution") or {}
+    return isinstance(e,dict) and type(e.get("jobs")) is int and e["jobs"]>=2 and type(e.get("accepted")) is int and e["accepted"]>=2 and bool(e.get("manifestSha")) and bool(result.get("run_id"))

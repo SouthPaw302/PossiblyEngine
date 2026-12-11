@@ -90,3 +90,17 @@ class ObservatoryTest(unittest.TestCase):
             self.assertFalse(catalogue_allowed(layer))
             layer["source"]["license"]="CC0-1.0"
             self.assertTrue(catalogue_allowed(layer))
+
+    def test_dem_repeated_source_pixel(self):
+        from possibly.terrain_surface import terrain_surface
+        rows=[{"note":f"Raster row {y} col {x//2}; EGM96","values":{"lon":str(x),"lat":str(y),"height":str(y+x//2)}} for y in range(41) for x in range(41)]
+        layer={"key":"srtm","rows":rows,"frame":"EGM96","source":{"content_sha256":"a"*64}}
+        s=terrain_surface(layer,42)
+        self.assertEqual(s["source_pixels"],41*21)
+        self.assertEqual(len(s["triangles"]),9600)
+        self.assertEqual(s["vertices"][42][2],s["vertices"][41][2])
+        rows[0]["values"]["height"]=None
+        rows[1]["values"]["height"]=None
+        s=terrain_surface(layer,42)
+        self.assertEqual(s["missing_samples"],2)
+        self.assertNotIn(0,s["triangles"])
