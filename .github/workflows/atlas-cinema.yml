@@ -1,0 +1,60 @@
+name: Selected catalogue GodRender cinema
+on:
+  push:
+    branches: [main]
+    paths: ['possibly/atlas_cinema.py','research/cinematic/atlas_capture.gd','tools/render_atlas.py','.github/workflows/atlas-cinema.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gaia-dr3-cinema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb
+          path: godrender-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r requirements.txt opencv-python-headless==4.11.0.86
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg xvfb libgl1-mesa-dri
+          curl -fL --retry 2 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64"
+      - name: Import actual bounded DR3 and render selected record
+        run: |
+          python research/experiments/gaia_intake.py --release DR3 --archive esa
+          python -m tools.import_gaia --release DR3 --archive esa --output out/gaia-catalogue
+          xvfb-run -a -s '-screen 0 1280x720x24' python -m tools.render_atlas --catalogues out/gaia-catalogue --key gaia-dr3 --candidate 0 --out out/atlas-cinema --godot "$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64" --godrender godrender-upstream --redact-log
+      - name: Verify selected record and media identity
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from possibly.atlas_cinema import snapshot
+          p=Path("out/atlas-cinema")
+          r=json.loads((p/"verification.json").read_text())
+          s=snapshot("out/gaia-catalogue","gaia-dr3",0)
+          assert r["status"]=="PASS_ATLAS_CINEMA" and r["record_id"]==s["record_id"] and r["layer_sha256"]==s["layer_sha256"] and r["frames"]==96
+          # Only redacted proof is retained; no restricted source, raw data, frame, or media upload.
+          for k in ("record_id","key"):r.pop(k,None)
+          Path("out/atlas-cinema-proof.json").write_text(json.dumps(r,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-cinema-technical-proof
+          path: out/atlas-cinema-proof.json
+          retention-days: 7
+          if-no-files-found: error

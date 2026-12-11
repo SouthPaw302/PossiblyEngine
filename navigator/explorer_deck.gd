@@ -26,6 +26,9 @@ var replay_id := ""
 var provider_picker: OptionButton
 var replay_button: Button
 var replay_link := ""
+var cinema_id := ""
+var cinema_button: Button
+var cinema_media := ""
 var prev_record: Button
 var next_record: Button
 var open_record: Button
@@ -97,6 +100,9 @@ func setup(h: Control) -> void:
 	replay_button = host.button("GodRender research replay")
 	camera_row.add_child(replay_button)
 	replay_button.pressed.connect(_replay)
+	cinema_button = host.button("Render this environment")
+	camera_row.add_child(cinema_button)
+	cinema_button.pressed.connect(_render_environment)
 	info = host.label("Choose an expedition. Empirical catalogue layers appear when verified data is provisioned.", 15, host.MUTED)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(info)
@@ -140,6 +146,7 @@ func _controls() -> void:
 	prev_record.disabled = open_record.disabled or selected_record <= 0
 	next_record.disabled = open_record.disabled or selected_record >= records.max_value
 	replay_button.disabled = busy
+	cinema_button.disabled = busy or not atlas_active or atlas_state.get("points",[]).is_empty()
 
 func _load_catalogues() -> void:
 	if busy: return
@@ -183,6 +190,9 @@ func _choose(i: int) -> void:
 	question_history.clear()
 	records.hide()
 	atlas_state.clear()
+	cinema_id = ""
+	cinema_media = ""
+	cinema_button.text = "Render this environment"
 	host.stop_camera_tour()
 	host.atlas_focus_valid = false
 	notebook.clear()
@@ -262,6 +272,9 @@ func _record() -> void:
 	busy = true
 	_controls()
 	atlas_state.clear()
+	cinema_id = ""
+	cinema_media = ""
+	cinema_button.text = "Render this environment"
 	question_history.clear()
 	await host._web_atlas(mode.trim_prefix("atlas:"), int(records.value))
 	_lab_result("Scientific atlas")
@@ -358,6 +371,32 @@ func _replay() -> void:
 				replay_button.text = "Open GodRender run"
 			else: replay_link = ""
 	info.text = "GodRender fixed synthetic research replay (not this catalogue): " + str(q.get("error",q.get("status","unavailable"))) + " " + str(q.get("conclusion",""))
+	notebook.text = JSON.stringify(q,"  ")
+	notebook.show()
+	busy = false
+	_controls()
+
+func _render_environment() -> void:
+	if busy or not mode.begins_with("atlas:") or atlas_state.is_empty(): return
+	if not cinema_media.is_empty():
+		JavaScriptBridge.get_interface("window").open(cinema_media,"_blank")
+		return
+	busy = true
+	_controls()
+	var q: Dictionary
+	if cinema_id.is_empty():
+		q = await host._web_api("game/cinema",{"key":mode.trim_prefix("atlas:"),"candidate":selected_record})
+		cinema_id = str(q.get("request_id",""))
+		if not cinema_id.is_empty(): cinema_button.text = "Check environment render"
+	else:
+		q = await host._web_api("game/cinema/"+cinema_id)
+		if q.get("status") == "completed" and str(q.get("media","")).begins_with("/api/game/cinema/"):
+			cinema_media = str(q["media"])
+			cinema_button.text = "Play verified render"
+		elif q.get("status") == "failed":
+			cinema_id = ""
+			cinema_button.text = "Render this environment"
+	info.text = "GodRender selected environment · " + str(q.get("error",q.get("status","unavailable")))
 	notebook.text = JSON.stringify(q,"  ")
 	notebook.show()
 	busy = false

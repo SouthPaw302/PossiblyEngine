@@ -326,3 +326,33 @@ def research_status(job:str,request_id:str):
     if job not in JOBS:raise HTTPException(404,"Unknown experiment")
     try:return status(job,request_id)
     except (OSError,ValueError,KeyError) as exc:raise HTTPException(503,"Research runner unavailable") from exc
+
+def require_local_cinema(request:Request):
+    from possibly.cinema_service import enabled
+    if not enabled() or not request.client or request.client.host not in ("127.0.0.1","::1") or request.url.hostname not in ("localhost","127.0.0.1","::1"):
+        raise HTTPException(503,"Local GodRender cinema requires an explicitly configured loopback server")
+    origin=request.headers.get("origin")
+    if origin and origin!=str(request.base_url).rstrip("/"):
+        raise HTTPException(403,"Cross-origin cinema request denied")
+
+@app.post("/api/game/cinema")
+def cinema_submit(req:Catalogue,request:Request):
+    require_local_cinema(request)
+    from possibly.cinema_service import submit
+    try:return submit(catalogue_dir(),req.key,req.candidate)
+    except (RuntimeError,OSError,ValueError) as exc:raise HTTPException(503,str(exc)[:160]) from exc
+
+@app.get("/api/game/cinema/{token}")
+def cinema_status(token:str,request:Request):
+    require_local_cinema(request)
+    from possibly.cinema_service import status
+    try:return status(token)
+    except KeyError:raise HTTPException(404,"Unknown cinema job")
+
+@app.get("/api/game/cinema/{token}/media")
+def cinema_media(token:str,request:Request):
+    require_local_cinema(request)
+    from possibly.cinema_service import media
+    from fastapi.responses import FileResponse
+    try:return FileResponse(media(token),media_type="video/mp4")
+    except KeyError:raise HTTPException(404,"Verified cinema unavailable")
