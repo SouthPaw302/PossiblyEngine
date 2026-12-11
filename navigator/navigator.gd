@@ -57,6 +57,11 @@ var wave_index := 0
 var wave_clock := 0.0
 var wave_playing := false
 var wave_active := false
+var orbit_active := false
+var orbit_positions: Array = []
+var orbit_body: MeshInstance3D
+var orbit_index := 0
+var orbit_clock := 0.0
 var web_logs: Dictionary = {"terrain": [], "stellar": []}
 var web_callback: JavaScriptObject
 var web_partial_limit := 0
@@ -715,7 +720,11 @@ func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -
 func _web_command(args: Array) -> void:
 	if args.is_empty() or web_busy: return
 	var command = str(args[0])
-	if command == "wave":
+	if command == "orbit_lab" and args.size() > 1:
+		_web_orbit(str(args[1]))
+	elif command == "atlas_lab" and args.size() > 2:
+		_web_atlas(str(args[1]),int(args[2]))
+	elif command == "wave":
 		_web_wave()
 	elif command == "wave_toggle":
 		wave_playing = not wave_playing
@@ -728,6 +737,7 @@ func _web_command(args: Array) -> void:
 		var log: Variant = JSON.parse_string(str(args[2]))
 		if next_domain in ["terrain","stellar"] and log is Array:
 			wave_active = false
+			orbit_active = false
 			wave_playing = false
 			game_request_id = str(args[4]) if args.size() > 4 else ""
 			domain = next_domain
@@ -779,6 +789,13 @@ func _set_game_mode(active: bool) -> void:
 	_camera()
 
 func _process(delta: float) -> void:
+	if orbit_active and is_instance_valid(orbit_body) and not orbit_positions.is_empty():
+		orbit_clock += delta
+		if orbit_clock >= 0.045:
+			orbit_clock = 0.0
+			orbit_index = (orbit_index+1)%orbit_positions.size()
+			var p: Array = orbit_positions[orbit_index]
+			orbit_body.position = Vector3(float(p[0]),float(p[2]),-float(p[1]))*10.0
 	if wave_active and wave_playing and not wave_frames.is_empty():
 		wave_clock += delta
 		if wave_clock >= 0.28:
@@ -867,3 +884,58 @@ func _draw_wave() -> void:
 	st.generate_normals()
 	wave_mesh.mesh = st.commit()
 	caption_line.text = "Wave chamber · normalized t = %.3f · numerical simulation" % float(wave_times[wave_index])
+
+func _clear_lab() -> void:
+	wave_active = false
+	wave_playing = false
+	orbit_active = false
+	solver_content.show()
+	artifact_panel.hide()
+	_set_game_mode(true)
+	for child in objects.get_children():
+		objects.remove_child(child)
+		child.queue_free()
+
+func _web_orbit(e: String) -> void:
+	_web_lock(true)
+	var result: Dictionary = await _web_api("game/orbit",{"eccentricity":e})
+	if not result.has("positions"):
+		JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify({"error":result.get("error","Orbit failed")})
+		_web_lock(false)
+		return
+	_clear_lab()
+	orbit_positions = result["positions"]
+	orbit_index = 0
+	orbit_clock = 0.0
+	var trace_node = MeshInstance3D.new()
+	var line = ImmediateMesh.new()
+	var material = _material(Color("#72dfc5"))
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,material)
+	for p in orbit_positions:
+		line.surface_add_vertex(Vector3(float(p[0]),float(p[2]),-float(p[1]))*10.0)
+	line.surface_end()
+	trace_node.mesh = line
+	objects.add_child(trace_node)
+	_marker(Vector3.ZERO,0.9,Color("#ffd27d"))
+	_marker(Vector3.ZERO,0.38,Color("#9dcfff"))
+	orbit_body = objects.get_child(objects.get_child_count()-1)
+	orbit_active = true
+	caption_line.text = "Normalized two-body numerical orbit · display time compressed"
+	JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify({"kind":"orbit","eccentricity":result["eccentricity"],"energy_drift":result["energy_drift"],"closure_error":result["closure_error"],"angular_momentum_drift":result["angular_momentum_drift"],"samples":orbit_positions.size(),"source":result["source"]})
+	_web_lock(false)
+
+func _web_atlas(key: String, candidate: int) -> void:
+	_web_lock(true)
+	var result: Dictionary = await _web_api("game/atlas",{"key":key,"candidate":candidate})
+	if not result.has("points"):
+		JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify({"error":result.get("error","Atlas failed")})
+		_web_lock(false)
+		return
+	_clear_lab()
+	for pt in result["points"]:
+		var p: Array = pt["xyz"]
+		_marker(Vector3(float(p[0]),float(p[2]),-float(p[1])),0.55 if pt["selected"] else 0.15,Color("#ffd27d") if pt["selected"] else Color("#9dcfff"))
+	caption_line.text = str(result["title"])+" · normalized display, not a physical scale"
+	JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify(result)
+	_web_lock(false)
