@@ -1,9 +1,16 @@
 name: Step 13 native GodRender cinematic research
+run-name: Observatory ${{ inputs.request_id || github.run_id }}
 on:
   push:
     branches: [main]
     paths: ['research/cinematic/**', '.github/workflows/step-13-cinematic.yml']
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: Observatory research replay ID
+        type: string
+        required: false
+        default: manual
 permissions:
   contents: read
 jobs:
