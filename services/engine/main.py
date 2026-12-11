@@ -356,3 +356,10 @@ def cinema_media(token:str,request:Request):
     from fastapi.responses import FileResponse
     try:return FileResponse(media(token),media_type="video/mp4")
     except KeyError:raise HTTPException(404,"Verified cinema unavailable")
+
+@app.get("/api/game/ambience/{profile}")
+def game_ambience(profile:str):
+    from possibly.presentation import PROFILES,ambience
+    from fastapi.responses import Response
+    if profile not in PROFILES:raise HTTPException(404,"Unknown artistic soundscape")
+    return Response(ambience(profile,seconds=8,rate=24000),media_type="audio/wav",headers={"Cache-Control":"public, max-age=86400","X-Audio-Origin":"artistic-synthesis-not-observation"})

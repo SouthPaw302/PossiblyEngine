@@ -2,8 +2,8 @@ name: CPU research guide (Nemotron Bolt)
 run-name: Guide ${{ inputs.request_id || 'CPU benchmark' }}
 on:
   push:
-    branches: [game/exploration]
-    paths: ['.github/workflows/guide-cpu.yml']
+    branches: [game/exploration, main]
+    paths: ['.github/workflows/guide-cpu.yml','possibly/guide.py','tools/catalogue_guide_benchmark.py']
   workflow_dispatch:
     inputs:
       request_id:
@@ -21,7 +21,7 @@ permissions:
 jobs:
   cpu-guide:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       OPENBLAS_NUM_THREADS: '1'
       POSSIBLY_GUIDE_URL: http://127.0.0.1:8089/v1
@@ -67,7 +67,7 @@ jobs:
           export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
           "$server" -m /tmp/bolt.gguf --alias nemotron-bolt --host 127.0.0.1 --port 8089 -ngl 0 -c 4096 -t 4 --jinja --parallel 1 > /tmp/guide-server.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; tail -70 /tmp/guide-server.log' EXIT
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..120}; do
             if curl -fsS http://127.0.0.1:8089/health; then break; fi
             if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
@@ -75,6 +75,18 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8089/health
           python -m tools.guide_cpu
+          if [[ "$GUIDE_PAYLOAD" == '{}' ]]; then
+            python research/experiments/gaia_intake.py --release DR3 --archive esa
+            python -m tools.import_gaia --release DR3 --archive esa --output out/gaia-catalogue
+            python -m tools.catalogue_guide_benchmark
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalogue-guide-proof
+          path: catalogue-guide-proof.json
+          retention-days: 7
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: guide-${{ inputs.request_id || 'benchmark' }}

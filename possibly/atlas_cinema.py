@@ -6,6 +6,7 @@ from PIL import Image
 from .catalogue import load_layer
 from .contract import canonical,hash_bytes,check
 from .game_labs import atlas_geometry
+from .presentation import ambience
 ROOT=Path(__file__).resolve().parents[1]
 PIN="03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb"
 def digest(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -17,16 +18,9 @@ def snapshot(directory,key,candidate):
     check(type(candidate) is int and 0<=candidate<len(layer["rows"]),"selection outside layer")
     a=atlas_geometry(layer,candidate)
     check(a["kind"] in ("cartesian","geographic") and a["points"] and any(p["selected"] for p in a["points"]),"selected record has no spatial geometry")
-    return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"points":a["points"],"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":"normalized atlas coordinates, not metric camera flight"}
-def score(path):
-    # Original synthesized artistic ambience; not measured astronomical audio.
-    rate=48000
-    t=np.arange(rate*4)/rate
-    envelope=np.minimum(1,np.minimum(t/.4,(4-t)/.5)).clip(0,1)
-    signal=(np.sin(2*np.pi*55*t)+.35*np.sin(2*np.pi*82.5*t)+.18*np.sin(2*np.pi*110*t))*envelope*.09
-    pcm=np.rint(signal*32767).astype("<i2")
-    with wave.open(str(path),"wb") as w:
-        w.setnchannels(1);w.setsampwidth(2);w.setframerate(rate);w.writeframes(pcm.tobytes())
+    return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"presentation_profile":a["presentation_profile"],"points":a["points"],"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":"normalized atlas coordinates, not metric camera flight"}
+def score(path,profile="stellar"):
+    Path(path).write_bytes(ambience(profile))
 def render(scene,out,godot,godrender):
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=True)
     frames=out/"frames";frames.mkdir()
@@ -39,6 +33,9 @@ def render(scene,out,godot,godrender):
     capture=out/"capture-project";capture.mkdir()
     shutil.copyfile(ROOT/"research/godot/project.godot",capture/"project.godot")
     shutil.copyfile(ROOT/"research/cinematic/atlas_capture.gd",capture/"atlas_capture.gd")
+    presentation=ROOT/"navigator/atlas_presentation.gd"
+    if not presentation.is_file(): presentation=ROOT/"research/cinematic/atlas_presentation.gd"
+    shutil.copyfile(presentation,capture/"atlas_presentation.gd")
     run([godot,"--path",capture,"--rendering-method","gl_compatibility","--audio-driver","Dummy","--resolution","640x360","--script","res://atlas_capture.gd","--",out/"scene.json",frames])
     cam=json.loads((frames/"camera.json").read_text())
     check(cam["fps"]==24 and cam["transform"]=="[x,z,-y]" and cam["size"]==38 and len(cam["frames"])==96,"camera contract")
@@ -58,7 +55,7 @@ def render(scene,out,godot,godrender):
             check(image.size==(640,360),"frame dimensions")
     check(len({digest(p) for p in frames.glob("frame_*.png")})>1,"static source")
     run(["ffmpeg","-v","error","-y","-framerate","24","-i",frames/"frame_%03d.png","-c:v","ffv1","-pix_fmt","bgr0",out/"source.mkv"])
-    score(out/"ambience.wav")
+    score(out/"ambience.wav",scene["presentation_profile"])
     manifest={"schema":"godrender.production.v1","fps":24,"width":640,"height":360,"human_visual_approval":False,"audio":{"path":"ambience.wav","sha256":digest(out/"ambience.wav")},"shots":[{"id":"atlas","seconds":4,"mode":"video_fx","video":{"path":"source.mkv","sha256":digest(out/"source.mkv")},"fx_ids":[]}]}
     write(out/"manifest.json",manifest)
     cmd=[sys.executable,godrender/"render/godrender_runtime.py"]
@@ -85,6 +82,6 @@ def render(scene,out,godot,godrender):
         x,y=map(round,cam["frames"][i]["pixels"][selected])
         patch=frame[max(0,y-10):y+11,max(0,x-10):x+11]
         check(patch.size>0 and np.count_nonzero((patch[:,:,0]>155)&(patch[:,:,1]>120)&(patch[:,:,2]<130))>3,"selected marker not visible")
-    result={"status":"PASS_ATLAS_CINEMA","key":scene["key"],"record_id":scene["record_id"],"layer_sha256":scene["layer_sha256"],"source_sha256":scene["source"]["content_sha256"],"scene_sha256":digest(out/"scene.json"),"camera_sha256":digest(frames/"camera.json"),"movie_sha256":digest(movie),"frames":96,"fps":24,"audio":"original artistic ambience, not observational sound","max_projection_error_px":maxerr,"godrender_revision":PIN,"human_visual_approval":False}
+    result={"status":"PASS_ATLAS_CINEMA","key":scene["key"],"record_id":scene["record_id"],"layer_sha256":scene["layer_sha256"],"source_sha256":scene["source"]["content_sha256"],"scene_sha256":digest(out/"scene.json"),"camera_sha256":digest(frames/"camera.json"),"movie_sha256":digest(movie),"frames":96,"fps":24,"presentation_profile":scene["presentation_profile"],"audio":"original artistic ambience, not observational sound","max_projection_error_px":maxerr,"godrender_revision":PIN,"human_visual_approval":False}
     write(out/"verification.json",result)
     return result

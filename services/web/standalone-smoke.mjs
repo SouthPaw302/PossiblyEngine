@@ -16,6 +16,8 @@ try {
  if(explorer.station.startsWith('atlas:')){
    const layer=JSON.parse(await page.evaluate(()=>window.possiblyLabResult));
    assert.equal(layer.origin,'empirical');
+   assert.equal(layer.presentation_profile,'stellar');
+   assert(layer.points.every(p=>p.style&&p.style.radius>0));
    assert(layer.points.length>0 && layer.selected.id && layer.source.content_sha256);
    if(explorer.station.includes('gaia-')) assert.equal(layer.source.license,'CC-BY-NC-3.0-IGO');
    await page.evaluate(()=>window.possiblyGodotCommand('explorer_ask','What is the selected record and its distance?'));

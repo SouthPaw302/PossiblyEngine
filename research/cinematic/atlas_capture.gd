@@ -1,4 +1,5 @@
 extends SceneTree
+const Presentation = preload("res://atlas_presentation.gd")
 # Actual catalogue atlas display coordinates; only presentation is animated.
 func _initialize():
 	call_deferred("capture")
@@ -19,23 +20,13 @@ func capture():
 	env.environment.background_mode = Environment.BG_COLOR
 	env.environment.background_color = Color("#091526")
 	world.add_child(env)
+	var sun = DirectionalLight3D.new()
+	world.add_child(sun)
+	Presentation.configure(env.environment,sun,str(data.get("presentation_profile","laboratory")))
 	var focus := Vector3.ZERO
 	var markers: Array[Node3D] = []
 	for pt in data["points"]:
-		var p: Array = pt["xyz"]
-		var node = MeshInstance3D.new()
-		var sphere = SphereMesh.new()
-		sphere.radius = 0.55 if pt["selected"] else 0.15
-		sphere.height = sphere.radius * 2
-		sphere.radial_segments = 12
-		sphere.rings = 6
-		var mat = StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color("#ffd27d" if pt["selected"] else "#9dcfff")
-		node.mesh = sphere
-		node.material_override = mat
-		world.add_child(node)
-		node.position = Vector3(float(p[0]),float(p[2]),-float(p[1]))
+		var node := Presentation.marker(world,pt)
 		markers.append(node)
 		if pt["selected"]: focus = node.position
 	# A decorative reference grid gives the camera visible spatial orientation.
@@ -61,7 +52,7 @@ func capture():
 	camera.current = true
 	var label = Label.new()
 	label.position = Vector2(12,12)
-	label.text = str(data["title"]).left(75) + " | " + str(data["origin"]).to_upper() + "\nNormalized catalogue view / decorative grid + artistic score"
+	label.text = str(data["title"]).left(75) + " | " + str(data["origin"]).to_upper() + "\nNormalized catalogue view / illustrative lighting + artistic score"
 	label.add_theme_font_size_override("font_size",16)
 	root.add_child(label)
 	var frames = []

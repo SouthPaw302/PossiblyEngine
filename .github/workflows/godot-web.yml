@@ -75,7 +75,7 @@ jobs:
       - name: Package verified game and scientific engine
         run: |
           mkdir -p out/game-package
-          git archive HEAD possibly services/engine research adapters docs tools main.py requirements.txt | tar -x -C out/game-package
+          git archive HEAD possibly services/engine research adapters docs tools navigator/atlas_presentation.gd main.py requirements.txt | tar -x -C out/game-package
           mkdir -p out/game-package/services/web
           cp -r services/web/dist out/game-package/services/web/
           printf '%s\n' 'Python 3.12: python -m pip install -r requirements.txt' 'Launch: python -m tools.serve_game' 'Open http://127.0.0.1:4173' 'For local scientific catalogues follow docs/GODOT_WEB.md. No restricted data is packaged.' 'External AI and mesh require separate runtime configuration.' > out/game-package/START.txt

@@ -8,6 +8,7 @@ from research.generation.fixture import admissible,sha_bytes
 from research.navigation.fixture import cases,SIGMA
 from possibly.catalogue import query
 from possibly.contract import identity
+from possibly.presentation import profile_for,marker_style
 
 def png(a):
     stream=io.BytesIO()
@@ -61,6 +62,7 @@ def atlas_geometry(layer, candidate=0):
             row=rows[i];a=row["values"]["min_age"];b=row["values"]["max_age"]
             if a is not None and b is not None:intervals.append({"label":row["label"],"min":float(a),"max":float(b)})
     else:kind="table"
+    profile=profile_for(layer.get("key",""),kind)
     if axes:
         for i in range(n):
             row=rows[i]
@@ -71,5 +73,5 @@ def atlas_geometry(layer, candidate=0):
             else:normalized=(arr-center)*np.asarray([32,32,8])/np.maximum(span,1e-12)
             shown=set(indices)
             for (i,_),p in zip(sample,normalized):
-                if i in shown: points.append({"id":rows[i]["id"],"label":rows[i]["label"],"xyz":p.tolist(),"selected":i==candidate})
-    return {"kind":kind,"axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}
+                if i in shown: points.append({"id":rows[i]["id"],"label":rows[i]["label"],"xyz":p.tolist(),"selected":i==candidate,"style":marker_style(profile,rows[i],cols)})
+    return {"kind":kind,"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}

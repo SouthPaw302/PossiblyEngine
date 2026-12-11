@@ -32,6 +32,9 @@ var cinema_media := ""
 var prev_record: Button
 var next_record: Button
 var open_record: Button
+var ambience_button: Button
+var ambience_player: AudioStreamPlayer
+var ambience_epoch := 0
 
 func setup(h: Control) -> void:
 	host = h
@@ -90,6 +93,12 @@ func setup(h: Control) -> void:
 	var center = host.button("Center camera")
 	tools.add_child(center)
 	center.pressed.connect(func(): host.stop_camera_tour(); host.game_focus = Vector3.ZERO; host.game_pitch = 0.6; host._camera())
+	ambience_button = host.button("Soundscape: off")
+	tools.add_child(ambience_button)
+	ambience_button.pressed.connect(_toggle_ambience)
+	ambience_player = AudioStreamPlayer.new()
+	add_child(ambience_player)
+	ambience_player.volume_db = -8.0
 	var camera_row = HBoxContainer.new()
 	add_child(camera_row)
 	for item in [["Focus object","focus"],["Turn left","left"],["Turn right","right"],["Closer","closer"],["Farther","farther"],["Cinematic tour","tour"],["Stop tour","stop"]]:
@@ -136,6 +145,7 @@ func _add(title: String, key: String) -> void:
 func _controls() -> void:
 	var mission_active = mode == "mission" and not mission_state.is_empty()
 	stations.disabled = busy
+	ambience_button.disabled = busy or mode.is_empty()
 	scan.disabled = busy or not mission_active or clue_count >= int(mission_state.get("max_clues", 0)) or bool(mission_state.get("solved", false))
 	back.disabled = busy or not mission_active or clue_count == 0
 	next.disabled = busy or not mission_active or candidate + 1 >= int(mission_state.get("count", 0))
@@ -186,6 +196,7 @@ func _load_catalogues() -> void:
 func _choose(i: int) -> void:
 	if busy or host.web_busy or i <= 0: return
 	var key = choices[i]
+	_stop_ambience()
 	mission_state = {}
 	question_history.clear()
 	records.hide()
@@ -401,3 +412,48 @@ func _render_environment() -> void:
 	notebook.show()
 	busy = false
 	_controls()
+
+func _stop_ambience() -> void:
+	ambience_epoch += 1
+	ambience_player.stop()
+	ambience_button.text = "Soundscape: off"
+
+func _toggle_ambience() -> void:
+	if ambience_player.playing or ambience_button.text == "Loading soundscape":
+		_stop_ambience()
+		return
+	var profile := "laboratory"
+	if mode.begins_with("atlas:"):
+		profile = str(atlas_state.get("presentation_profile","laboratory"))
+	elif mode == "mission":
+		profile = "stellar" if mission_id == "lost-star" else "terrestrial"
+	elif mode == "orbit":
+		profile = "stellar"
+	ambience_epoch += 1
+	var epoch := ambience_epoch
+	ambience_button.text = "Loading soundscape"
+	var request = HTTPRequest.new()
+	add_child(request)
+	var origin := str(JavaScriptBridge.get_interface("window").location.origin)
+	if request.request(origin+"/api/game/ambience/"+profile) != OK:
+		request.queue_free()
+		ambience_button.text = "Soundscape unavailable"
+		return
+	var reply: Array = await request.request_completed
+	request.queue_free()
+	if epoch != ambience_epoch: return
+	var raw: PackedByteArray = reply[3]
+	# Endpoint emits fixed standard mono PCM WAV: 44-byte header.
+	if reply[0] != HTTPRequest.RESULT_SUCCESS or reply[1] != 200 or raw.size() != 384044:
+		ambience_button.text = "Soundscape unavailable"
+		return
+	var stream = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 24000
+	stream.stereo = false
+	stream.data = raw.slice(44)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = 192000
+	ambience_player.stream = stream
+	ambience_player.play()
+	ambience_button.text = "Soundscape: on (artistic)"

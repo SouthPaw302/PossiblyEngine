@@ -2,7 +2,7 @@ name: Selected catalogue GodRender cinema
 on:
   push:
     branches: [main]
-    paths: ['possibly/atlas_cinema.py','research/cinematic/atlas_capture.gd','tools/render_atlas.py','.github/workflows/atlas-cinema.yml']
+    paths: ['possibly/atlas_cinema.py','research/cinematic/atlas_capture.gd','tools/render_atlas.py','possibly/presentation.py','navigator/atlas_presentation.gd','.github/workflows/atlas-cinema.yml']
   workflow_dispatch:
 permissions:
   contents: read

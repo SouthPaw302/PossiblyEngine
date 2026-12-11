@@ -61,3 +61,17 @@ class ObservatoryTest(unittest.TestCase):
             a=atlas_geometry(layer,0); b=atlas_geometry(layer,599)
             self.assertEqual(a["points"][0]["xyz"],b["points"][0]["xyz"])
             self.assertTrue(any(x["id"]=="r599" and x["selected"] for x in b["points"]))
+
+    def test_artistic_soundscapes(self):
+        import hashlib,io,wave
+        digests=set()
+        for profile in ("stellar","terrestrial","molecular","laboratory"):
+            r=self.c.get("/api/game/ambience/"+profile)
+            self.assertEqual(r.status_code,200)
+            self.assertEqual(r.headers["X-Audio-Origin"],"artistic-synthesis-not-observation")
+            self.assertEqual(len(r.content),384044)
+            with wave.open(io.BytesIO(r.content)) as w:
+                self.assertEqual((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes()),(1,2,24000,192000))
+            digests.add(hashlib.sha256(r.content).hexdigest())
+        self.assertEqual(len(digests),4)
+        self.assertEqual(self.c.get("/api/game/ambience/unknown").status_code,404)

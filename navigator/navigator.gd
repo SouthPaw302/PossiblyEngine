@@ -10,6 +10,9 @@ var domain: String = "terrain"
 var remembered: Dictionary = {}
 var domain_keys: Array[String] = ["terrain","stellar","artifact"]
 const ArtifactPanel = preload("res://artifact_panel.gd")
+const AtlasPresentation = preload("res://atlas_presentation.gd")
+var atlas_environment: Environment
+var atlas_light: DirectionalLight3D
 var artifact_panel: ArtifactPanel
 var solver_content: HBoxContainer
 var artifact_toggle: OptionButton
@@ -261,6 +264,8 @@ func _build() -> void:
 	sun.rotation_degrees = Vector3(-55,-25,0)
 	sun.light_energy = 1.1
 	scene.add_child(sun)
+	atlas_environment = env.environment
+	atlas_light = sun
 	objects = Node3D.new()
 	scene.add_child(objects)
 	camera = Camera3D.new()
@@ -462,6 +467,7 @@ func _material(c: Color) -> StandardMaterial3D:
 	return m
 
 func _draw_geometry() -> void:
+	AtlasPresentation.configure(atlas_environment,atlas_light,"terrestrial" if game_mode and domain=="terrain" else "laboratory")
 	for child in objects.get_children():
 		objects.remove_child(child)
 		child.queue_free()
@@ -910,6 +916,7 @@ func _draw_wave() -> void:
 	caption_line.text = "Wave chamber · normalized t = %.3f · numerical simulation" % float(wave_times[wave_index])
 
 func _clear_lab() -> void:
+	AtlasPresentation.configure(atlas_environment,atlas_light,"laboratory")
 	stop_camera_tour()
 	atlas_focus_valid = false
 	wave_active = false
@@ -959,14 +966,14 @@ func _web_atlas(key: String, candidate: int) -> void:
 		_web_lock(false)
 		return
 	_clear_lab()
+	var profile := str(result.get("presentation_profile","laboratory"))
+	AtlasPresentation.configure(atlas_environment,atlas_light,profile)
 	for pt in result["points"]:
-		var p: Array = pt["xyz"]
-		var pos := Vector3(float(p[0]),float(p[2]),-float(p[1]))
-		_marker(pos,0.55 if pt["selected"] else 0.15,Color("#ffd27d") if pt["selected"] else Color("#9dcfff"))
+		var marker := AtlasPresentation.marker(objects,pt)
 		if pt["selected"]:
-			atlas_focus = pos
+			atlas_focus = marker.position
 			atlas_focus_valid = true
-	caption_line.text = str(result["title"])+" · normalized display, not a physical scale"
+	caption_line.text = str(result["title"])+" · "+profile+" presentation · normalized geometry, illustrative lighting"
 	JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify(result)
 	_web_lock(false)
 
