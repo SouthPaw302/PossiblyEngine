@@ -1,0 +1,30 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ page.on('pageerror',e=>console.error('pageerror',e));
+ page.on('console',m=>console.log('observatory',m.type(),m.text()));
+ await page.goto(process.env.BASE_URL||'http://127.0.0.1:4173');
+ await page.getByRole('button',{name:'Observatory',exact:true}).click();
+ await page.getByRole('button',{name:'Image detective'}).click();
+ await page.getByText('36 compatible pictures out of 36',{exact:false}).waitFor({timeout:30000});
+ await page.getByRole('button',{name:'Reveal half'}).click();
+ await page.getByText('3 compatible pictures out of 36',{exact:false}).waitFor({timeout:30000});
+ await page.getByRole('button',{name:'Reveal more'}).click();
+ await page.getByText('1 compatible pictures out of 36',{exact:false}).waitFor({timeout:30000});
+ await page.screenshot({path:'observatory-image.png'});
+ await page.getByRole('button',{name:'Test contradiction'}).click();
+ await page.getByText('0 compatible pictures out of 36',{exact:false}).waitFor({timeout:30000});
+ await page.getByRole('button',{name:'Orbital station'}).click();
+ await page.getByText('One orbit · 181 calculated positions',{exact:false}).waitFor({timeout:90000});
+ await page.screenshot({path:'observatory-orbit.png'});
+ const f=page.frames().find(f=>f.url().includes('/godot/index.html'));
+ assert.equal(JSON.parse(await f.evaluate(()=>window.possiblyLabResult)).kind,'orbit');
+ await page.locator('#labEcc').selectOption('0.75');
+ await page.getByRole('button',{name:'Launch orbit'}).click();
+ await f.waitForFunction(()=>{try{return JSON.parse(window.possiblyLabResult).eccentricity===0.75}catch{return false}},{},{timeout:30000});
+ await page.getByRole('button',{name:'Research engines'}).click();
+ await page.getByRole('button',{name:/GodRender · cinematic replay/}).waitFor({timeout:30000});
+ console.log('PASS_OBSERVATORY_STATIONS');
+}finally{await browser.close()}
