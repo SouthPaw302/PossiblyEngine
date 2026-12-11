@@ -14,3 +14,7 @@ Constraint-driven navigation of mathematical possibility spaces. Research Steps 
 - [Local release candidate](docs/RELEASE_CANDIDATE.md) (Step 29 submitted)
 
 Reproduce individual experiments using their pinned workflow profiles, not a single combined environment. Owner reopened bounded Gaia intake Dec 9; no bulk intake. No private assets, bundled model weights or third-party source code copied here. No project license selected. Steps 25–29 require explicit direction after research review.
+
+## Experimental scientific domain — Computational Artifact Analysis
+
+On the isolated `research/tilma-observatory` branch, the [artifact analysis workspace](research/artifact-analysis/README.md) introduces local image measurement and a native Navigator workspace. First case: [Tilma Observatory](research/artifact-analysis/tilma-observatory/README.md). Implementation submitted; native runtime verification pending. No change to existing solver or release claims.

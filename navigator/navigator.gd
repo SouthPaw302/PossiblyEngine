@@ -8,7 +8,11 @@ const MUTED = Color("#9bb1c7")
 const ACCENT = Color("#6ce0c1")
 var domain: String = "terrain"
 var remembered: Dictionary = {}
-var domain_keys: Array[String] = ["terrain","stellar"]
+var domain_keys: Array[String] = ["terrain","stellar","artifact"]
+const ArtifactPanel = preload("res://artifact_panel.gd")
+var artifact_panel: VBoxContainer
+var solver_content: HBoxContainer
+var artifact_toggle: OptionButton
 var catalogue_filters: Dictionary = {}
 var packet: Dictionary = {}
 var db_path: String
@@ -122,7 +126,12 @@ func _build() -> void:
 	var brand = label("POSSIBLY / ENGINE", 24, ACCENT)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(brand)
-	top.add_child(label("VIRTUAL NAVIGATOR     /     LOCAL CPU     /     SYNTHETIC LAB", 14, MUTED))
+	top.add_child(label("VIRTUAL NAVIGATOR     /     LOCAL CPU", 14, MUTED))
+	artifact_toggle = OptionButton.new()
+	artifact_toggle.add_item("Possibility spaces")
+	artifact_toggle.add_item("Computational Artifact Analysis")
+	top.add_child(artifact_toggle)
+	artifact_toggle.item_selected.connect(_workspace_selected)
 	var sub = HBoxContainer.new()
 	outer.add_child(sub)
 	headline = label("Loading mathematical space", 20)
@@ -133,6 +142,7 @@ func _build() -> void:
 	counts = label("", 14, MUTED)
 	outer.add_child(counts)
 	var content = HBoxContainer.new()
+	solver_content = content
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 10)
 	outer.add_child(content)
@@ -141,6 +151,7 @@ func _build() -> void:
 	domain_picker = OptionButton.new()
 	domain_picker.add_item("Procedural terrain")
 	domain_picker.add_item("Synthetic stellar field")
+	domain_picker.add_item("Computational Artifact Analysis")
 	var directory = OS.get_environment("POSSIBLY_CATALOGUE_DIR")
 	if not directory.is_empty():
 		var manifest = JSON.parse_string(FileAccess.get_file_as_string(directory.path_join("manifest.json")))
@@ -247,6 +258,10 @@ func _build() -> void:
 	undo_button = button("Previous snapshot / undo")
 	right.add_child(undo_button)
 	undo_button.pressed.connect(_undo)
+	artifact_panel = ArtifactPanel.new()
+	outer.add_child(artifact_panel)
+	artifact_panel.setup(python)
+	artifact_panel.hide()
 	outer.add_child(label("EVIDENCE FIRST   ·   Camera and candidate preview never rewrite a state   ·   No physical epoch propagation", 13, MUTED))
 	_camera()
 
@@ -276,9 +291,25 @@ func _refresh(candidate: int = 0, limit: int = 0) -> void:
 	var r = _request(args)
 	if not r.is_empty(): _apply(r)
 
+func _workspace_selected(i: int) -> void:
+	if i == 1:
+		_switch_domain(domain_keys.find("artifact"))
+	elif domain == "artifact":
+		_switch_domain(0)
+
 func _switch_domain(i: int) -> void:
-	if refreshing: return
+	if refreshing or i < 0 or i >= domain_keys.size(): return
 	domain = domain_keys[i]
+	domain_picker.select(i)
+	var is_artifact = domain == "artifact"
+	artifact_toggle.select(1 if is_artifact else 0)
+	solver_content.visible = not is_artifact
+	artifact_panel.visible = is_artifact
+	if is_artifact:
+		headline.text = "Computational Artifact Analysis"
+		status.text = "LOCAL WORKSPACE"
+		counts.text = "Tilma Observatory · source-pixel coordinates · no solver claims"
+		return
 	_refresh()
 
 func _add_observation() -> void:

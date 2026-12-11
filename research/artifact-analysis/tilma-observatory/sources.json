@@ -1,0 +1,38 @@
+{
+  "schema": "possibly.artifact-sources.v1",
+  "case": "tilma-observatory",
+  "sources": [
+    {
+      "id": "color-upload",
+      "file_hint": "1000110697.jpg",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sha256": "cded9dc22535f67b4e6ff4b1bc5198c9afe1a6ceb56aeaa52a3ce9b57db6acb1",
+      "status": "local chat copy; candidate attribution; verify original",
+      "locator": "https://commons.wikimedia.org/wiki/File:1531_Nuestra_Se%C3%B1ora_de_Guadalupe_anagoria.jpg"
+    },
+    {
+      "id": "archive-upload",
+      "file_hint": "1000110696.jpg",
+      "dimensions": [
+        1219,
+        1536
+      ],
+      "sha256": "8c555b24b91e44c4170d2a5aae05bea6cf154c8d2afb2fee308af447d7293617",
+      "status": "local chat copy; verify archive metadata",
+      "locator": "https://commons.wikimedia.org/wiki/File:The_Indian%27s_tilma_which_hangs_over_the_altar_at_the_Church_of_Our_Lady_of_Guadalupe,_Mexico,_ca.1900_(CHS-689).jpg"
+    },
+    {
+      "id": "conservation-report",
+      "locator": "https://www.dhial.org/diccionario/index.php?title=GUADALUPE%3B_Informe_sobre_aspectos_de_conservaci%C3%B3n_y_restauraci%C3%B3n_de_la_imagen_original",
+      "status": "bibliographic lead; original report and laboratory records require verification"
+    },
+    {
+      "id": "infrared-candidate",
+      "locator": "https://commons.wikimedia.org/wiki/File:Our_Lady_of_Guadalupe_(Infrared_Photograph).jpg",
+      "status": "provenance unverified; do not use as calibrated spectral input"
+    }
+  ]
+}
