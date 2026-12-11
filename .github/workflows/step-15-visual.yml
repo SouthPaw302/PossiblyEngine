@@ -1,9 +1,16 @@
 name: Step 15 CPU visual retrieval
+run-name: Observatory ${{ inputs.request_id || github.run_id }}
 on:
   push:
     branches: [main]
     paths: ['research/visual/*.py','research/visual/candidates.json','.github/workflows/step-15-visual.yml']
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: Observatory research replay ID
+        type: string
+        required: false
+        default: manual
 permissions:
   contents: read
 jobs:
