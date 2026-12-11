@@ -62,6 +62,7 @@ jobs:
             sleep 1
           done
           cd services/web
+          node standalone-smoke.mjs
           node godot-smoke.mjs
           node game-smoke.mjs
           node observatory-smoke.mjs
@@ -90,6 +91,7 @@ jobs:
         with:
           name: godot-web-verification
           path: |
+            services/web/standalone-explorer.png
             services/web/godot-stellar.png
             services/web/godot-artifact.png
             services/web/game-terrain.png

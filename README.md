@@ -18,3 +18,7 @@ Reproduce individual experiments using their pinned workflow profiles, not a sin
 ## Experimental scientific domain — Computational Artifact Analysis
 
 On the isolated `research/tilma-observatory` branch, the [artifact analysis workspace](research/artifact-analysis/README.md) introduces local image measurement and a native Navigator workspace. First case: [Tilma Observatory](research/artifact-analysis/tilma-observatory/README.md). Implementation submitted; native runtime verification pending. No change to existing solver or release claims.
+
+## Standalone explorer
+
+[Godot application and local Gaia provisioning](docs/EXPLORER.md). The web root opens Godot directly; the advanced workbench remains at `/?legacy=1`.

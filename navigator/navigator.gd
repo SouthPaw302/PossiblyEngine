@@ -93,6 +93,12 @@ func _ready() -> void:
 		web_callback = JavaScriptBridge.create_callback(_web_command)
 		JavaScriptBridge.get_interface("window").possiblyGodotCommand = web_callback
 		_web_start()
+		if JavaScriptBridge.eval("window.self === window.top") == true:
+			var deck = preload("res://explorer_deck.gd").new()
+			var outer = game_top.get_parent()
+			outer.add_child(deck)
+			outer.move_child(deck,0)
+			deck.setup(self)
 	else:
 		_refresh()
 	if not artifact_test_source.is_empty(): call_deferred("_artifact_test", artifact_test_source)
