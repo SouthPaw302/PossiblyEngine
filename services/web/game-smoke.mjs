@@ -1,0 +1,38 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ page.on('console',m=>console.log('game:',m.type(),m.text()));
+ page.on('pageerror',e=>console.error(e));
+ await page.goto(process.env.BASE_URL||'http://127.0.0.1:4173');
+ await page.getByRole('button',{name:/The Lost Valley/}).click({timeout:30000});
+ await page.getByText('Your scanner is ready.',{exact:false}).waitFor({timeout:90000});
+ const frame=()=>page.frames().find(f=>f.url().includes('/godot/index.html'));
+ const getState=async()=>JSON.parse(await frame().evaluate(()=>window.possiblyGodotState));
+ const initial=await getState();assert.equal(initial.admitted,64);assert(initial.game_mode);assert(initial.geometry_nodes>0);
+ await page.getByRole('button',{name:'Plot optimal route'}).click();
+ await page.getByText('Gold route: optimal synthetic cost',{exact:false}).waitFor({timeout:30000});
+ await page.screenshot({path:'game-terrain.png'});
+ await page.getByRole('button',{name:'Wave chamber'}).click();
+ await page.getByText('Wave chamber:',{exact:false}).waitFor({timeout:30000});
+ await page.screenshot({path:'game-wave.png'});
+ await page.getByRole('button',{name:'Return to expedition'}).click();
+ await page.getByText('Your scanner is ready.',{exact:false}).waitFor({timeout:90000});
+ await page.getByRole('button',{name:/The Missing Star/}).click();
+ await page.getByText('Your scanner is ready.',{exact:false}).waitFor({timeout:90000});
+ await page.getByRole('button',{name:/collect reading/}).click();
+ await page.getByText('Reading recorded.',{exact:false}).waitFor({timeout:90000});
+ const after=await getState();assert.equal(after.admitted,2);assert.equal(after.evidence,1);
+ await page.getByRole('button',{name:/collect reading/}).click();
+ await page.getByText('Discovery complete.',{exact:false}).waitFor({timeout:90000});
+ assert.equal((await getState()).admitted,1);
+ await page.getByRole('button',{name:'Undo reading'}).click();
+ await page.getByText('Reading recorded.',{exact:false}).waitFor({timeout:90000});
+ assert.equal((await getState()).state_id,after.state_id);
+ await page.getByRole('textbox',{name:'Ask the guide'}).fill('Are these stars real?');
+ await page.getByRole('button',{name:'Ask guide'}).click();
+ await page.getByText('The seven mission stars are synthetic.',{exact:false}).waitFor({timeout:30000});
+ await page.screenshot({path:'game-stellar.png'});
+ console.log('PASS_EXPLORATION_GAME');
+}finally{await browser.close()}
