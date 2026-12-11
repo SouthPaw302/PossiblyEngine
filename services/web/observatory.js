@@ -6,7 +6,7 @@ export function initObservatory(api){
  function status(s){$('labStatus').textContent=s}
  function evidence(q){$('labEvidence').textContent=JSON.stringify(q,null,2)}
  function show(name){active=name;serial++;busy=false;for(const n of ['Orbit','Atlas','Image','Research'])$('lab'+n+'Panel').hidden=n.toLowerCase()!==name;$('labWorld').hidden=!['orbit','atlas'].includes(name);if($('labWorld').hidden&&loaded){frame.removeAttribute('src');loaded=false}status('Station ready.');evidence({})}
- async function scene(args){if(!loaded){frame.src='/godot/index.html';loaded=true}const token=++serial;let sent=false;
+ async function scene(args){if(!loaded){frame.src='/godot/index.html?embedded=1';loaded=true}const token=++serial;let sent=false;
   for(let i=0;i<300;i++){if(token!==serial)return null;
    try{const w=frame.contentWindow;if(!sent&&w.possiblyGodotCommand&&w.possiblyGodotState&&!w.possiblyGodotBusy){w.possiblyLabResult='';w.possiblyGodotCommand(...args);sent=true}
     if(sent&&w.possiblyLabResult&&!w.possiblyGodotBusy){const q=JSON.parse(w.possiblyLabResult);if(q.error)throw Error(q.error);return q}

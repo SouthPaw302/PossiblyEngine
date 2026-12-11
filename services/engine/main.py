@@ -285,6 +285,23 @@ def game_atlas(req:Catalogue):
     if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
     return atlas_geometry(layer,req.candidate)
 
+class AtlasGuideRequest(Strict):
+    key: str = Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
+    candidate: int = Field(default=0,ge=0,le=4095)
+    question: str = Field(min_length=1,max_length=1500)
+    history: list[GuideTurn] = Field(default_factory=list,max_length=6)
+
+@app.post("/api/game/atlas/guide")
+def game_atlas_guide(req:AtlasGuideRequest):
+    from possibly.guide import catalogue_answer
+    directory=catalogue_dir()
+    if not (directory/"manifest.json").is_file():
+        raise HTTPException(503,"Scientific catalogue bundle not provisioned")
+    layer=load_layer(directory,req.key)
+    if req.candidate>=len(layer["rows"]):
+        raise HTTPException(422,"Selection outside layer")
+    return catalogue_answer(req.question,layer,req.candidate,[x.model_dump() for x in req.history])
+
 @app.get("/api/game/mesh/status/{request_id}")
 def mesh_job_status(request_id:str):
     from possibly.mesh_bridge import status,configured

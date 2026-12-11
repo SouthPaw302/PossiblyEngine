@@ -18,6 +18,21 @@ try {
    assert.equal(layer.origin,'empirical');
    assert(layer.points.length>0 && layer.selected.id && layer.source.content_sha256);
    if(explorer.station.includes('gaia-')) assert.equal(layer.source.license,'CC-BY-NC-3.0-IGO');
+   await page.evaluate(()=>window.possiblyGodotCommand('explorer_ask','What is the selected record and its distance?'));
+   await page.waitForFunction(()=>window.possiblyExplorerGuide,{},{timeout:30000});
+   const guide=JSON.parse(await page.evaluate(()=>window.possiblyExplorerGuide));
+   assert.equal(guide.record_id,layer.selected.id);
+   assert(guide.answer.includes(layer.selected.id) && guide.layer_sha256);
+   await page.evaluate(()=>window.possiblyGodotCommand('explorer_tour'));
+   await page.waitForFunction(()=>window.possiblyExplorerTour==='started');
+   const after=JSON.parse(await page.evaluate(()=>window.possiblyLabResult));
+   assert.equal(after.selected.id,layer.selected.id);
+   if(layer.rows>1){
+     await page.evaluate(()=>window.possiblyGodotCommand("explorer_record",1));
+     await page.waitForFunction(()=>!window.possiblyGodotBusy&&JSON.parse(window.possiblyLabResult).selected_index===1,{},{timeout:30000});
+     const second=JSON.parse(await page.evaluate(()=>window.possiblyLabResult));
+     assert.notEqual(second.selected.id,layer.selected.id);
+   }
  } else assert(explorer.status.includes('Synthetic star expedition'));
  if(process.env.NO_SCREENSHOT!=='1') await page.screenshot({path:'standalone-explorer.png'});
  assert.equal(errors.length,0,errors.join('\n'));

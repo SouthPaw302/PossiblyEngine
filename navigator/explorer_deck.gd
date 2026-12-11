@@ -20,6 +20,15 @@ var busy := false
 var choices: Array[String] = []
 var question_history: Array = []
 var initial_selection := true
+var atlas_state: Dictionary = {}
+var selected_record := 0
+var replay_id := ""
+var provider_picker: OptionButton
+var replay_button: Button
+var replay_link := ""
+var prev_record: Button
+var next_record: Button
+var open_record: Button
 
 func setup(h: Control) -> void:
 	host = h
@@ -55,9 +64,14 @@ func setup(h: Control) -> void:
 	records.custom_minimum_size.x = 100
 	row.add_child(records)
 	records.hide()
-	var open = host.button("Open record")
-	row.add_child(open)
-	open.pressed.connect(_record)
+	open_record = host.button("Open record")
+	row.add_child(open_record)
+	open_record.pressed.connect(_record)
+	prev_record = host.button("Previous object")
+	next_record = host.button("Next object")
+	for b in [prev_record,next_record]: row.add_child(b)
+	prev_record.pressed.connect(func(): records.value = maxi(0,selected_record-1); _record())
+	next_record.pressed.connect(func(): records.value = mini(int(records.max_value),selected_record+1); _record())
 	var tools = HBoxContainer.new()
 	add_child(tools)
 	scan = host.button("Collect reading")
@@ -72,7 +86,17 @@ func setup(h: Control) -> void:
 	inspect.pressed.connect(func(): notebook.visible = not notebook.visible)
 	var center = host.button("Center camera")
 	tools.add_child(center)
-	center.pressed.connect(func(): host.game_focus = Vector3.ZERO; host.game_pitch = 0.6; host._camera())
+	center.pressed.connect(func(): host.stop_camera_tour(); host.game_focus = Vector3.ZERO; host.game_pitch = 0.6; host._camera())
+	var camera_row = HBoxContainer.new()
+	add_child(camera_row)
+	for item in [["Focus object","focus"],["Turn left","left"],["Turn right","right"],["Closer","closer"],["Farther","farther"],["Cinematic tour","tour"],["Stop tour","stop"]]:
+		var control = host.button(item[0])
+		camera_row.add_child(control)
+		var action: String = item[1]
+		control.pressed.connect(func(): _camera_action(action))
+	replay_button = host.button("GodRender research replay")
+	camera_row.add_child(replay_button)
+	replay_button.pressed.connect(_replay)
 	info = host.label("Choose an expedition. Empirical catalogue layers appear when verified data is provisioned.", 15, host.MUTED)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(info)
@@ -84,10 +108,14 @@ func setup(h: Control) -> void:
 	var chat = HBoxContainer.new()
 	add_child(chat)
 	ask = LineEdit.new()
-	ask.placeholder_text = "Ask the scientific guide about your expedition"
+	ask.placeholder_text = "Ask about this world, object, measurement or research source"
 	ask.max_length = 1500
 	ask.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chat.add_child(ask)
+	provider_picker = OptionButton.new()
+	provider_picker.add_item("Guide")
+	provider_picker.add_item("NeuralMesh (missions)")
+	chat.add_child(provider_picker)
 	guide = host.button("Ask guide")
 	chat.add_child(guide)
 	guide.pressed.connect(_ask_guide)
@@ -105,7 +133,13 @@ func _controls() -> void:
 	scan.disabled = busy or not mission_active or clue_count >= int(mission_state.get("max_clues", 0)) or bool(mission_state.get("solved", false))
 	back.disabled = busy or not mission_active or clue_count == 0
 	next.disabled = busy or not mission_active or candidate + 1 >= int(mission_state.get("count", 0))
-	guide.disabled = busy or not mission_active
+	var atlas_active := mode.begins_with("atlas:") and not atlas_state.is_empty()
+	guide.disabled = busy or not (mission_active or atlas_active)
+	provider_picker.disabled = busy or not mission_active
+	open_record.disabled = busy or not mode.begins_with("atlas:")
+	prev_record.disabled = open_record.disabled or selected_record <= 0
+	next_record.disabled = open_record.disabled or selected_record >= records.max_value
+	replay_button.disabled = busy
 
 func _load_catalogues() -> void:
 	if busy: return
@@ -148,6 +182,9 @@ func _choose(i: int) -> void:
 	mission_state = {}
 	question_history.clear()
 	records.hide()
+	atlas_state.clear()
+	host.stop_camera_tour()
+	host.atlas_focus_valid = false
 	notebook.clear()
 	if key in ["lost-valley", "lost-star"]:
 		mode = "mission"
@@ -224,6 +261,8 @@ func _record() -> void:
 	if busy or host.web_busy or not mode.begins_with("atlas:"): return
 	busy = true
 	_controls()
+	atlas_state.clear()
+	question_history.clear()
 	await host._web_atlas(mode.trim_prefix("atlas:"), int(records.value))
 	_lab_result("Scientific atlas")
 
@@ -233,11 +272,14 @@ func _lab_result(prefix: String) -> void:
 	if q is Dictionary and not q.has("error"):
 		info.text = prefix + " · " + str(q.get("title","")) + " · " + str(q.get("rows",q.get("samples",""))) + " records / samples · " + str(q.get("origin","numerical model"))
 		if q.get("selected") is Dictionary: info.text += " · Selected: " + str(q["selected"].get("label",""))
+		if mode.begins_with("atlas:"):
+			atlas_state = q
+			selected_record = int(q.get("selected_index",0))
+			if q.get("kind") in ["table","intervals"]: notebook.show()
 		var summary: Dictionary = q.duplicate()
 		summary.erase("points")
 		summary.erase("intervals")
 		notebook.text = JSON.stringify(summary,"  ")
-		notebook.show()
 	else:
 		info.text = prefix + " unavailable: " + str(q.get("error","No result") if q is Dictionary else "No result")
 	busy = false
@@ -245,19 +287,28 @@ func _lab_result(prefix: String) -> void:
 
 func _ask_guide() -> void:
 	var question = ask.text.strip_edges()
-	if busy or mode != "mission" or mission_state.is_empty() or question.is_empty(): return
+	var atlas_active := mode.begins_with("atlas:") and not atlas_state.is_empty()
+	if busy or question.is_empty() or (not atlas_active and (mode != "mission" or mission_state.is_empty())): return
 	busy = true
 	_controls()
 	ask.clear()
-	info.text = "Consulting the guide (configured repository runners may receive the question)."
-	var q: Dictionary = await host._web_api("game/guide",{"mission":mission_id,"count":clue_count,"candidate":candidate,"question":question,"history":question_history.slice(maxi(0,question_history.size()-6)),"provider":"guide"})
+	var q: Dictionary
+	var history := question_history.slice(maxi(0,question_history.size()-6))
+	if atlas_active:
+		info.text = "Consulting the selected catalogue record and research evidence locally."
+		q = await host._web_api("game/atlas/guide",{"key":mode.trim_prefix("atlas:"),"candidate":selected_record,"question":question,"history":history})
+	else:
+		info.text = "Consulting the mission guide (configured runners may receive the question)."
+		q = await host._web_api("game/guide",{"mission":mission_id,"count":clue_count,"candidate":candidate,"question":question,"history":history,"provider":"mesh" if provider_picker.selected == 1 else "guide"})
 	var sources: Variant = q.get("sources",[])
-	if q.get("mode") == "runner":
+	if q.get("mode") in ["runner","mesh"]:
 		var request_id = str(q.get("request_id",""))
+		var provider_mode = q["mode"]
+		var route = "game/mesh/status/" if provider_mode == "mesh" else "game/guide/status/"
 		for i in range(180):
 			await get_tree().create_timer(5.0).timeout
-			q = await host._web_api("game/guide/status/"+request_id)
-			if q.get("mode") != "runner": break
+			q = await host._web_api(route+request_id)
+			if q.get("mode") != provider_mode: break
 	var answer = str(q.get("answer",q.get("error","Guide response unavailable or still running.")))
 	info.text = "Guide · " + str(q.get("mode","unavailable"))
 	notebook.text = question + "\n\n" + answer + "\n\nSources: " + JSON.stringify(q.get("sources",sources))
@@ -265,5 +316,49 @@ func _ask_guide() -> void:
 	if q.has("answer"):
 		question_history.append({"role":"user","content":question})
 		question_history.append({"role":"assistant","content":answer.left(1500)})
+	JavaScriptBridge.get_interface("window").possiblyExplorerGuide = JSON.stringify(q)
+	busy = false
+	_controls()
+
+func _camera_action(action: String) -> void:
+	if action == "tour":
+		_tour()
+		return
+	host.stop_camera_tour()
+	match action:
+		"focus": host.focus_atlas()
+		"left": host.angle.value = fposmod(host.angle.value-20,360)
+		"right": host.angle.value = fposmod(host.angle.value+20,360)
+		"closer": host.zoom.value -= 5
+		"farther": host.zoom.value += 5
+
+func _tour() -> void:
+	if busy or not host.game_mode: return
+	host.start_camera_tour()
+	JavaScriptBridge.get_interface("window").possiblyExplorerTour = "started"
+	info.text = "Cinematic camera tour · presentation only, scientific state unchanged."
+
+func _replay() -> void:
+	if busy: return
+	if not replay_link.is_empty():
+		JavaScriptBridge.get_interface("window").open(replay_link,"_blank")
+		return
+	busy = true
+	_controls()
+	var q: Dictionary
+	if replay_id.is_empty():
+		q = await host._web_api("game/research/run",{"job":"cinematic"})
+		replay_id = str(q.get("request_id",""))
+		if not replay_id.is_empty(): replay_button.text = "Check GodRender replay"
+	else:
+		q = await host._web_api("game/research/status/cinematic/"+replay_id)
+		if q.get("status") == "completed":
+			replay_link = str(q.get("url",""))
+			if replay_link.begins_with("https://github.com/SouthPaw302/PossiblyEngine/actions/runs/"):
+				replay_button.text = "Open GodRender run"
+			else: replay_link = ""
+	info.text = "GodRender fixed synthetic research replay (not this catalogue): " + str(q.get("error",q.get("status","unavailable"))) + " " + str(q.get("conclusion",""))
+	notebook.text = JSON.stringify(q,"  ")
+	notebook.show()
 	busy = false
 	_controls()

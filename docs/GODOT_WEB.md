@@ -28,3 +28,8 @@ python -m tools.serve_game
 ````
 
 Open http://127.0.0.1:4173. Use a fresh output directory to replace existing catalogue layers; a different Gaia release can be added separately. These commands do not grant publication permission. Keep restricted layers on loopback; no catalogue rows or Gaia screenshots are uploaded by these browser tests. Public hosting remains a separate clearance and deployment step.
+
+## Explorer camera, cinematic replay and catalogue companion
+Standalone and embedded modes now use explicit URL routing. The Godot explorer has record navigation, object focus, camera turns and a smooth four-second camera arc using the Step 13 verified viewing arc. Normalization is fixed to the entire bounded layer, so selecting a different object does not rescale space. Camera motion is presentation-only. The GodRender replay button dispatches the existing pinned Step 13 synthetic research workflow when credentials are configured, then checks status and opens the actual run. This is not a render of the selected catalogue and does not promote FX or production media.
+
+The catalogue companion reads the exact digest-validated selected row on the Python server, returns its values with units, source and limitations, and retrieves original research excerpts. By default it is a deterministic field guide, not an LLM. To explicitly enable a local model for catalogue questions set POSSIBLY_CATALOGUE_LOCAL_MODEL=1 and a loopback POSSIBLY_GUIDE_URL; remote endpoints and GitHub dispatch are excluded from catalogue chat. Mission chat retains its existing NVIDIA and NeuralMesh options. No new model training is claimed. The existing solver and research layers remain unchanged.

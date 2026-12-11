@@ -9,7 +9,7 @@ export function initGame(api) {
  const command=(...args)=>{const fn=getGodot();if(fn){fn(...args);return true}return false};
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  async function syncWorld(q,token){
-  if(!loaded){frame.src='/godot/index.html';loaded=true}
+  if(!loaded){frame.src='/godot/index.html?embedded=1';loaded=true}
   let sent=false;
   for(let i=0;i<240;i++){
    if(token!==epoch)return false;

@@ -50,6 +50,10 @@ var game_top: HBoxContainer
 var game_sub: HBoxContainer
 var game_focus := Vector3.ZERO
 var game_pitch := 0.60
+var explorer_deck: Control
+var atlas_focus := Vector3.ZERO
+var atlas_focus_valid := false
+var camera_tween: Tween
 var wave_frames: Array = []
 var wave_times: Array = []
 var wave_mesh: MeshInstance3D
@@ -86,19 +90,13 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		var storage = JavaScriptBridge.get_interface("sessionStorage")
 		if storage != null:
-			var saved: Variant = JSON.parse_string(str(storage.getItem("possibly-observations-v1")))
+			var saved: Variant = JSON.parse_string(str(storage.getItem("possibly-observations-v1"))) if storage.getItem("possibly-observations-v1") != null else null
 			if saved is Dictionary:
 				for key in ["terrain","stellar"]:
 					if saved.get(key) is Array and saved[key].size() <= 12: web_logs[key] = saved[key]
 		web_callback = JavaScriptBridge.create_callback(_web_command)
 		JavaScriptBridge.get_interface("window").possiblyGodotCommand = web_callback
-		await _web_start()
-		if JavaScriptBridge.eval("window.self === window.top") == true:
-			var deck = preload("res://explorer_deck.gd").new()
-			var outer = game_top.get_parent()
-			outer.add_child(deck)
-			outer.move_child(deck,0)
-			deck.setup(self)
+		_web_start.call_deferred()
 	else:
 		_refresh()
 	if not artifact_test_source.is_empty(): call_deferred("_artifact_test", artifact_test_source)
@@ -690,6 +688,18 @@ func _web_start() -> void:
 			domain_picker.add_item(str(entry["title"]))
 	_web_lock(false)
 	await _web_refresh()
+	# Explicit URL mode avoids ambiguous JS eval return types on exported builds.
+	var query := str(JavaScriptBridge.get_interface("window").location.search)
+	if not query.contains("embedded=1"):
+		_install_explorer()
+
+func _install_explorer() -> void:
+	if is_instance_valid(explorer_deck): return
+	explorer_deck = preload("res://explorer_deck.gd").new()
+	var outer = game_top.get_parent()
+	outer.add_child(explorer_deck)
+	outer.move_child(explorer_deck,0)
+	explorer_deck.setup(self)
 
 func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -> void:
 	if web_busy or domain == "artifact": return
@@ -726,7 +736,15 @@ func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -
 func _web_command(args: Array) -> void:
 	if args.is_empty() or web_busy: return
 	var command = str(args[0])
-	if command == "orbit_lab" and args.size() > 1:
+	if command == "explorer_ask" and args.size() > 1 and is_instance_valid(explorer_deck):
+		explorer_deck.ask.text = str(args[1])
+		explorer_deck._ask_guide()
+	elif command == "explorer_record" and args.size() > 1 and is_instance_valid(explorer_deck):
+		explorer_deck.records.value = int(args[1])
+		explorer_deck._record()
+	elif command == "explorer_tour" and is_instance_valid(explorer_deck):
+		explorer_deck._tour()
+	elif command == "orbit_lab" and args.size() > 1:
 		_web_orbit(str(args[1]))
 	elif command == "atlas_lab" and args.size() > 2:
 		_web_atlas(str(args[1]),int(args[2]))
@@ -892,6 +910,8 @@ func _draw_wave() -> void:
 	caption_line.text = "Wave chamber · normalized t = %.3f · numerical simulation" % float(wave_times[wave_index])
 
 func _clear_lab() -> void:
+	stop_camera_tour()
+	atlas_focus_valid = false
 	wave_active = false
 	wave_playing = false
 	orbit_active = false
@@ -941,7 +961,35 @@ func _web_atlas(key: String, candidate: int) -> void:
 	_clear_lab()
 	for pt in result["points"]:
 		var p: Array = pt["xyz"]
-		_marker(Vector3(float(p[0]),float(p[2]),-float(p[1])),0.55 if pt["selected"] else 0.15,Color("#ffd27d") if pt["selected"] else Color("#9dcfff"))
+		var pos := Vector3(float(p[0]),float(p[2]),-float(p[1]))
+		_marker(pos,0.55 if pt["selected"] else 0.15,Color("#ffd27d") if pt["selected"] else Color("#9dcfff"))
+		if pt["selected"]:
+			atlas_focus = pos
+			atlas_focus_valid = true
 	caption_line.text = str(result["title"])+" · normalized display, not a physical scale"
 	JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify(result)
 	_web_lock(false)
+
+# Presentation-only camera motion; does not change catalogue or solver receipts.
+func stop_camera_tour() -> void:
+	if is_instance_valid(camera_tween): camera_tween.kill()
+
+func focus_atlas() -> void:
+	if not atlas_focus_valid: return
+	stop_camera_tour()
+	game_focus = atlas_focus
+	zoom.value = 18
+	_camera()
+
+func start_camera_tour() -> void:
+	if not game_mode: return
+	stop_camera_tour()
+	if atlas_focus_valid: game_focus = atlas_focus
+	camera_tween = create_tween()
+	camera_tween.set_parallel(true)
+	# The qualified Step 13 camera arc is reused as a viewing motion, not a video render.
+	var start := angle.value
+	camera_tween.tween_method(func(v): angle.value = fposmod(v,360),start,start+rad_to_deg(0.8),4.0).set_trans(Tween.TRANS_SINE)
+	camera_tween.tween_property(zoom,"value",22.0,4.0).set_trans(Tween.TRANS_SINE)
+	camera_tween.tween_method(func(v): game_pitch = v; _camera(),game_pitch,0.45,4.0)
+	_camera()

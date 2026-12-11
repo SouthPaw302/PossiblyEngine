@@ -62,12 +62,14 @@ def atlas_geometry(layer, candidate=0):
             if a is not None and b is not None:intervals.append({"label":row["label"],"min":float(a),"max":float(b)})
     else:kind="table"
     if axes:
-        for i in indices:
+        for i in range(n):
             row=rows[i]
             if all(row["values"][k] is not None for k in axes):sample.append((i,[float(row["values"][k]) for k in axes]))
         if sample:
             arr=np.asarray([v for _,v in sample]);lo=arr.min(axis=0);hi=arr.max(axis=0);span=hi-lo;center=(lo+hi)/2
             if kind=="cartesian":normalized=(arr-center)*28/max(float(span.max()),1e-12)
             else:normalized=(arr-center)*np.asarray([32,32,8])/np.maximum(span,1e-12)
-            for (i,_),p in zip(sample,normalized):points.append({"id":rows[i]["id"],"label":rows[i]["label"],"xyz":p.tolist(),"selected":i==candidate})
-    return {"kind":kind,"axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}
+            shown=set(indices)
+            for (i,_),p in zip(sample,normalized):
+                if i in shown: points.append({"id":rows[i]["id"],"label":rows[i]["label"],"xyz":p.tolist(),"selected":i==candidate})
+    return {"kind":kind,"axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}

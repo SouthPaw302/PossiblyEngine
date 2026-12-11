@@ -38,3 +38,26 @@ class ObservatoryTest(unittest.TestCase):
         with patch.dict(os.environ,{"POSSIBLY_MESH_URL":"https://example.invalid/api/mesh","POSSIBLY_MESH_TOKEN":"test"}),patch("possibly.mesh_bridge.call",return_value={"id":"c5ab3551-3165-492c-a401-ff759f889be2"}):
             q=self.c.post("/api/game/guide",json={"mission":"lost-star","question":"What is this?","provider":"mesh"}).json()
             self.assertEqual(q["mode"],"mesh")
+
+    def test_catalogue_guide_and_stable_camera(self):
+        from pathlib import Path
+        import tempfile,json
+        from possibly.catalogue import write_layer
+        layer={"schema":"possibly.catalogue.v1","key":"guide-fixture","title":"Test catalogue","frame":"synthetic Cartesian","columns":{"x":"pc","y":"pc","z":"pc","distance":"pc"},"origin":"synthetic","evidence_class":"derived","source":{"locator":"test:fixture","revision":"1","content_sha256":"a"*64,"artifact_sha256":"b"*64,"retrieved_utc":"2026-12-01T00:00:00.000000Z","license":"owner-authored-research","terms":"test only","attribution":"test fixture"},"limitations":"Synthetic test only","rows":[{"id":"r"+str(i),"label":"Object "+str(i),"values":{"x":str(i),"y":"0","z":"0","distance":str(i)},"note":"fixture"} for i in range(600)]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            entry=write_layer(path,layer)
+            (path/"manifest.json").write_text(json.dumps({"schema":"possibly.catalogue-manifest.v1","layers":[entry],"holds":[]}))
+            with patch.dict(os.environ,{"POSSIBLY_CATALOGUE_DIR":tmp,"POSSIBLY_GUIDE_URL":"https://example.invalid","POSSIBLY_GUIDE_GITHUB_TOKEN":"test","POSSIBLY_CATALOGUE_LOCAL_MODEL":"1"}):
+                with patch("possibly.guide.urlopen",side_effect=AssertionError("external access prohibited")):
+                    q=self.c.post("/api/game/atlas/guide",json={"key":"guide-fixture","candidate":599,"question":"How far is it?"})
+                self.assertEqual(q.status_code,200,q.text[:500])
+                r=q.json()
+                self.assertEqual(r["mode"],"catalogue-field-guide")
+                self.assertEqual(r["record_id"],"r599")
+                self.assertEqual(r["facts"]["distance"],"599")
+                self.assertIn("Synthetic test only",r["answer"])
+                self.assertEqual(self.c.post("/api/game/atlas/guide",json={"key":"guide-fixture","candidate":600,"question":"distance"}).status_code,422)
+            a=atlas_geometry(layer,0); b=atlas_geometry(layer,599)
+            self.assertEqual(a["points"][0]["xyz"],b["points"][0]["xyz"])
+            self.assertTrue(any(x["id"]=="r599" and x["selected"] for x in b["points"]))
