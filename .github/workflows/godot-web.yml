@@ -70,6 +70,20 @@ jobs:
             BASE_URL="$DEPLOYED_URL" node game-smoke.mjs
             BASE_URL="$DEPLOYED_URL" node observatory-smoke.mjs
           fi
+      - name: Package verified game and scientific engine
+        run: |
+          mkdir -p out/game-package
+          git archive HEAD possibly services/engine research/worlds research/generation research/navigation docs tools/serve_game.py main.py requirements.txt | tar -x -C out/game-package
+          mkdir -p out/game-package/services/web
+          cp -r services/web/dist out/game-package/services/web/
+          printf '%s\n' 'Python 3.12: python -m pip install -r requirements.txt' 'Launch: python -m tools.serve_game' 'Open http://127.0.0.1:4173' 'External AI, mesh and catalogues require separate runtime configuration; see docs.' > out/game-package/START.txt
+          test -s out/game-package/services/web/dist/godot/index.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: possible-universe-game
+          path: out/game-package/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
