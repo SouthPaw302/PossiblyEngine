@@ -1,7 +1,7 @@
 name: Browser system validation
 on:
   push:
-    branches: [deployment/full-browser-system, main]
+    branches: [deployment/full-browser-system, deployment/owner-access-defaults, main]
     paths: ['services/**', 'possibly/**', 'requirements.txt', 'vercel.json', 'tests/test_browser_system.py', '.github/workflows/browser-system.yml']
   workflow_dispatch:
 permissions:
