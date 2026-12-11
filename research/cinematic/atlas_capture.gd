@@ -23,6 +23,8 @@ func capture():
 	var sun = DirectionalLight3D.new()
 	world.add_child(sun)
 	Presentation.configure(env.environment,sun,str(data.get("presentation_profile","laboratory")))
+	if data.get("surface") is Dictionary:
+		Presentation.terrain(world,data["surface"])
 	var focus := Vector3.ZERO
 	var markers: Array[Node3D] = []
 	for pt in data["points"]:

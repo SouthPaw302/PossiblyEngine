@@ -30,3 +30,31 @@ def status(request_id):
     output=a.get("output")
     if not isinstance(output,str):output=json.dumps(output,ensure_ascii=True)
     return {"mode":"model","model":"NeuralMesh / "+str(a.get("role","auto")),"answer":output,"origin":a.get("origin"),"execution":a.get("execution"),"run_id":result.get("runId")}
+
+# Explicit opt-in, CC0 only; never dispatch restricted Gaia/HYG/DEM rows or history.
+def catalogue_allowed(layer):
+    return configured() and os.environ.get("POSSIBLY_MESH_CATALOGUE_CC0")=="1" and layer["source"]["license"]=="CC0-1.0" and layer["origin"]=="empirical"
+
+def submit_catalogue(question,layer,index):
+    if not catalogue_allowed(layer):raise ValueError("NeuralMesh catalogue dispatch requires opt-in and an empirical CC0 layer")
+    # Dispatch only the current CC0 row, never previous chat history.
+    row=layer["rows"][index]
+    refs=retrieve(question,"science")
+    context=json.dumps({"record_id":row["id"],"values":row["values"],"columns":layer["columns"],"frame":layer["frame"],"source":layer["source"],"limitations":layer["limitations"],"research":[{"source":x["source"],"summary":x["summary"]} for x in refs]},ensure_ascii=True)
+    if len(context)>4000:raise ValueError("Catalogue context exceeds mesh bound")
+    prompt="Use only supplied catalogue evidence. Return ONLY JSON with record_id, facts (copy ALL supplied values exactly as strings or null), explanation (brief conceptual explanation, no new numerical claims). Question: "+question
+    result=call(payload={"clientRequestId":str(uuid.uuid4()),"message":prompt[:2000],"mode":"reasoning","context":context,"history":[],"memory":[],"feedback":[],"recordExperience":False})
+    return {"mode":"catalogue-mesh","request_id":result["id"],"sources":[x["source"] for x in refs]}
+
+def catalogue_status(request_id,layer,index):
+    from .contract import canonical,hash_bytes
+    if not catalogue_allowed(layer):raise ValueError("Catalogue dispatch no longer allowed")
+    result=status(request_id)
+    if result.get("mode")=="mesh":return {**result,"mode":"catalogue-mesh"}
+    row=layer["rows"][index]
+    try:proposal=json.loads(result["answer"])
+    except (ValueError,TypeError):raise ValueError("Mesh output is not structured evidence")
+    if not isinstance(proposal,dict) or proposal.get("record_id")!=row["id"] or proposal.get("facts")!=row["values"] or not isinstance(proposal.get("explanation"),str) or not proposal["explanation"].strip():
+        raise ValueError("Mesh facts do not match selected catalogue record")
+    facts="; ".join(k+": "+(str(v)+" "+layer["columns"][k] if v is not None else "not reported") for k,v in row["values"].items())
+    return {**result,"mode":"catalogue-mesh-verified","record_id":row["id"],"layer_sha256":hash_bytes(canonical(layer)),"answer":row["label"]+" ["+row["id"]+"] — "+facts+"; "+layer["limitations"]+"\nModel explanation (not scientific evidence): "+proposal["explanation"][:1200],"facts":row["values"],"source":layer["source"],"model_fact_check":"exact match"}

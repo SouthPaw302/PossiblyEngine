@@ -75,3 +75,18 @@ class ObservatoryTest(unittest.TestCase):
             digests.add(hashlib.sha256(r.content).hexdigest())
         self.assertEqual(len(digests),4)
         self.assertEqual(self.c.get("/api/game/ambience/unknown").status_code,404)
+
+    def test_dem_surface_and_restricted_mesh(self):
+        from possibly.terrain_surface import terrain_surface
+        from possibly.mesh_bridge import catalogue_allowed
+        rows=[{"id":str(y*41+x),"note":f"Raster row {y} col {x}; EGM96","values":{"lon":str(x),"lat":str(y),"height":str(x+y)}} for y in range(41) for x in range(41)]
+        layer={"key":"srtm","rows":rows,"frame":"EPSG:4326 / EGM96","source":{"content_sha256":"a"*64,"license":"SRTM-product-terms"},"origin":"empirical"}
+        s=terrain_surface(layer,42)
+        self.assertEqual(len(s["vertices"]),1681)
+        self.assertEqual(s["selected_vertex"],42)
+        self.assertEqual(s["height_max_m"],80)
+        for actual,expected in zip(s["vertices"][42],[-15.2,-15.2,-3.8]):self.assertAlmostEqual(actual,expected)
+        with patch.dict(os.environ,{"POSSIBLY_MESH_URL":"https://example.invalid","POSSIBLY_MESH_TOKEN":"test","POSSIBLY_MESH_CATALOGUE_CC0":"1"}):
+            self.assertFalse(catalogue_allowed(layer))
+            layer["source"]["license"]="CC0-1.0"
+            self.assertTrue(catalogue_allowed(layer))

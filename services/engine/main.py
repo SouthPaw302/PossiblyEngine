@@ -363,3 +363,24 @@ def game_ambience(profile:str):
     from fastapi.responses import Response
     if profile not in PROFILES:raise HTTPException(404,"Unknown artistic soundscape")
     return Response(ambience(profile,seconds=8,rate=24000),media_type="audio/wav",headers={"Cache-Control":"public, max-age=86400","X-Audio-Origin":"artistic-synthesis-not-observation"})
+
+class AtlasMeshRequest(Strict):
+    key: str=Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
+    candidate: int=Field(ge=0,le=4095)
+    question: str=Field(min_length=1,max_length=1500)
+
+@app.post("/api/game/atlas/mesh")
+def atlas_mesh(req:AtlasMeshRequest):
+    from possibly.mesh_bridge import submit_catalogue
+    layer=load_layer(catalogue_dir(),req.key)
+    if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
+    try:return submit_catalogue(req.question,layer,req.candidate)
+    except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(503,"Catalogue NeuralMesh unavailable or not permitted") from exc
+
+@app.post("/api/game/atlas/mesh/status/{request_id}")
+def atlas_mesh_status(request_id:str,req:Catalogue):
+    from possibly.mesh_bridge import catalogue_status
+    layer=load_layer(catalogue_dir(),req.key)
+    if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
+    try:return catalogue_status(request_id,layer,req.candidate)
+    except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(503,"Catalogue specialist unavailable or failed evidence validation") from exc

@@ -23,7 +23,7 @@ def main():
         proposal=r.get("model_proposal",{})
         expected={k:layer["rows"][index]["values"][k] for k in r["facts"]}
         passed=(r["mode"]=="catalogue-model" and proposal.get("record_id")==layer["rows"][index]["id"] and proposal.get("facts")==expected and r.get("model_fact_check")=="exact match")
-        results.append({"case":len(results)+1,"model":r.get("model"),"mode":r["mode"],"exact_fact_match":passed,"fields":list(expected),"elapsed_seconds":round(time.monotonic()-started,3)})
+        results.append({"case":len(results)+1,"model":r.get("model"),"mode":r["mode"],"exact_fact_match":passed,"rejection":r.get("model_rejection"),"fields":list(expected),"elapsed_seconds":round(time.monotonic()-started,3)})
         if passed:
             history.extend([{"role":"user","content":question},{"role":"assistant","content":proposal["explanation"][:500]}])
         prior=index

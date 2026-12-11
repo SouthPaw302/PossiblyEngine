@@ -138,6 +138,11 @@ jobs:
               total+=r['rows']
               print('ATLAS_VERIFIED',layer['key'],r['kind'],r['rows'],r['displayed'])
           assert total>11000,total
+          for entry in layers:
+              if entry['key'] in ('srtm','copernicus'):
+                  surface=c.post('/api/game/atlas',json={'key':entry['key'],'candidate':42}).json()['surface']
+                  assert len(surface['vertices'])==1681 and surface['selected_vertex']==42
+                  print('PASS_EMPIRICAL_DEM_SURFACE',entry['key'],len(surface['vertices']))
           print('PASS_REAL_CATALOGUE_ATLAS',len(layers),total)
           PY
       - uses: actions/setup-node@v4

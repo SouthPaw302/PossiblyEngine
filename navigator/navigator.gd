@@ -657,7 +657,7 @@ func _artifact_test(path: String) -> void:
 # Web transport: same-origin Python API, never OS.execute on this path.
 func _web_api(path: String, payload: Variant = null) -> Dictionary:
 	var http = HTTPRequest.new()
-	http.timeout = 30
+	http.timeout = 75 if path == "game/atlas/guide" else 30
 	add_child(http)
 	var url = str(JavaScriptBridge.get_interface("window").location.origin) + "/api/" + path
 	var code = http.request(url, PackedStringArray(["Content-Type: application/json"]) if payload != null else PackedStringArray(), HTTPClient.METHOD_POST if payload != null else HTTPClient.METHOD_GET, JSON.stringify(payload) if payload != null else "")
@@ -968,7 +968,10 @@ func _web_atlas(key: String, candidate: int) -> void:
 	_clear_lab()
 	var profile := str(result.get("presentation_profile","laboratory"))
 	AtlasPresentation.configure(atlas_environment,atlas_light,profile)
+	if result.get("surface") is Dictionary:
+		AtlasPresentation.terrain(objects,result["surface"])
 	for pt in result["points"]:
+		if result.get("surface") is Dictionary and not pt["selected"]: continue
 		var marker := AtlasPresentation.marker(objects,pt)
 		if pt["selected"]:
 			atlas_focus = marker.position

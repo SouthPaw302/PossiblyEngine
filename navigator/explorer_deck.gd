@@ -129,7 +129,7 @@ func setup(h: Control) -> void:
 	chat.add_child(ask)
 	provider_picker = OptionButton.new()
 	provider_picker.add_item("Guide")
-	provider_picker.add_item("NeuralMesh (missions)")
+	provider_picker.add_item("NeuralMesh specialists")
 	chat.add_child(provider_picker)
 	guide = host.button("Ask guide")
 	chat.add_child(guide)
@@ -151,7 +151,10 @@ func _controls() -> void:
 	next.disabled = busy or not mission_active or candidate + 1 >= int(mission_state.get("count", 0))
 	var atlas_active := mode.begins_with("atlas:") and not atlas_state.is_empty()
 	guide.disabled = busy or not (mission_active or atlas_active)
-	provider_picker.disabled = busy or not mission_active
+	provider_picker.disabled = busy or not (mission_active or atlas_active)
+	if atlas_active and atlas_state.get("source",{}).get("license") != "CC0-1.0":
+		provider_picker.select(0)
+		provider_picker.disabled = true
 	open_record.disabled = busy or not mode.begins_with("atlas:")
 	prev_record.disabled = open_record.disabled or selected_record <= 0
 	next_record.disabled = open_record.disabled or selected_record >= records.max_value
@@ -302,6 +305,7 @@ func _lab_result(prefix: String) -> void:
 			if q.get("kind") in ["table","intervals"]: notebook.show()
 		var summary: Dictionary = q.duplicate()
 		summary.erase("points")
+		summary.erase("surface")
 		summary.erase("intervals")
 		notebook.text = JSON.stringify(summary,"  ")
 	else:
@@ -320,11 +324,20 @@ func _ask_guide() -> void:
 	var history := question_history.slice(maxi(0,question_history.size()-6))
 	if atlas_active:
 		info.text = "Consulting the selected catalogue record and research evidence locally."
-		q = await host._web_api("game/atlas/guide",{"key":mode.trim_prefix("atlas:"),"candidate":selected_record,"question":question,"history":history})
+		if provider_picker.selected == 1:
+			q = await host._web_api("game/atlas/mesh",{"key":mode.trim_prefix("atlas:"),"candidate":selected_record,"question":question})
+		else:
+			q = await host._web_api("game/atlas/guide",{"key":mode.trim_prefix("atlas:"),"candidate":selected_record,"question":question,"history":history})
 	else:
 		info.text = "Consulting the mission guide (configured runners may receive the question)."
 		q = await host._web_api("game/guide",{"mission":mission_id,"count":clue_count,"candidate":candidate,"question":question,"history":history,"provider":"mesh" if provider_picker.selected == 1 else "guide"})
 	var sources: Variant = q.get("sources",[])
+	if q.get("mode") == "catalogue-mesh":
+		var request_id = str(q.get("request_id",""))
+		for i in range(180):
+			await get_tree().create_timer(5.0).timeout
+			q = await host._web_api("game/atlas/mesh/status/"+request_id,{"key":mode.trim_prefix("atlas:"),"candidate":selected_record})
+			if q.get("mode") != "catalogue-mesh": break
 	if q.get("mode") in ["runner","mesh"]:
 		var request_id = str(q.get("request_id",""))
 		var provider_mode = q["mode"]

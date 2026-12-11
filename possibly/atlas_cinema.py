@@ -18,7 +18,7 @@ def snapshot(directory,key,candidate):
     check(type(candidate) is int and 0<=candidate<len(layer["rows"]),"selection outside layer")
     a=atlas_geometry(layer,candidate)
     check(a["kind"] in ("cartesian","geographic") and a["points"] and any(p["selected"] for p in a["points"]),"selected record has no spatial geometry")
-    return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"presentation_profile":a["presentation_profile"],"points":a["points"],"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":"normalized atlas coordinates, not metric camera flight"}
+    return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"presentation_profile":a["presentation_profile"],"surface":a.get("surface"),"points":a["points"],"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":"normalized atlas coordinates, not metric camera flight"}
 def score(path,profile="stellar"):
     Path(path).write_bytes(ambience(profile))
 def render(scene,out,godot,godrender):

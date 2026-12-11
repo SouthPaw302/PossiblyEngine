@@ -9,6 +9,7 @@ from research.navigation.fixture import cases,SIGMA
 from possibly.catalogue import query
 from possibly.contract import identity
 from possibly.presentation import profile_for,marker_style
+from possibly.terrain_surface import terrain_surface
 
 def png(a):
     stream=io.BytesIO()
@@ -74,4 +75,4 @@ def atlas_geometry(layer, candidate=0):
             shown=set(indices)
             for (i,_),p in zip(sample,normalized):
                 if i in shown: points.append({"id":rows[i]["id"],"label":rows[i]["label"],"xyz":p.tolist(),"selected":i==candidate,"style":marker_style(profile,rows[i],cols)})
-    return {"kind":kind,"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}
+    return {"kind":kind,"surface":terrain_surface(layer,candidate),"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}
