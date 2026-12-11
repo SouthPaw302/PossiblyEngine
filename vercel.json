@@ -6,9 +6,9 @@
       "framework": "vite"
     },
     "engine": {
-      "root": "services/engine/",
+      "root": ".",
       "framework": "fastapi",
-      "entrypoint": "main:app"
+      "entrypoint": "services.engine.main:app"
     }
   },
   "rewrites": [
