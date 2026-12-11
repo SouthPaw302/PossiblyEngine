@@ -6,7 +6,7 @@ from PIL import Image
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from services.engine.main import app
+from main import app
 
 class BrowserTest(unittest.TestCase):
     def setUp(self):
