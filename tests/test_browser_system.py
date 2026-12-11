@@ -1,5 +1,8 @@
 """HTTP contract tests against the actual Python engine."""
 import os
+import io
+import tempfile
+from PIL import Image
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
@@ -33,7 +36,7 @@ class BrowserTest(unittest.TestCase):
         r=self.c.post("/api/math",json={"group":"rational","parameters":[1,2,1,3]})
         self.assertEqual(r.json()["result"],"5/6")
     def test_sample_and_gates(self):
-        with patch.dict(os.environ,{"POSSIBLY_ARTIFACT_UPLOAD":"0","POSSIBLY_CATALOGUE_WEB":"0"}):
+        with tempfile.TemporaryDirectory() as td, patch.dict(os.environ,{"POSSIBLY_ARTIFACT_UPLOAD":"0","POSSIBLY_CATALOGUE_DIR":td}):
             h=self.c.get("/api/health").json()
             self.assertEqual(h["catalogues"],[])
             self.assertFalse(h["artifact_upload_enabled"])
@@ -44,6 +47,16 @@ class BrowserTest(unittest.TestCase):
             j=r.json()
             self.assertAlmostEqual(j["receipt"]["dominant_spectral_peak"]["wavelength_source_px"],16,places=5)
             self.assertEqual(len(j["previews"]),5)
+    def test_upload_enabled_by_default(self):
+        with patch.dict(os.environ):
+            os.environ.pop("POSSIBLY_ARTIFACT_UPLOAD",None)
+            self.assertTrue(self.c.get("/api/health").json()["artifact_upload_enabled"])
+            image=io.BytesIO()
+            Image.new("RGB",(16,16),(50,50,50)).save(image,format="PNG")
+            r=self.c.post("/api/artifact/analyze",content=image.getvalue())
+            self.assertEqual(r.status_code,200,r.text[:500])
+            self.assertEqual(r.json()["receipt"]["width"],16)
+            self.assertEqual(self.c.post("/api/artifact/analyze",content=b"invalid").status_code,422)
     def test_custom_solver(self):
         a=self.nav()
         req={"records":[a["frame"],a["space"],a["state"]],"state_id":a["state_id"],"capability":"posterior","config":{"rows":a["solver"]["candidates"]},"limit":64}
