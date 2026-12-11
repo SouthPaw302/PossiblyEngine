@@ -309,3 +309,31 @@ def research_status(job:str,request_id:str):
     if job not in JOBS:raise HTTPException(404,"Unknown experiment")
     try:return status(job,request_id)
     except (OSError,ValueError,KeyError) as exc:raise HTTPException(503,"Research runner unavailable") from exc
+
+
+class UniverseContext(Strict):
+    mode: str=Field(max_length=100)
+    catalogue: str=Field(max_length=100)
+    count: int=Field(ge=0,le=2000000)
+    target: str=Field(max_length=300)
+    display: str=Field(max_length=800)
+class UniverseGuide(Strict):
+    question: str=Field(min_length=1,max_length=1500)
+    context: UniverseContext
+    history: list[GuideTurn]=Field(default_factory=list,max_length=6)
+    provider: Literal["guide","mesh"]="guide"
+
+@app.post("/api/universe/guide")
+def universe_guide(req:UniverseGuide):
+    # Display context is client supplied; never elevate it to measured evidence.
+    context=req.context.model_dump()
+    state={"mission":"universe","title":"Stellar exploration","domain":"stellar","count":context["count"],"clues":[],"status":"exploration","solved":False,"universe_context":context}
+    try:
+        history=[x.model_dump() for x in req.history]
+        if req.provider=="mesh":
+            from possibly.mesh_bridge import submit,configured
+            if not configured():raise HTTPException(503,"NeuralMesh runtime not configured")
+            return submit(req.question,state,history)
+        return guide_answer(req.question,state,history)
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise HTTPException(503,"Companion runtime unavailable; stellar navigation still works") from exc
