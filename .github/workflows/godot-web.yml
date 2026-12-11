@@ -1,0 +1,74 @@
+name: Godot WebAssembly integration
+on:
+  push:
+    branches: [deployment/godot-web, main]
+    paths: ['navigator/**', 'services/**', 'possibly/**', 'requirements.txt', 'vercel.json', '.github/workflows/godot-web.yml']
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Optional deployed HTTPS origin to smoke-test instead of local preview
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  godot-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install original Python engine
+        run: python -m pip install -r requirements.txt httpx==0.28.1
+      - name: Native core and HTTP regression
+        run: python -m unittest tests.test_navigator tests.test_artifact_analysis tests.test_browser_system -v
+      - name: Export Godot and build unified frontend
+        working-directory: services/web
+        run: |
+          npm install --no-audit --no-fund
+          node --check app.js
+          npm run build:full
+          test -s dist/godot/index.wasm
+          test -s dist/godot/index.pck
+      - name: Install browser test runtime
+        working-directory: services/web
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Actual WebAssembly browser and HTTP interaction
+        env:
+          DEPLOYED_URL: ${{ inputs.base_url }}
+        run: |
+          set -euo pipefail
+          python -m uvicorn services.engine.main:app --host 127.0.0.1 --port 8000 > /tmp/possibly-engine.log 2>&1 &
+          backend=$!
+          (cd services/web && npm run preview -- --host 127.0.0.1 --port 4173) > /tmp/possibly-web.log 2>&1 &
+          frontend=$!
+          trap 'kill "$backend" "$frontend" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/api/health; then break; fi
+            sleep 1
+          done
+          cd services/web
+          node godot-smoke.mjs
+          if [ -n "$DEPLOYED_URL" ]; then
+            node --input-type=module -e 'const u=new URL(process.env.DEPLOYED_URL);if(u.protocol!=="https:"||u.origin!==process.env.DEPLOYED_URL)process.exit(1)'
+            BASE_URL="$DEPLOYED_URL" node godot-smoke.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-web-verification
+          path: |
+            services/web/godot-stellar.png
+            services/web/godot-artifact.png
+          if-no-files-found: warn
