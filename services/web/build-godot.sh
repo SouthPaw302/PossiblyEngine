@@ -22,12 +22,17 @@ if [ ! -s "$TEMPLATES/web_nothreads_release.zip" ] || [ ! -s "$TEMPLATES/web_not
   rm -f "$CACHE/templates.tpz"
 fi
 "$EDITOR" --version
+printf "4.4.1.stable\n" > "$TEMPLATES/version.txt"
+for template in web_nothreads_debug.zip web_nothreads_release.zip; do
+  unzip -tq "$TEMPLATES/$template"
+  unzip -Z1 "$TEMPLATES/$template" | head -20
+done
 OUT="$WEB/public/godot"
 mkdir -p "$OUT"
 "$EDITOR" --headless --path "$ROOT/navigator" --editor --import > "$CACHE/import.log" 2>&1 || { cat "$CACHE/import.log"; exit 1; }
 cat "$CACHE/import.log"
 if grep -E 'SCRIPT ERROR|Parse Error' "$CACHE/import.log"; then exit 1; fi
-"$EDITOR" --headless --path "$ROOT/navigator" --export-release Web "$OUT/index.html" > "$CACHE/export.log" 2>&1 || { cat "$CACHE/export.log"; exit 1; }
+"$EDITOR" --headless --verbose --path "$ROOT/navigator" --export-release Web "$OUT/index.html" > "$CACHE/export.log" 2>&1 || { cat "$CACHE/export.log"; exit 1; }
 cat "$CACHE/export.log"
 if grep -E 'SCRIPT ERROR|Parse Error|Failed to export' "$CACHE/export.log"; then exit 1; fi
 for f in index.html index.js index.wasm index.pck; do test -s "$OUT/$f"; done
