@@ -21,6 +21,7 @@ def gh(path,body=None,opener=None):
 def submit(question,state,history):
     request_id=uuid.uuid4().hex
     payload={"question":question,"mission":state["mission"],"count":len(state["clues"]),"history":list(history)[-6:]}
+    if state.get("mission")=="universe":payload["universe_context"]=state["universe_context"]
     # Inputs are visible to repository collaborators; no secrets, uploaded images or private data.
     with gh("/actions/workflows/"+WORKFLOW+"/dispatches",{"ref":os.environ.get("POSSIBLY_GUIDE_REF","main"),"inputs":{"request_id":request_id,"payload":json.dumps(payload,ensure_ascii=True)}}) as r:
         if r.status not in (200,204):raise OSError("Workflow dispatch failed")
