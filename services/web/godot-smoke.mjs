@@ -6,7 +6,7 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  page.on('console',m=>console.log('browser:',m.type(),m.text()));
  page.on('pageerror',e=>console.error('pageerror:',e));
- await page.goto(base,{waitUntil:'domcontentloaded'});
+ await page.goto(new URL('/workbench.html',base).href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.getElementById('outcome').textContent.includes('64 admitted'),{},{timeout:30000});
  await page.getByRole('button',{name:'Godot 3D Navigator'}).click();
  const frame=page.frameLocator('#godotFrame');
