@@ -25,7 +25,7 @@ def image_experiment(trial,stage):
         ll=-np.sum(z*z,axis=(1,2))/(2*SIGMA**2)
         w=np.exp(ll-ll.max());weights=(w/w.sum()).tolist()
     display=np.where(r["hard"][...,None],r["obs"],np.where(r["soft"][...,None],np.clip(r["soft_obs"],0,255),96)).astype(np.uint8)
-    out={"trial":trial,"stage":stage,"admitted":len(ids),"complete":True,"universe":len(images),"known_pixels":int(r["hard"].sum()),"soft_pixels":int(r["soft"].sum()),"sigma":SIGMA,"observation":png(display),"candidates":[{"id":int(i),"weight":float(w),"image":png(images[i]),"sha256":sha_bytes(images[i].tobytes())} for i,w in zip(ids,weights)],"source":"research/navigation/fixture.py","interpretation":"Synthetic image grammar; conditional Gaussian likelihood, not reconstruction of an arbitrary photograph."}
+    out={"trial":trial,"stage":stage,"admitted":len(ids),"complete":True,"universe":len(images),"known_pixels":int(r["hard"].sum()),"soft_pixels":int(r["soft"].sum()),"sigma":str(SIGMA),"observation":png(display),"candidates":[{"id":int(i),"weight":float(w),"image":png(images[i]),"sha256":sha_bytes(images[i].tobytes())} for i,w in zip(ids,weights)],"source":"research/navigation/fixture.py","interpretation":"Synthetic image grammar; conditional Gaussian likelihood, not reconstruction of an arbitrary photograph."}
     out["receipt_id"]=identity({k:v for k,v in out.items() if k not in ("observation","candidates")} | {"candidate_ids":ids.tolist(),"weights":[format(w,".17g") for w in weights]})
     return out
 
