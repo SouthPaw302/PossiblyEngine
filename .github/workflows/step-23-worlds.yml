@@ -1,9 +1,16 @@
 name: Step 23 synthetic mathematical worlds
+run-name: Observatory ${{ inputs.request_id || github.run_id }}
 on:
   push:
     branches: [main]
     paths: ['research/worlds/*.py','.github/workflows/step-23-worlds.yml']
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: Observatory research replay ID
+        type: string
+        required: false
+        default: manual
 permissions:
   contents: read
 env:
