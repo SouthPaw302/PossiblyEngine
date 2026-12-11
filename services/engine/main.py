@@ -207,10 +207,11 @@ class GuideTurn(Strict):
 class GuideRequest(GameRequest):
     question: str = Field(min_length=1,max_length=1500)
     history: list[GuideTurn] = Field(default_factory=list,max_length=6)
+    provider: Literal["guide","mesh"]="guide"
 
 @app.get("/api/game/missions")
 def games():
-    return {"missions":mission_list(),"catalogues":catalogue_list(),"guide_model_configured":bool(os.environ.get("POSSIBLY_GUIDE_URL")),"guide_runner_configured":bool(os.environ.get("POSSIBLY_GUIDE_GITHUB_TOKEN"))}
+    return {"missions":mission_list(),"catalogues":catalogue_list(),"guide_model_configured":bool(os.environ.get("POSSIBLY_GUIDE_URL")),"guide_runner_configured":bool(os.environ.get("POSSIBLY_GUIDE_GITHUB_TOKEN")),"mesh_configured":bool(os.environ.get("POSSIBLY_MESH_URL") and os.environ.get("POSSIBLY_MESH_TOKEN"))}
 
 @app.post("/api/game/mission")
 def game_state(req:GameRequest):
@@ -220,6 +221,10 @@ def game_state(req:GameRequest):
 def game_guide(req:GuideRequest):
     state=mission(req.mission,req.count,req.candidate)
     try:
+        if req.provider=="mesh":
+            from possibly.mesh_bridge import submit,configured
+            if not configured():raise HTTPException(503,"NeuralMesh endpoint and server credential not configured")
+            return submit(req.question,state,[x.model_dump() for x in req.history])
         return guide_answer(req.question,state,[x.model_dump() for x in req.history])
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise HTTPException(503,"Guide model unavailable; science engine is still available") from exc
@@ -279,3 +284,10 @@ def game_atlas(req:Catalogue):
     layer=load_layer(directory,req.key)
     if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
     return atlas_geometry(layer,req.candidate)
+
+@app.get("/api/game/mesh/status/{request_id}")
+def mesh_job_status(request_id:str):
+    from possibly.mesh_bridge import status,configured
+    if not configured():raise HTTPException(503,"NeuralMesh not configured")
+    try:return status(request_id)
+    except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(503,"Mesh execution failed or unavailable") from exc
