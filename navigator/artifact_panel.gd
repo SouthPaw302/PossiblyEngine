@@ -1,6 +1,9 @@
 extends VBoxContainer
 # A separate local artifact workspace. No changes to solver evidence state.
 var python_executable: String
+var web_layers: Dictionary = {}
+var web_picker_callback: JavaScriptObject
+var web_busy := false
 var receipt: Dictionary = {}
 var image_view: TextureRect
 var mode: OptionButton
@@ -30,7 +33,17 @@ func setup(executable: String) -> void:
 	picker.access = FileDialog.ACCESS_FILESYSTEM
 	picker.filters = PackedStringArray(["*.jpg,*.jpeg,*.png,*.webp,*.tif,*.tiff ; Artifact photographs"])
 	add_child(picker)
-	open_button.pressed.connect(func(): picker.popup_centered_ratio(0.8))
+	if OS.has_feature("web"):
+		open_button.text = "Open browser image"
+		web_picker_callback = JavaScriptBridge.create_callback(_web_file)
+		JavaScriptBridge.get_interface("window").possiblyArtifactFile = web_picker_callback
+		open_button.pressed.connect(_web_pick)
+		var sample_button = Button.new()
+		sample_button.text = "Calibration sample"
+		bar.add_child(sample_button)
+		sample_button.pressed.connect(web_sample)
+	else:
+		open_button.pressed.connect(func(): picker.popup_centered_ratio(0.8))
 	picker.file_selected.connect(load_source)
 	mode = OptionButton.new()
 	for title in ["Original", "Negative", "Grayscale", "Contrast", "Gradient magnitude"]:
@@ -114,7 +127,13 @@ func load_source(path: String) -> void:
 func _show_layer() -> void:
 	if receipt.is_empty(): return
 	var img = Image.new()
-	if img.load(str(receipt["layers"][LAYERS[mode.selected]])) != OK:
+	var result: int
+	if OS.has_feature("web"):
+		var uri = str(web_layers.get(LAYERS[mode.selected],""))
+		result = img.load_png_from_buffer(Marshalls.base64_to_raw(uri.get_slice(",",1)))
+	else:
+		result = img.load(str(receipt["layers"][LAYERS[mode.selected]]))
+	if result != OK:
 		state.text = "LAYER LOAD FAILED"
 		return
 	image_view.texture = ImageTexture.create_from_image(img)
@@ -135,3 +154,49 @@ func _image_input(event: InputEvent) -> void:
 		if selected_points.size() == 2:
 			var d = selected_points[1] - selected_points[0]
 			coordinates.text = "A (%.2f, %.2f)  B (%.2f, %.2f)  |  Distance %.2f px  |  Angle %.2f° (x-right/y-down)" % [selected_points[0].x, selected_points[0].y, p.x, p.y, d.length(), rad_to_deg(d.angle())]
+
+func _web_pick() -> void:
+	if web_busy: return
+	JavaScriptBridge.eval("""(()=>{const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg,image/webp,image/tiff';i.onchange=()=>{const f=i.files[0];if(!f)return;if(f.size>2000000){window.possiblyArtifactFile('', '2 MB file limit');return}const r=new FileReader();r.onload=()=>window.possiblyArtifactFile(String(r.result).split(',')[1], f.name);r.readAsDataURL(f)};i.click()})()""")
+
+func _web_file(args: Array) -> void:
+	if args.size() < 2 or web_busy: return
+	if str(args[0]).is_empty():
+		state.text = str(args[1])
+		return
+	_web_analyze("artifact/analyze",Marshalls.base64_to_raw(str(args[0])),str(args[1]))
+
+func web_sample() -> void:
+	if not web_busy: _web_analyze("artifact/sample",PackedByteArray(),"Synthetic periodic calibration")
+
+func _web_analyze(route: String, bytes: PackedByteArray, name_text: String) -> void:
+	web_busy = true
+	state.text = "ANALYZING"
+	var http = HTTPRequest.new()
+	http.timeout = 30
+	add_child(http)
+	var url = str(JavaScriptBridge.get_interface("window").location.origin) + "/api/" + route
+	var code = http.request_raw(url,PackedStringArray(["Content-Type: application/octet-stream"]),HTTPClient.METHOD_POST if route.ends_with("analyze") else HTTPClient.METHOD_GET,bytes)
+	if code != OK:
+		http.queue_free()
+		state.text = "HTTP ERROR"
+		web_busy = false
+		return
+	var response: Array = await http.request_completed
+	http.queue_free()
+	web_busy = false
+	var data: Variant = JSON.parse_string(response[3].get_string_from_utf8())
+	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200 or not data is Dictionary or not data.has("receipt"):
+		state.text = "ANALYSIS FAILED"
+		inspector.text = str(data.get("detail","Invalid response")) if data is Dictionary else "HTTP error "+str(response[1])
+		return
+	receipt = data["receipt"]
+	web_layers = data["previews"]
+	selected_points.clear()
+	coordinates.text = "Click two points for approximate source-pixel distance and angle."
+	source_label.text = name_text + " · " + str(receipt["width"]) + " × " + str(receipt["height"]) + " source pixels"
+	state.text = "MEASURED / WEB PREVIEW"
+	inspector.text = JSON.stringify(receipt,"  ")
+	mode.select(0)
+	_show_layer()
+	JavaScriptBridge.get_interface("window").possiblyArtifactState = JSON.stringify({"width":receipt["width"],"height":receipt["height"],"layers":web_layers.size(),"peak":receipt["dominant_spectral_peak"],"texture":image_view.texture != null})
