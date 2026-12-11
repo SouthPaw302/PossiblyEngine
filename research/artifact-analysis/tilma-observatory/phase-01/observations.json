@@ -1,0 +1,78 @@
+{
+  "schema": "possibly.tilma.observations.v1",
+  "observations": [
+    {
+      "id": "O01",
+      "source": "C06",
+      "locator": "inspection summary item 1",
+      "type": "reported measurement",
+      "values": {
+        "height_cm": 173.3,
+        "width_cm": 109.7,
+        "diagonal_upper_left_lower_right_cm": 204.2,
+        "diagonal_upper_right_lower_left_cm": 205.6
+      },
+      "uncertainty": null,
+      "limit": "1982 mounted state; not original 16th century dimensions"
+    },
+    {
+      "id": "O02",
+      "source": "C06",
+      "locator": "inspection summary items 4–9",
+      "type": "direct observation reported by conservator",
+      "finding": "Perimeter trimming, inadequate tension, distortion, abrasion, powdering, moisture, wax and soot",
+      "limit": "No calibrated pixel masks"
+    },
+    {
+      "id": "O03",
+      "source": "C06",
+      "locator": "microscope observations items 1–4",
+      "type": "reported direct microscopy",
+      "magnification_range": [
+        20,
+        80
+      ],
+      "finding": "White ground locally through cloth; initial flax/hemp estimate; several tempera variants; corrections in rays, gold decoration and angel",
+      "limit": "No original micrographs or instrumental confirmation of binders"
+    },
+    {
+      "id": "O04",
+      "source": "C05",
+      "via": "C06",
+      "type": "reported chemical result",
+      "finding": "Hemp fiber; sampled gilding gold over iron oxide",
+      "limit": "One reported sample of gilding; no raw lab report; not whole-image composition"
+    },
+    {
+      "id": "O05",
+      "source": "C06",
+      "locator": "1984 intervention steps 7 and 9",
+      "type": "reported conservation action",
+      "finding": "Exposed reverse photographed before application of Beva 371 solution (5% solids) to painted surface",
+      "limit": "No claim all regions respond identically; modern consolidant confounds post-treatment material tests"
+    },
+    {
+      "id": "O06",
+      "source": "I01",
+      "type": "direct visual inspection of published derivative",
+      "finding": "Reverse image shows spatially heterogeneous color/tonal transmission, with central dark vertical feature and recognizable body contours",
+      "limit": "No spectral calibration; cannot infer pigment identity, concentration, penetration depth or exact date"
+    },
+    {
+      "id": "O07",
+      "source": "C07",
+      "locator": "Bajo el lente del microscopio",
+      "type": "secondary technical interpretation",
+      "finding": "Historical figure-eight mark has competing wax/gum/resin/fiber explanations; composition unresolved without sample",
+      "limit": "Do not use mark as evidence of an encoded number"
+    },
+    {
+      "id": "O08",
+      "source": "C07",
+      "locator": "historical examination discussion",
+      "type": "secondary historical account",
+      "finding": "Bartolache used replica textile experiments and challenged the interpretation of the figure-eight mark",
+      "limit": "Verify original C02 pages before citing as direct evidence"
+    }
+  ]
+}

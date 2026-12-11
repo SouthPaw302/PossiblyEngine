@@ -1,0 +1,24 @@
+{
+  "schema": "possibly.tilma.physical-baseline.v1",
+  "source": "C06",
+  "inputs_cm": {
+    "height_cm": 173.3,
+    "width_cm": 109.7,
+    "diagonal_upper_left_lower_right_cm": 204.2,
+    "diagonal_upper_right_lower_left_cm": 205.6
+  },
+  "rectangle_diagonal_cm": 205.10236468651453,
+  "aspect_height_width": 1.5797629899726529,
+  "diagonal_difference_cm": 1.4,
+  "parallelogram_model": {
+    "cos_included_angle": 0.007544575485468794,
+    "angle_deg": 89.56772356549159,
+    "assumption": "Illustrative approximation only: measured width/height treated as adjacent side lengths, opposite corners planar; not a recovered original textile angle"
+  },
+  "limits": [
+    "No measurement uncertainty reported",
+    "No original corner coordinates",
+    "Cannot calibrate cropped JPEG with textile width/height alone",
+    "No anomaly significance established"
+  ]
+}

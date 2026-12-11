@@ -1,0 +1,95 @@
+{
+  "schema": "possibly.tilma.studies.v1",
+  "sources": [
+    {
+      "id": "C01",
+      "year": 1756,
+      "author": "Miguel Cabrera",
+      "title": "Maravilla americana",
+      "kind": "primary historical examination",
+      "access": "digitized edition index inspected; individual chapters not yet transcribed",
+      "url": "https://www.cervantesvirtual.com/nd/ark:/59851/bmc1n8c4",
+      "locator": "Sections II–VIII, printed pp. 3–30; material, ground, drawing, techniques, gilding and design"
+    },
+    {
+      "id": "C02",
+      "year": 1790,
+      "author": "José Ignacio Bartolache",
+      "title": "Manifiesto satisfactorio",
+      "kind": "primary historical investigation",
+      "access": "160-image scan located; content extraction pending",
+      "url": "https://wellcomecollection.org/works/c8j4rqtz",
+      "rights": "Wellcome scan Public Domain Mark; UNAM edition has separate terms"
+    },
+    {
+      "id": "C03",
+      "year": 1981,
+      "author": "Philip S. Callahan",
+      "title": "The Tilma Under Infra-red Radiation",
+      "kind": "primary technical monograph",
+      "access": "publisher and bibliographic records only; no full text or negatives acquired",
+      "url": "https://carageorgetown.squarespace.com/books-and-other-publications",
+      "locator": "CARA Studies on Popular Devotion II, monograph 3, 45 pp.",
+      "catalogue": "https://search.worldcat.org/it/title/The-tilma-under-infra-red-radiation-%3A-an-infrared-and-artistic-analysis-of-the-image-of-the-Virgin-Mary-in-the-Basilica-of-Guadalupe/oclc/11200397"
+    },
+    {
+      "id": "C04",
+      "year": 1982,
+      "author": "José Sol Rosales",
+      "title": "Dictamen de conservación de la imagen de la Virgen de Guadalupe",
+      "kind": "primary technical report, accessed indirectly",
+      "access": "summary in 1987 report and excerpts in 2017 article; complete report pending",
+      "locator": "Fernando Ojeda Llanes, La tilma guadalupana revela sus secretos, Miguel Ángel Porrúa, 2005, pp. 212–222 and 230–238 (combined report references in Cuadriello note 38)",
+      "url": "https://www.analesiie.unam.mx/index.php/analesiie/article/download/2593/3308?inline=1"
+    },
+    {
+      "id": "C05",
+      "year": 1983,
+      "author": "Gloria Vera Calderón",
+      "title": "Fiber and gilding chemical examination",
+      "kind": "laboratory report referenced by conservation director",
+      "access": "results reported in C06; actual lab notes, methods, instrument and sample identifiers unavailable",
+      "url": "https://dhial.org/diccionario/index.php?title=GUADALUPE%3B_Informe_sobre_aspectos_de_conservaci%C3%B3n_y_restauraci%C3%B3n_de_la_imagen_original",
+      "locator": "Result delivered 26 January 1983"
+    },
+    {
+      "id": "C06",
+      "year": 1987,
+      "author": "Jorge Raúl Guadarrama Guevara",
+      "title": "Informe sobre aspectos de conservación y restauración de la imagen original",
+      "kind": "primary conservation account, web transcription",
+      "access": "full HTML report inspected; authenticated signed original not obtained",
+      "url": "https://dhial.org/diccionario/index.php?title=GUADALUPE%3B_Informe_sobre_aspectos_de_conservaci%C3%B3n_y_restauraci%C3%B3n_de_la_imagen_original",
+      "locator": "13 February 1987; July 1982 inspections and November 1984 intervention"
+    },
+    {
+      "id": "C07",
+      "year": 2017,
+      "author": "Jaime Cuadriello",
+      "title": "Cifra, signo y artilugio: el ocho de Guadalupe",
+      "kind": "scholarly art historical study using historical and conservation records",
+      "access": "full HTML and figure 4 inspected",
+      "url": "https://www.analesiie.unam.mx/index.php/analesiie/article/download/2593/3308?inline=1",
+      "locator": "Anales del Instituto de Investigaciones Estéticas 39(110), especially Bajo el lente del microscopio and note 38"
+    },
+    {
+      "id": "I01",
+      "author": "Emeterio Guadarrama (credited)",
+      "title": "Photograph of reverse of Guadalupe image",
+      "kind": "published photographic derivative",
+      "access": "figure visually inspected; original negative, exact exposure date, resolution and calibration pending",
+      "url": "https://www.analesiie.unam.mx/index.php/analesiie/article/download/2593/3308/6922/0185-1276-aiie-39-110-00155-gf4.jpg",
+      "locator": "C07 figure 4, reproduced from Adolfo Orozco, Curiosidades científicas guadalupanas (2014)",
+      "rights": "copyright credited; link only, no redistribution"
+    },
+    {
+      "id": "C08",
+      "year": 1946,
+      "author": "Jesús Cataño (also spelled Castaño in secondary literature)",
+      "title": "Reported filtered/infrared photographs",
+      "kind": "historical lead",
+      "access": "original negatives not recovered; do not conflate with unsigned online infrared image",
+      "url": "https://revistas.inah.gob.mx/index.php/eltlacuache/issue/download/issue%202051/issue%202051#page=2"
+    }
+  ]
+}
