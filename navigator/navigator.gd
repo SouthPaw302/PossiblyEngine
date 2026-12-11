@@ -43,6 +43,7 @@ var objects: Node3D
 var refreshing := false
 var web_busy := false
 var game_mode := false
+var game_request_id := ""
 var game_left: VBoxContainer
 var game_right: VBoxContainer
 var game_top: HBoxContainer
@@ -443,7 +444,7 @@ func _apply(r: Dictionary) -> void:
 	_draw_geometry()
 	refreshing = false
 	if OS.has_feature("web"):
-		JavaScriptBridge.get_interface("window").possiblyGodotState = JSON.stringify({"domain":domain,"state_id":r["state_id"],"status":solver["status"],"candidate":r["selected_index"],"admitted":solver.get("admitted_count",0),"evidence":r["evidence"].size(),"geometry_nodes":objects.get_child_count(),"game_mode":game_mode,"receipt_id":r["receipt_id"]})
+		JavaScriptBridge.get_interface("window").possiblyGodotState = JSON.stringify({"domain":domain,"state_id":r["state_id"],"status":solver["status"],"candidate":r["selected_index"],"admitted":solver.get("admitted_count",0),"evidence":r["evidence"].size(),"geometry_nodes":objects.get_child_count(),"game_mode":game_mode,"game_request_id":game_request_id,"receipt_id":r["receipt_id"]})
 
 func _material(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -657,6 +658,8 @@ func _web_api(path: String, payload: Variant = null) -> Dictionary:
 
 func _web_lock(active: bool) -> void:
 	web_busy = active
+	if OS.has_feature("web"):
+		JavaScriptBridge.get_interface("window").possiblyGodotBusy = active
 	domain_picker.disabled = active
 	artifact_toggle.disabled = active
 	add_button.disabled = active
@@ -704,6 +707,8 @@ func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -
 	else:
 		status.text = "REQUEST ERROR"
 		details.text = str(result.get("error","Invalid navigator packet"))
+		if OS.has_feature("web"):
+			JavaScriptBridge.get_interface("window").possiblyGodotError = JSON.stringify({"game_request_id":game_request_id,"error":details.text})
 	_web_lock(false)
 
 # Browser automation and host integration call the same GUI controls.
@@ -724,6 +729,7 @@ func _web_command(args: Array) -> void:
 		if next_domain in ["terrain","stellar"] and log is Array:
 			wave_active = false
 			wave_playing = false
+			game_request_id = str(args[4]) if args.size() > 4 else ""
 			domain = next_domain
 			domain_picker.select(domain_keys.find(domain))
 			artifact_toggle.select(0)
