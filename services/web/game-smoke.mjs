@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  page.on('console',m=>console.log('game:',m.type(),m.text()));
  page.on('pageerror',e=>console.error(e));
- await page.goto(process.env.BASE_URL||'http://127.0.0.1:4173');
+ await page.goto(new URL('/workbench.html',process.env.BASE_URL||'http://127.0.0.1:4173').href);
  await page.getByRole('button',{name:/The Lost Valley/}).click({timeout:30000});
  await page.getByText('Your scanner is ready.',{exact:false}).waitFor({timeout:90000});
  const frame=()=>page.frames().find(f=>f.url().includes('/godot/index.html'));
