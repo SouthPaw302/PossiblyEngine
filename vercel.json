@@ -8,7 +8,7 @@
     "engine": {
       "root": ".",
       "framework": "fastapi",
-      "entrypoint": "services.engine.main:app"
+      "entrypoint": "main:app"
     }
   },
   "rewrites": [
