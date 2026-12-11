@@ -185,3 +185,34 @@ async def artifact_upload(request:Request):
             return await run_in_threadpool(artifact_result,source,root)
         except (UnidentifiedImageError,Image.DecompressionBombError,ValueError,OSError) as exc:
             raise HTTPException(422,"Unsupported or invalid image") from exc
+
+
+# Game facade: replay verified mission evidence using the existing solver.
+from possibly.game import MISSIONS, mission, mission_list
+from possibly.guide import answer as guide_answer
+class GameRequest(Strict):
+    mission: Literal["lost-valley","lost-star"]
+    count: int = Field(default=0,ge=0,le=3)
+    candidate: int = Field(default=0,ge=0,le=63)
+class GuideTurn(Strict):
+    role: Literal["user","assistant"]
+    content: str = Field(min_length=1,max_length=1500)
+class GuideRequest(GameRequest):
+    question: str = Field(min_length=1,max_length=1500)
+    history: list[GuideTurn] = Field(default_factory=list,max_length=6)
+
+@app.get("/api/game/missions")
+def games():
+    return {"missions":mission_list(),"catalogues":catalogue_list(),"guide_model_configured":bool(os.environ.get("POSSIBLY_GUIDE_URL"))}
+
+@app.post("/api/game/mission")
+def game_state(req:GameRequest):
+    return mission(req.mission,req.count,req.candidate)
+
+@app.post("/api/game/guide")
+def game_guide(req:GuideRequest):
+    state=mission(req.mission,req.count,req.candidate)
+    try:
+        return guide_answer(req.question,state,[x.model_dump() for x in req.history])
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise HTTPException(503,"Guide model unavailable; science engine is still available") from exc
