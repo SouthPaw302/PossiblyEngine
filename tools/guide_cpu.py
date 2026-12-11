@@ -6,7 +6,10 @@ from possibly.guide import answer
 def main():
     payload=json.loads(os.environ.get("GUIDE_PAYLOAD") or "{}")
     if payload:
-        state=mission(payload["mission"],int(payload["count"]))
+        if payload.get("mission")=="universe":
+            context=payload["universe_context"]
+            state={"mission":"universe","title":"Stellar exploration","domain":"stellar","count":int(context["count"]),"clues":[],"status":"exploration","universe_context":context}
+        else:state=mission(payload["mission"],int(payload["count"]))
         result=answer(payload["question"],state,payload.get("history",[]),allow_runner=False)
     else:
         state=mission("lost-star",1)
