@@ -703,6 +703,17 @@ func _web_command(args: Array) -> void:
 	var command = str(args[0])
 	if command == "game_mode" and args.size() > 1:
 		_set_game_mode(bool(args[1]))
+	elif command == "mission" and args.size() > 2:
+		var next_domain = str(args[1])
+		var log: Variant = JSON.parse_string(str(args[2]))
+		if next_domain in ["terrain","stellar"] and log is Array:
+			domain = next_domain
+			domain_picker.select(domain_keys.find(domain))
+			artifact_toggle.select(0)
+			solver_content.show()
+			artifact_panel.hide()
+			_set_game_mode(true)
+			_web_refresh(0,0,log)
 	elif command == "reset":
 		if not domain.begins_with("catalogue-") and domain != "artifact": _web_refresh(0,0,[])
 	elif command == "camera" and args.size() > 1:
