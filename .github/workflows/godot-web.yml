@@ -1,8 +1,8 @@
 name: Godot WebAssembly integration
 on:
   push:
-    branches: [deployment/godot-web, game/exploration, game/stack-integration, main]
-    paths: ['navigator/**', 'services/**', 'possibly/**', 'requirements.txt', 'vercel.json', '.github/workflows/godot-web.yml']
+    branches: [deployment/godot-web, game/exploration, game/stack-integration, game/native-world, main]
+    paths: ['navigator/**', 'universe/**', 'tools/build_stellar_world.py', 'services/**', 'possibly/**', 'requirements.txt', 'vercel.json', '.github/workflows/godot-web.yml']
   workflow_dispatch:
     inputs:
       base_url:
@@ -42,6 +42,9 @@ jobs:
           npm run build:full
           test -s dist/godot/index.wasm
           test -s dist/godot/index.pck
+          test -s dist/index.wasm
+          test -s dist/index.pck
+          test -s dist/workbench.html
       - name: Install browser test runtime
         working-directory: services/web
         run: |
@@ -62,11 +65,13 @@ jobs:
             sleep 1
           done
           cd services/web
+          node universe-smoke.mjs
           node godot-smoke.mjs
           node game-smoke.mjs
           node observatory-smoke.mjs
           if [ -n "$DEPLOYED_URL" ]; then
             node --input-type=module -e 'const u=new URL(process.env.DEPLOYED_URL);if(u.protocol!=="https:"||u.origin!==process.env.DEPLOYED_URL)process.exit(1)'
+            BASE_URL="$DEPLOYED_URL" node universe-smoke.mjs
             BASE_URL="$DEPLOYED_URL" node godot-smoke.mjs
             BASE_URL="$DEPLOYED_URL" node game-smoke.mjs
             BASE_URL="$DEPLOYED_URL" node observatory-smoke.mjs
@@ -78,7 +83,7 @@ jobs:
           mkdir -p out/game-package/services/web
           cp -r services/web/dist out/game-package/services/web/
           printf '%s\n' 'Python 3.12: python -m pip install -r requirements.txt' 'Launch: python -m tools.serve_game' 'Open http://127.0.0.1:4173' 'External AI, mesh and catalogues require separate runtime configuration; see docs.' > out/game-package/START.txt
-          test -s out/game-package/services/web/dist/godot/index.wasm
+          test -s out/game-package/services/web/dist/index.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: possible-universe-game
@@ -90,6 +95,10 @@ jobs:
         with:
           name: godot-web-verification
           path: |
+            services/web/universe-near.png
+            services/web/universe-wide.png
+            services/web/universe-orbit.png
+            services/web/universe-terrain.png
             services/web/godot-stellar.png
             services/web/godot-artifact.png
             services/web/game-terrain.png
