@@ -7,6 +7,7 @@ try {
  page.on('console',m=>console.log('browser:',m.type(),m.text()));
  page.on('pageerror',e=>console.error('pageerror:',e));
  await page.goto(base,{waitUntil:'domcontentloaded'});
+ await page.locator('#outcome').getByText('64 admitted',{exact:false}).waitFor({timeout:30000});
  await page.getByRole('button',{name:'Godot 3D Navigator'}).click();
  const frame=page.frameLocator('#godotFrame');
  await frame.locator('canvas').waitFor({timeout:120000});
