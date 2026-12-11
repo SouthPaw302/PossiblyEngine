@@ -38,3 +38,18 @@ if grep -E 'SCRIPT ERROR|Parse Error|Failed to export' "$CACHE/export.log"; then
 for f in index.html index.js index.wasm index.pck; do test -s "$OUT/$f"; done
 sha256sum "$OUT/index.wasm" "$OUT/index.pck"
 du -h "$OUT/"*
+
+# Second export is the actual application. The original navigator is retained as a research workbench.
+if [[ "${POSSIBLY_NATIVE_UNIVERSE:-1}" == 1 ]]; then
+  python3 "$ROOT/tools/build_stellar_world.py"
+  UNIVERSE="$WEB/public/universe"
+  mkdir -p "$UNIVERSE"
+  "$EDITOR" --headless --path "$ROOT/universe" --editor --import > "$CACHE/universe-import.log" 2>&1 || { cat "$CACHE/universe-import.log"; exit 1; }
+  cat "$CACHE/universe-import.log"
+  if grep -E 'SCRIPT ERROR|Parse Error|Shader compilation failed' "$CACHE/universe-import.log"; then exit 1; fi
+  "$EDITOR" --headless --path "$ROOT/universe" --export-release Web "$UNIVERSE/index.html" > "$CACHE/universe-export.log" 2>&1 || { cat "$CACHE/universe-export.log"; exit 1; }
+  cat "$CACHE/universe-export.log"
+  if grep -E 'SCRIPT ERROR|Parse Error|Failed to export' "$CACHE/universe-export.log"; then exit 1; fi
+  for f in index.html index.js index.wasm index.pck; do test -s "$UNIVERSE/$f"; done
+  sha256sum "$UNIVERSE/index.wasm" "$UNIVERSE/index.pck"
+fi
