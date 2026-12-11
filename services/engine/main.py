@@ -251,3 +251,31 @@ def game_wave():
     from research.worlds.benchmark import wave_sequence
     r=wave_sequence(32,4)
     return {**r,"frames":[f.round(6).tolist() for f in r["frames"]],"source":"research/worlds/benchmark.py","interpretation":"Periodic linear wave with constant speed; normalized synthetic space and time"}
+
+
+# Observatory stations. All data access and numerical work stay in the scientific engine.
+class ImageExperiment(Strict):
+    trial: int=Field(default=0,ge=0,le=5)
+    stage: int=Field(default=0,ge=0,le=3)
+class OrbitExperiment(Strict):
+    eccentricity: Literal["0","0.25","0.5","0.75"]="0"
+
+@app.post("/api/game/image-experiment")
+def game_image_experiment(req:ImageExperiment):
+    from possibly.game_labs import image_experiment
+    return image_experiment(req.trial,req.stage)
+
+@app.post("/api/game/orbit")
+def game_orbit(req:OrbitExperiment):
+    from possibly.game_labs import orbit_experiment
+    return orbit_experiment(req.eccentricity)
+
+@app.post("/api/game/atlas")
+def game_atlas(req:Catalogue):
+    from possibly.game_labs import atlas_geometry
+    directory=catalogue_dir()
+    if not (directory/"manifest.json").is_file():
+        raise HTTPException(503,"Scientific catalogue bundle not provisioned")
+    layer=load_layer(directory,req.key)
+    if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
+    return atlas_geometry(layer,req.candidate)
