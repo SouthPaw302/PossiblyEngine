@@ -713,7 +713,7 @@ func _web_command(args: Array) -> void:
 			solver_content.show()
 			artifact_panel.hide()
 			_set_game_mode(true)
-			_web_refresh(0,0,log)
+			_web_refresh(int(args[3]) if args.size() > 3 else 0,0,log)
 	elif command == "reset":
 		if not domain.begins_with("catalogue-") and domain != "artifact": _web_refresh(0,0,[])
 	elif command == "camera" and args.size() > 1:
