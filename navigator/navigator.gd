@@ -41,6 +41,10 @@ var scene: Node3D
 var camera: Camera3D
 var objects: Node3D
 var refreshing := false
+var web_busy := false
+var web_logs: Dictionary = {"terrain": [], "stellar": []}
+var web_callback: JavaScriptObject
+var web_partial_limit := 0
 var test_dir := ""
 var test_errors: Array[String] = []
 
@@ -59,7 +63,18 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font_size = 15
 	_build()
-	_refresh()
+	if OS.has_feature("web"):
+		var storage = JavaScriptBridge.get_interface("sessionStorage")
+		if storage != null:
+			var saved: Variant = JSON.parse_string(str(storage.getItem("possibly-observations-v1")))
+			if saved is Dictionary:
+				for key in ["terrain","stellar"]:
+					if saved.get(key) is Array and saved[key].size() <= 12: web_logs[key] = saved[key]
+		web_callback = JavaScriptBridge.create_callback(_web_command)
+		JavaScriptBridge.get_interface("window").possiblyGodotCommand = web_callback
+		_web_start()
+	else:
+		_refresh()
 	if not artifact_test_source.is_empty(): call_deferred("_artifact_test", artifact_test_source)
 	elif not test_dir.is_empty(): call_deferred("_self_test")
 
@@ -130,7 +145,7 @@ func _build() -> void:
 	var brand = label("POSSIBLY / ENGINE", 24, ACCENT)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(brand)
-	top.add_child(label("VIRTUAL NAVIGATOR     /     LOCAL CPU", 14, MUTED))
+	top.add_child(label("VIRTUAL NAVIGATOR     /     " + ("WEB · HTTP" if OS.has_feature("web") else "LOCAL CPU"), 14, MUTED))
 	artifact_toggle = OptionButton.new()
 	artifact_toggle.add_item("Possibility spaces")
 	artifact_toggle.add_item("Computational Artifact Analysis")
@@ -253,7 +268,7 @@ func _build() -> void:
 	candidates.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(candidates)
 	candidates.item_selected.connect(func(i): 
-		if not refreshing: _refresh(i))
+		if not refreshing: _refresh(i, web_partial_limit if OS.has_feature("web") else 0))
 	details = rich(right, 150)
 	right.add_child(label("Snapshot timeline", 14, MUTED))
 	history_picker = OptionButton.new()
@@ -289,6 +304,9 @@ func _request(extra: PackedStringArray) -> Dictionary:
 
 func _refresh(candidate: int = 0, limit: int = 0) -> void:
 	if domain == "artifact": return
+	if OS.has_feature("web"):
+		_web_refresh(candidate, limit)
+		return
 	var args = PackedStringArray(["--candidate",str(candidate)])
 	if remembered.has(domain) and not domain.begins_with("catalogue-"): args.append_array(PackedStringArray(["--state",str(remembered[domain])]))
 	if catalogue_filters.has(domain): args.append_array(PackedStringArray(catalogue_filters[domain]))
@@ -303,7 +321,7 @@ func _workspace_selected(i: int) -> void:
 		_switch_domain(0)
 
 func _switch_domain(i: int) -> void:
-	if refreshing or i < 0 or i >= domain_keys.size(): return
+	if refreshing or web_busy or i < 0 or i >= domain_keys.size(): return
 	domain = domain_keys[i]
 	domain_picker.select(i)
 	var is_artifact = domain == "artifact"
@@ -312,19 +330,27 @@ func _switch_domain(i: int) -> void:
 	artifact_panel.visible = is_artifact
 	if is_artifact:
 		headline.text = "Computational Artifact Analysis"
-		status.text = "LOCAL WORKSPACE"
+		status.text = "WEB WORKSPACE" if OS.has_feature("web") else "LOCAL WORKSPACE"
 		counts.text = "Tilma Observatory · source-pixel coordinates · no solver claims"
 		return
 	_refresh()
 
 func _add_observation() -> void:
-	if packet.is_empty() or field_picker.selected < 0: return
+	if web_busy or packet.is_empty() or field_picker.selected < 0: return
 	var field: Dictionary = packet["fields"][field_picker.selected]
 	if domain.begins_with("catalogue-"):
 		catalogue_filters[domain] = ["--filter",str(field["name"]),"eq",value_input.text.strip_edges()]
 		_refresh()
 		return
 	var kind = "exact" if uncertainty_picker.selected == 0 else "stddev"
+	if OS.has_feature("web"):
+		var log: Array = web_logs[domain].duplicate(true)
+		if log.size() >= 12:
+			status.text = "OBSERVATION BUDGET"
+			return
+		log.append({"variable":str(field["name"]),"value":value_input.text.strip_edges(),"kind":kind,"sigma":sigma_input.text.strip_edges() if kind == "stddev" else null})
+		_web_refresh(0, 0, log)
+		return
 	var args = PackedStringArray(["--state",str(packet["state_id"]),"--observe",str(field["name"]),value_input.text.strip_edges(),"--kind",kind])
 	if kind == "stddev": args.append_array(PackedStringArray(["--sigma",sigma_input.text.strip_edges()]))
 	var r = _request(args)
@@ -333,7 +359,12 @@ func _add_observation() -> void:
 		_apply(r)
 
 func _choose_history(i: int) -> void:
-	if refreshing or i < 0: return
+	if refreshing or web_busy or i < 0: return
+	if OS.has_feature("web"):
+		if not domain.begins_with("catalogue-"):
+			var log: Array = web_logs[domain].slice(0, maxi(0, web_logs[domain].size()-i))
+			_web_refresh(0, 0, log)
+		return
 	remembered[domain] = packet["history"][i]["id"]
 	_refresh()
 
@@ -393,6 +424,8 @@ func _apply(r: Dictionary) -> void:
 	undo_button.disabled = r["history"].size() < 2
 	_draw_geometry()
 	refreshing = false
+	if OS.has_feature("web"):
+		JavaScriptBridge.get_interface("window").possiblyGodotState = JSON.stringify({"domain":domain,"state_id":r["state_id"],"status":solver["status"],"candidate":r["selected_index"],"admitted":solver.get("admitted_count",0),"evidence":r["evidence"].size(),"geometry_nodes":objects.get_child_count(),"receipt_id":r["receipt_id"]})
 
 func _material(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -577,3 +610,96 @@ func _artifact_test(path: String) -> void:
 	_require(solver_content.visible and not artifact_panel.visible and packet.get("domain") == "terrain", "return to terrain")
 	print("ARTIFACT_NAVIGATOR_TEST ",JSON.stringify(test_errors))
 	get_tree().quit(0 if test_errors.is_empty() else 1)
+
+# Web transport: same-origin Python API, never OS.execute on this path.
+func _web_api(path: String, payload: Variant = null) -> Dictionary:
+	var http = HTTPRequest.new()
+	http.timeout = 30
+	add_child(http)
+	var url = str(JavaScriptBridge.get_interface("window").location.origin) + "/api/" + path
+	var code = http.request(url, PackedStringArray(["Content-Type: application/json"]) if payload != null else PackedStringArray(), HTTPClient.METHOD_POST if payload != null else HTTPClient.METHOD_GET, JSON.stringify(payload) if payload != null else "")
+	if code != OK:
+		http.queue_free()
+		return {"error":"HTTP request could not start"}
+	var response: Array = await http.request_completed
+	http.queue_free()
+	var data: Variant = JSON.parse_string(response[3].get_string_from_utf8())
+	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200 or not data is Dictionary:
+		return {"error":str(data.get("detail","API error")) if data is Dictionary else "HTTP error " + str(response[1])}
+	return data
+
+func _web_lock(active: bool) -> void:
+	web_busy = active
+	domain_picker.disabled = active
+	artifact_toggle.disabled = active
+	add_button.disabled = active
+	partial_button.disabled = active or domain.begins_with("catalogue-")
+	reset_button.disabled = active
+	history_picker.disabled = active
+	undo_button.disabled = active or packet.get("history",[]).size() < 2
+	candidates.mouse_filter = Control.MOUSE_FILTER_IGNORE if active else Control.MOUSE_FILTER_STOP
+
+func _web_start() -> void:
+	_web_lock(true)
+	var health: Dictionary = await _web_api("health")
+	for entry in health.get("catalogues",[]):
+		var key = "catalogue-" + str(entry["key"])
+		if not domain_keys.has(key):
+			domain_keys.append(key)
+			domain_picker.add_item(str(entry["title"]))
+	_web_lock(false)
+	_web_refresh()
+
+func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -> void:
+	if web_busy or domain == "artifact": return
+	_web_lock(true)
+	status.text = "COMPUTING"
+	var payload: Dictionary
+	var route: String
+	if domain.begins_with("catalogue-"):
+		route = "catalogue"
+		payload = {"key":domain.trim_prefix("catalogue-"),"candidate":candidate}
+		if catalogue_filters.has(domain):
+			var f: PackedStringArray = catalogue_filters[domain]
+			payload.merge({"column":f[1],"op":f[2],"value":f[3]})
+	else:
+		route = "navigate"
+		payload = {"domain":domain,"candidate":candidate,"limit":limit if limit > 0 else null,"observations":web_logs[domain] if pending == null else pending}
+	var result: Dictionary = await _web_api(route,payload)
+	if result.get("schema") == "possibly.navigator.v1":
+		if route == "navigate":
+			web_logs[domain] = result["observation_log"]
+			var storage = JavaScriptBridge.get_interface("sessionStorage")
+			if storage != null: storage.setItem("possibly-observations-v1",JSON.stringify(web_logs))
+		web_partial_limit = limit
+		if pending != null: value_input.clear()
+		_apply(result)
+	else:
+		status.text = "REQUEST ERROR"
+		details.text = str(result.get("error","Invalid navigator packet"))
+	_web_lock(false)
+
+# Browser automation and host integration call the same GUI controls.
+func _web_command(args: Array) -> void:
+	if args.is_empty() or web_busy: return
+	var command = str(args[0])
+	if command == "domain" and args.size() > 1:
+		_switch_domain(domain_keys.find(str(args[1])))
+	elif command == "candidate" and args.size() > 1:
+		_refresh(int(args[1]),web_partial_limit)
+	elif command == "partial":
+		_refresh(0,1)
+	elif command == "full":
+		_refresh()
+	elif command == "undo":
+		_undo()
+	elif command == "observe" and args.size() > 2:
+		for i in range(packet.get("fields",[]).size()):
+			if packet["fields"][i]["name"] == str(args[1]):
+				field_picker.select(i)
+				value_input.text = str(args[2])
+				uncertainty_picker.select(0)
+				_add_observation()
+				break
+	elif command == "artifact_sample" and domain == "artifact":
+		artifact_panel.web_sample()
