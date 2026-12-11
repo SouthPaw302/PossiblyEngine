@@ -1,8 +1,187 @@
-"""Read-only deployment smoke endpoint. No scientific execution or user data."""
-from fastapi import FastAPI
+"""Browser transport for the existing PossiblyEngine core. Request-local state only."""
+from __future__ import annotations
+import base64
+import io
+import os
+import tempfile
+from pathlib import Path
+from datetime import datetime, timezone
+from typing import Literal
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, ConfigDict
+from possibly.contract import ContractError, canonical, identity, parse
+from possibly.store import Store
+from possibly.navigator import snapshot, observe
+from possibly.catalogue import load_layer, packet
+from possibly.solver import exact_math, solve
+from possibly.artifact_analysis import analyze
 
-app = FastAPI(title="PossiblyEngine deployment readiness", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="PossiblyEngine", docs_url=None, redoc_url=None, openapi_url=None)
+ROOT = Path(__file__).resolve().parents[2]
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+class Observation(Strict):
+    variable: str = Field(max_length=32)
+    value: str = Field(max_length=80)
+    kind: Literal["exact","stddev"] = "exact"
+    sigma: str | None = Field(default=None,max_length=80)
+    timestamp: str | None = Field(default=None,max_length=40)
+
+class Navigation(Strict):
+    domain: Literal["terrain","stellar"]
+    observations: list[Observation] = Field(default_factory=list,max_length=12)
+    candidate: int = Field(default=0,ge=0,le=63)
+    limit: int | None = Field(default=None,ge=1,le=64)
+
+class Catalogue(Strict):
+    key: str = Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
+    candidate: int = Field(default=0,ge=0,le=4095)
+    column: str | None = Field(default=None,max_length=64)
+    op: Literal["eq","ne","lt","le","gt","ge"] = "eq"
+    value: str | None = Field(default=None,max_length=80)
+
+class Arithmetic(Strict):
+    group: Literal["rational","linear","constraint","probability","geometry","least_squares"]
+    parameters: list[int] = Field(min_length=1,max_length=32)
+
+class Solver(Strict):
+    records: list[dict] = Field(min_length=3,max_length=40)
+    state_id: str = Field(max_length=71)
+    capability: Literal["finite","posterior","linear","range-fit"]
+    config: dict
+    limit: int = Field(default=64,ge=1,le=256)
+    timeout_ms: int = Field(default=1500,ge=1,le=2000)
+
+@app.exception_handler(ContractError)
+def contract_error(request, exc):
+    return JSONResponse({"detail":str(exc)[:300]},status_code=422)
+
+def catalogue_dir():
+    # Only an operator-provided, cleared local bundle; never fetch raw datasets.
+    value=os.environ.get("POSSIBLY_CATALOGUE_DIR")
+    return Path(value) if value and os.environ.get("POSSIBLY_CATALOGUE_WEB")=="1" else None
+
+def catalogue_list():
+    directory=catalogue_dir()
+    if not directory or not (directory/"manifest.json").is_file():
+        return []
+    try:
+        manifest=parse((directory/"manifest.json").read_bytes())
+        return [{"key": e["key"],"title":e["title"],"rows":e["rows"]} for e in manifest["layers"][:32]]
+    except (ValueError,KeyError,TypeError,ContractError,OSError):
+        return []
 
 @app.get("/api/health")
 def health():
-    return {"service": "engine", "status": "scaffold", "solver_enabled": False, "artifact_upload_enabled": False}
+    return {"service":"engine","status":"ready","solver_enabled":True,
+            "catalogues":catalogue_list(),"artifact_upload_enabled":os.environ.get("POSSIBLY_ARTIFACT_UPLOAD")=="1",
+            "storage":"request-local; browser-owned synthetic observation history",
+            "capabilities":["terrain","stellar","finite","posterior","linear","range-fit","exact-math","synthetic-artifact"]}
+
+@app.post("/api/navigate")
+def navigate(req:Navigation):
+    with tempfile.TemporaryDirectory(prefix="possibly-") as td:
+        with Store(Path(td)/"state.sqlite") as store:
+            result=snapshot(store,req.domain)
+            log=[]
+            for o in req.observations:
+                stamp=o.timestamp or datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00","Z")
+                result=observe(store,req.domain,result["state_id"],o.variable,o.value,o.kind,o.sigma,timestamp=stamp)
+                log.append({**o.model_dump(),"timestamp":stamp})
+            result=snapshot(store,req.domain,result["state_id"],req.candidate,req.limit)
+            return {**result,"observation_log":log,"storage":"replayed synthetic session; no remote persistence"}
+
+@app.post("/api/catalogue")
+def catalogue(req:Catalogue):
+    directory=catalogue_dir()
+    if not directory:
+        raise HTTPException(503,"No cleared scientific catalogue bundle configured")
+    layer=load_layer(directory,req.key)
+    filters=[]
+    if req.column is not None:
+        if req.column not in layer["columns"] or req.value is None:
+            raise HTTPException(422,"Unknown column or missing filter value")
+        filters=[{"column":req.column,"op":req.op,"value":req.value,"unit":layer["columns"][req.column]}]
+    elif req.value is not None:
+        raise HTTPException(422,"Filter column required")
+    with tempfile.TemporaryDirectory(prefix="possibly-") as td:
+        with Store(Path(td)/"state.sqlite") as store:
+            return packet(store,layer,req.candidate,filters)
+
+@app.post("/api/math")
+def arithmetic(req:Arithmetic):
+    n=len(req.parameters)
+    arity={"rational":4,"linear":3,"constraint":2,"probability":2,"geometry":6}
+    if (req.group in arity and n!=arity[req.group]) or any(abs(x)>1000000 for x in req.parameters):
+        raise HTTPException(422,"Invalid or out-of-bounds parameters")
+    try:
+        return {"group":req.group,"parameters":req.parameters,"result":exact_math(req.group,req.parameters)}
+    except (ValueError,ArithmeticError) as exc:
+        raise HTTPException(422,"Invalid arithmetic input") from exc
+
+@app.post("/api/solve")
+def custom_solver(req:Solver):
+    # No arbitrary Python or file paths. All records pass the native contract/store.
+    # External-source claims in user-supplied records are disallowed at this boundary.
+    if len(canonical(req.records)) + len(canonical(req.config)) > 65536:
+        raise HTTPException(413,"Solver input exceeds 64 KiB")
+    for rec in req.records:
+        body=rec.get("body",{})
+        if rec.get("kind") in ("source","evidence") and body.get("origin") not in ("synthetic","authored","computed","unknown"):
+            raise HTTPException(422,"Only synthetic/authored/computed/unknown records are allowed")
+        if rec.get("kind")=="render":
+            raise HTTPException(422,"Render records are not accepted")
+    with tempfile.TemporaryDirectory(prefix="possibly-") as td:
+        with Store(Path(td)/"state.sqlite") as store:
+            store.append_many(req.records)
+            result=solve(store,req.state_id,req.capability,req.config,limit=req.limit,timeout_ms=req.timeout_ms)
+            return {"receipt":result,"receipt_id":identity(result),"input_provenance":"caller-supplied; not independently verified"}
+
+def artifact_result(source,root):
+    from PIL import Image
+    with Image.open(source) as image:
+        if image.width*image.height>1_000_000:
+            raise HTTPException(413,"Web analysis limit is 1 million source pixels; use native for larger files")
+    r=analyze(source,root)
+    previews={}
+    for name,path in r["layers"].items():
+        with Image.open(path) as img:
+            img.thumbnail((384,384))
+            out=io.BytesIO()
+            img.save(out,format="PNG")
+            previews[name]="data:image/png;base64,"+base64.b64encode(out.getvalue()).decode("ascii")
+    return {"receipt":{**r,"layers":list(previews)},"previews":previews,
+            "preview_note":"Display-only thumbnails; metrics computed on original source pixels. No source or result stored by app after request."}
+
+@app.get("/api/artifact/sample")
+def artifact_sample():
+    import numpy as np
+    from PIL import Image
+    with tempfile.TemporaryDirectory(prefix="possibly-artifact-") as td:
+        root=Path(td); source=root/"sample.png"
+        y,x=np.indices((128,128))
+        Image.fromarray(np.uint8(127+100*np.cos(2*np.pi*x/16))).save(source)
+        return {**artifact_result(source,root),"origin":"synthetic 16-pixel periodic calibration fixture"}
+
+@app.post("/api/artifact/analyze")
+async def artifact_upload(request:Request):
+    if os.environ.get("POSSIBLY_ARTIFACT_UPLOAD")!="1":
+        raise HTTPException(403,"Private image analysis not enabled; use native app or synthetic sample")
+    from PIL import Image, UnidentifiedImageError
+    from starlette.concurrency import run_in_threadpool
+    with tempfile.TemporaryDirectory(prefix="possibly-artifact-") as td:
+        root=Path(td); source=root/"source"
+        size=0
+        with source.open("wb") as f:
+            async for chunk in request.stream():
+                size+=len(chunk)
+                if size>2_000_000:
+                    raise HTTPException(413,"Image exceeds 2 MB")
+                f.write(chunk)
+        try:
+            return await run_in_threadpool(artifact_result,source,root)
+        except (UnidentifiedImageError,Image.DecompressionBombError,ValueError,OSError) as exc:
+            raise HTTPException(422,"Unsupported or invalid image") from exc
