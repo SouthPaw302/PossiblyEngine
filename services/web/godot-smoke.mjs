@@ -1,0 +1,51 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4173';
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try {
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ page.on('console',m=>console.log('browser:',m.type(),m.text()));
+ page.on('pageerror',e=>console.error('pageerror:',e));
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Godot 3D Navigator'}).click();
+ const frame=page.frameLocator('#godotFrame');
+ await frame.locator('canvas').waitFor({timeout:120000});
+ const godot=()=>page.frames().find(f=>f.url().includes('/godot/index.html'));
+ async function state(predicate){
+   const f=godot(); assert(f,'Godot frame missing');
+   await f.waitForFunction(predicate,{},{timeout:90000});
+   return JSON.parse(await f.evaluate(()=>window.possiblyGodotState));
+ }
+ const first=await state(()=>{try{return JSON.parse(window.possiblyGodotState).admitted===64}catch{return false}});
+ assert(first.geometry_nodes>0);assert(first.receipt_id.startsWith('sha256:'));
+ const cmd=(...args)=>godot().evaluate(args=>window.possiblyGodotCommand(...args),args);
+ await cmd('candidate',1);
+ const candidate=await state(()=>JSON.parse(window.possiblyGodotState).candidate===1);
+ assert.equal(first.state_id,candidate.state_id);
+ await cmd('partial');
+ await state(()=>JSON.parse(window.possiblyGodotState).status==='partial');
+ await cmd('full');
+ await state(()=>JSON.parse(window.possiblyGodotState).status==='unconstrained');
+ await cmd('domain','stellar');
+ await state(()=>JSON.parse(window.possiblyGodotState).domain==='stellar');
+ await cmd('observe','x','-4');
+ const unique=await state(()=>JSON.parse(window.possiblyGodotState).status==='unique');
+ assert.equal(unique.evidence,1);
+ await cmd('observe','x','5');
+ const conflict=await state(()=>JSON.parse(window.possiblyGodotState).status==='inconsistent');
+ assert.equal(conflict.evidence,2);
+ await cmd('undo');
+ const undone=await state(()=>JSON.parse(window.possiblyGodotState).status==='unique');
+ assert.equal(undone.state_id,unique.state_id);
+ await page.screenshot({path:'godot-stellar.png'});
+ await cmd('domain','artifact');
+ await cmd('artifact_sample');
+ await godot().waitForFunction(()=>{try{return JSON.parse(window.possiblyArtifactState).texture}catch{return false}},{},{timeout:90000});
+ const a=JSON.parse(await godot().evaluate(()=>window.possiblyArtifactState));
+ assert.equal(a.width,128);assert.equal(a.layers,5);assert(Math.abs(a.peak.wavelength_source_px-16)<1e-5);
+ await page.screenshot({path:'godot-artifact.png'});
+ await page.getByRole('button',{name:'Mathematical workbench'}).click();
+ await page.getByRole('button',{name:'Calculate exactly'}).click();
+ await page.locator('#mathResult').getByText('5/6',{exact:false}).waitFor({timeout:10000});
+ console.log('PASS_GODOT_WEB_HTTP_INTEGRATION');
+} finally {await browser.close()}
