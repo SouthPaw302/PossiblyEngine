@@ -1,9 +1,16 @@
 name: Step 28 bounded scientific domain adapters
+run-name: Observatory ${{ inputs.request_id || github.run_id }}
 on:
   push:
     branches: [main]
     paths: ['adapters/**','possibly/catalogue.py','possibly/navigator.py','navigator/**','tools/fetch_adapter_artifacts.py','tools/build_catalogues.py','tools/verify_adapters.py','tools/verify_adapter_native.py','.github/workflows/step-28-adapters.yml']
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: Observatory research replay ID
+        type: string
+        required: false
+        default: manual
 permissions:
   contents: read
   actions: read
