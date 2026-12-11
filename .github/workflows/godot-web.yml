@@ -75,10 +75,10 @@ jobs:
       - name: Package verified game and scientific engine
         run: |
           mkdir -p out/game-package
-          git archive HEAD possibly services/engine research/worlds research/generation research/navigation docs tools/serve_game.py main.py requirements.txt | tar -x -C out/game-package
+          git archive HEAD possibly services/engine research adapters docs tools main.py requirements.txt | tar -x -C out/game-package
           mkdir -p out/game-package/services/web
           cp -r services/web/dist out/game-package/services/web/
-          printf '%s\n' 'Python 3.12: python -m pip install -r requirements.txt' 'Launch: python -m tools.serve_game' 'Open http://127.0.0.1:4173' 'External AI, mesh and catalogues require separate runtime configuration; see docs.' > out/game-package/START.txt
+          printf '%s\n' 'Python 3.12: python -m pip install -r requirements.txt' 'Launch: python -m tools.serve_game' 'Open http://127.0.0.1:4173' 'For local scientific catalogues follow docs/GODOT_WEB.md. No restricted data is packaged.' 'External AI and mesh require separate runtime configuration.' > out/game-package/START.txt
           test -s out/game-package/services/web/dist/godot/index.wasm
       - uses: actions/upload-artifact@v4
         with:
@@ -103,7 +103,7 @@ jobs:
 
   catalogue-atlas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -140,3 +140,24 @@ jobs:
           assert total>11000,total
           print('PASS_REAL_CATALOGUE_ATLAS',len(layers),total)
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual standalone HYG startup with locally restored data
+        run: |
+          set -euo pipefail
+          cd services/web
+          npm install --no-audit --no-fund
+          npm run build:full
+          npm install --no-save --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+          cd ../..
+          python -m tools.serve_game > /tmp/catalogue-game.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          cd services/web
+          EXPECTED_STATION=atlas:hyg NO_SCREENSHOT=1 node standalone-smoke.mjs

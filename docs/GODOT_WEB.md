@@ -8,3 +8,23 @@ The unified UI has a Godot 3D Navigator tab and a direct /godot/index.html link.
 
 ## Verification
 Godot WebAssembly integration workflow exports and runs the built frontend with the original Python API, Chromium software WebGL, and browser automation that drives the existing Godot controls. The smoke script checks actual geometry nodes, receipt IDs, state identity under candidate changes, partial/full search, unique and contradictory constraints, undo, artifact layer texture and known wavelength, and the browser math workbench. This is not proof of manual usability or public-host deployment. The same workflow supports a manual base_url input for a deployed HTTPS origin. No production URL is assumed. Access settings are owner-managed. No data bundles or distributed workers were added by this change.
+
+## Standalone scientific startup and local provisioning
+The root launches the full-screen Godot explorer. When catalogue data is available it selects Gaia DR3, then DR4, then HYG; otherwise it labels the original synthetic star expedition. The advanced browser workbench remains at /?legacy=1. Catalogue sources, selected rows and limitations appear in the scientific notebook. The rendered points are normalized, not a physical flight simulation or a complete Gaia census.
+
+Run from the repository root (or unpacked game package) after installing requirements. To restore the 19 previously verified research layers locally, use an authorized GitHub token with Actions artifact read access in the environment. The pinned artifacts must still exist and match their recorded digests:
+
+```sh
+python -m tools.fetch_adapter_artifacts out/adapter-input
+python research/datasets/exoplanet_intake.py
+python -m tools.build_catalogues out/adapter-input out/catalogues out/exoplanets/state.json
+```
+
+For Gaia noncommercial research, explicitly acknowledge the source terms and choose a release. DR4 is independent and may be unavailable; DR3 does not substitute for DR4 measurements:
+
+```sh
+python -m tools.provision_gaia --release DR3 --acknowledge-noncommercial-research
+python -m tools.serve_game
+````
+
+Open http://127.0.0.1:4173. Use a fresh output directory to replace existing catalogue layers; a different Gaia release can be added separately. These commands do not grant publication permission. Keep restricted layers on loopback; no catalogue rows or Gaia screenshots are uploaded by these browser tests. Public hosting remains a separate clearance and deployment step.

@@ -20,7 +20,7 @@ jobs:
           - release: DR3
             archive: esa
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          python -m pip install numpy==1.26.4 Pillow==13.0.0
+          python -m pip install -r requirements.txt
           python research/experiments/test_gaia_intake.py
       - name: Bounded live Gaia TAP query
         run: python research/experiments/gaia_intake.py --release "${{ matrix.release }}" --archive "${{ matrix.archive }}"
@@ -61,6 +61,29 @@ jobs:
           (d/"native-result.json").write_text(json.dumps(result,indent=2)+"\n")
           print("GAIA_NATIVE_RESULT "+json.dumps(result))
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Standalone Godot starts in real Gaia catalogue
+        run: |
+          set -euo pipefail
+          cd services/web
+          npm install --no-audit --no-fund
+          npm run build:full
+          npm install --no-save --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+          cd ../..
+          POSSIBLY_CATALOGUE_DIR="$PWD/out/gaia-catalogue" python -m tools.serve_game > /tmp/gaia-game.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          cd services/web
+          EXPECTED_STATION="atlas:gaia-${RELEASE,,}" NO_SCREENSHOT=1 node standalone-smoke.mjs
+        env:
+          RELEASE: ${{ matrix.release }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

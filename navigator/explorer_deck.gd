@@ -19,6 +19,7 @@ var layers: Array = []
 var busy := false
 var choices: Array[String] = []
 var question_history: Array = []
+var initial_selection := true
 
 func setup(h: Control) -> void:
 	host = h
@@ -122,8 +123,24 @@ func _load_catalogues() -> void:
 		var gaia_count := 0
 		for entry in layers:
 			if str(entry["key"]).begins_with("gaia-"): gaia_count += int(entry["rows"])
-		info.text = "%s verified-manifest layers advertised · %s Gaia records advertised. %s" % [layers.size(),gaia_count,"Select a Gaia layer to inspect real catalogue records." if gaia_count > 0 else "Gaia not provisioned on this host; no synthetic substitution."]
+		info.text = "%s catalogue layers · %s Gaia records advertised." % [layers.size(),gaia_count]
 	_controls()
+	if initial_selection:
+		initial_selection = false
+		var preferred := "lost-star"
+		for key in ["atlas:gaia-dr3","atlas:gaia-dr4","atlas:hyg"]:
+			if choices.has(key):
+				preferred = key
+				break
+		var index := choices.find(preferred)
+		stations.select(index)
+		await _choose(index)
+		if preferred == "lost-star":
+			info.text = "Synthetic star expedition · Gaia and HYG unavailable on this host. " + info.text
+		elif preferred == "atlas:hyg":
+			info.text = "Empirical HYG fallback · Gaia unavailable. " + info.text
+		notebook.hide()
+		JavaScriptBridge.get_interface("window").possiblyExplorerReady = JSON.stringify({"station":preferred,"mode":mode,"layers":layers.size(),"geometry_nodes":host.objects.get_child_count(),"status":info.text})
 
 func _choose(i: int) -> void:
 	if busy or host.web_busy or i <= 0: return
@@ -138,6 +155,8 @@ func _choose(i: int) -> void:
 		await _advance(0, 0)
 	elif key.begins_with("atlas:"):
 		mode = key
+		var domain_key := "catalogue-" + key.trim_prefix("atlas:")
+		host.domain = domain_key if host.domain_keys.has(domain_key) else "stellar"
 		for entry in layers:
 			if str(entry["key"]) == key.trim_prefix("atlas:"):
 				records.max_value = int(entry["rows"]) - 1
@@ -212,7 +231,8 @@ func _lab_result(prefix: String) -> void:
 	var raw = JavaScriptBridge.get_interface("window").possiblyLabResult
 	var q: Variant = JSON.parse_string(str(raw))
 	if q is Dictionary and not q.has("error"):
-		info.text = prefix + " · " + str(q.get("title","")) + " · " + str(q.get("rows",q.get("samples",""))) + " records / samples"
+		info.text = prefix + " · " + str(q.get("title","")) + " · " + str(q.get("rows",q.get("samples",""))) + " records / samples · " + str(q.get("origin","numerical model"))
+		if q.get("selected") is Dictionary: info.text += " · Selected: " + str(q["selected"].get("label",""))
 		var summary: Dictionary = q.duplicate()
 		summary.erase("points")
 		summary.erase("intervals")

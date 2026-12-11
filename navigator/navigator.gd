@@ -92,7 +92,7 @@ func _ready() -> void:
 					if saved.get(key) is Array and saved[key].size() <= 12: web_logs[key] = saved[key]
 		web_callback = JavaScriptBridge.create_callback(_web_command)
 		JavaScriptBridge.get_interface("window").possiblyGodotCommand = web_callback
-		_web_start()
+		await _web_start()
 		if JavaScriptBridge.eval("window.self === window.top") == true:
 			var deck = preload("res://explorer_deck.gd").new()
 			var outer = game_top.get_parent()
@@ -689,7 +689,7 @@ func _web_start() -> void:
 			domain_keys.append(key)
 			domain_picker.add_item(str(entry["title"]))
 	_web_lock(false)
-	_web_refresh()
+	await _web_refresh()
 
 func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -> void:
 	if web_busy or domain == "artifact": return

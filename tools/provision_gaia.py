@@ -14,6 +14,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, default=Path("out/catalogues"))
     p.add_argument("--acknowledge-noncommercial-research", action="store_true", required=True)
+    p.add_argument("--release", choices=("DR3", "DR4"), action="append", help="Select one or both releases; default: both")
     a = p.parse_args()
     out = a.output.resolve()
     if not a.acknowledge_noncommercial_research:
@@ -25,7 +26,12 @@ def main():
     # Stage both releases before altering the live manifest; no synthetic fallback.
     with tempfile.TemporaryDirectory(dir=out.parent, prefix="gaia-stage-") as tmp:
         stage = Path(tmp)
+        selected = a.release or ["DR3", "DR4"]
+        if len(set(selected)) != len(selected):
+            p.error("Each release may be requested once")
         for release, archive in (("DR3", "esa"), ("DR4", "ari")):
+            if release not in selected:
+                continue
             key = "gaia-" + release.lower()
             if any(e["key"] == key for e in manifest["layers"]) or (out / (key + ".json")).exists():
                 raise SystemExit("Existing Gaia layer: use a fresh output directory; no overwrite")
@@ -37,7 +43,7 @@ def main():
         for entry in staged["layers"]:
             shutil.copyfile(stage / (entry["key"] + ".json"), out / (entry["key"] + ".json"))
         manifest["layers"].extend(staged["layers"])
-        manifest["holds"] = sorted(set(manifest.get("holds", []) + staged.get("holds", [])))
+        manifest["holds"] = sorted((set(manifest.get("holds", []) + staged.get("holds", [])) - {"Gaia deferred"}) | {"Gaia local bounded samples only; unprovisioned releases remain unavailable"})
         pending = out / ".manifest-gaia.tmp"
         pending.write_bytes(canonical(manifest))
         pending.replace(manifest_path)
