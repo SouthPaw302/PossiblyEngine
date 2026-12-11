@@ -291,3 +291,21 @@ def mesh_job_status(request_id:str):
     if not configured():raise HTTPException(503,"NeuralMesh not configured")
     try:return status(request_id)
     except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(503,"Mesh execution failed or unavailable") from exc
+
+class ResearchRequest(Strict):
+    job: Literal["cinematic","generation","navigation","visual","catalogues","worlds"]
+@app.get("/api/game/research")
+def research_jobs():
+    from possibly.research_runner import job_list
+    return {"jobs":job_list(),"runner_configured":bool(os.environ.get("POSSIBLY_GUIDE_GITHUB_TOKEN"))}
+@app.post("/api/game/research/run")
+def research_run(req:ResearchRequest):
+    from possibly.research_runner import submit
+    try:return submit(req.job)
+    except (OSError,ValueError,KeyError) as exc:raise HTTPException(503,"Research runner credential or workflow unavailable") from exc
+@app.get("/api/game/research/status/{job}/{request_id}")
+def research_status(job:str,request_id:str):
+    from possibly.research_runner import JOBS,status
+    if job not in JOBS:raise HTTPException(404,"Unknown experiment")
+    try:return status(job,request_id)
+    except (OSError,ValueError,KeyError) as exc:raise HTTPException(503,"Research runner unavailable") from exc
