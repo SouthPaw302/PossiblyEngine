@@ -2,7 +2,7 @@ name: Browser system validation
 on:
   push:
     branches: [deployment/full-browser-system, deployment/owner-access-defaults, main]
-    paths: ['services/**', 'possibly/**', 'requirements.txt', 'vercel.json', 'tests/test_browser_system.py', '.github/workflows/browser-system.yml']
+    paths: ['services/**', 'possibly/**', 'requirements.txt', 'main.py', 'vercel.json', 'tests/test_browser_system.py', '.github/workflows/browser-system.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           npm run build
       - name: Live HTTP smoke
         run: |
-          python -m uvicorn services.engine.main:app --host 127.0.0.1 --port 8000 > /tmp/possibly-engine.log 2>&1 &
+          python -m uvicorn main:app --host 127.0.0.1 --port 8000 > /tmp/possibly-engine.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..30}; do
