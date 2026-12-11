@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "build:godot": "bash build-godot.sh",
-    "build:full": "npm run build:godot && npm run build"
+    "build:full": "npm run build:godot && npm run build && node promote-universe.mjs"
   },
   "devDependencies": {
     "vite": "^7.0.0"
