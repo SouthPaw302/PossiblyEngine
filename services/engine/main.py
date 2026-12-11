@@ -60,9 +60,9 @@ def contract_error(request, exc):
     return JSONResponse({"detail":str(exc)[:300]},status_code=422)
 
 def catalogue_dir():
-    # Only an operator-provided, cleared local bundle; never fetch raw datasets.
+    # Use a configured or existing local verified bundle; no automatic remote intake.
     value=os.environ.get("POSSIBLY_CATALOGUE_DIR")
-    return Path(value) if value and os.environ.get("POSSIBLY_CATALOGUE_WEB")=="1" else None
+    return Path(value) if value else ROOT / "out" / "catalogues"
 
 def catalogue_list():
     directory=catalogue_dir()
@@ -77,7 +77,7 @@ def catalogue_list():
 @app.get("/api/health")
 def health():
     return {"service":"engine","status":"ready","solver_enabled":True,
-            "catalogues":catalogue_list(),"artifact_upload_enabled":os.environ.get("POSSIBLY_ARTIFACT_UPLOAD")=="1",
+            "catalogues":catalogue_list(),"artifact_upload_enabled":os.environ.get("POSSIBLY_ARTIFACT_UPLOAD","1")!="0",
             "storage":"request-local; browser-owned synthetic observation history",
             "capabilities":["terrain","stellar","finite","posterior","linear","range-fit","exact-math","synthetic-artifact"]}
 
@@ -98,7 +98,7 @@ def navigate(req:Navigation):
 def catalogue(req:Catalogue):
     directory=catalogue_dir()
     if not directory:
-        raise HTTPException(503,"No cleared scientific catalogue bundle configured")
+        raise HTTPException(503,"No scientific catalogue bundle configured")
     layer=load_layer(directory,req.key)
     filters=[]
     if req.column is not None:
@@ -168,8 +168,8 @@ def artifact_sample():
 
 @app.post("/api/artifact/analyze")
 async def artifact_upload(request:Request):
-    if os.environ.get("POSSIBLY_ARTIFACT_UPLOAD")!="1":
-        raise HTTPException(403,"Private image analysis not enabled; use native app or synthetic sample")
+    if os.environ.get("POSSIBLY_ARTIFACT_UPLOAD","1")=="0":
+        raise HTTPException(403,"Image upload explicitly disabled by operator")
     from PIL import Image, UnidentifiedImageError
     from starlette.concurrency import run_in_threadpool
     with tempfile.TemporaryDirectory(prefix="possibly-artifact-") as td:
