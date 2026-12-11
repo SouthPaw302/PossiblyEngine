@@ -203,7 +203,7 @@ class GuideRequest(GameRequest):
 
 @app.get("/api/game/missions")
 def games():
-    return {"missions":mission_list(),"catalogues":catalogue_list(),"guide_model_configured":bool(os.environ.get("POSSIBLY_GUIDE_URL"))}
+    return {"missions":mission_list(),"catalogues":catalogue_list(),"guide_model_configured":bool(os.environ.get("POSSIBLY_GUIDE_URL")),"guide_runner_configured":bool(os.environ.get("POSSIBLY_GUIDE_GITHUB_TOKEN"))}
 
 @app.post("/api/game/mission")
 def game_state(req:GameRequest):
@@ -216,3 +216,11 @@ def game_guide(req:GuideRequest):
         return guide_answer(req.question,state,[x.model_dump() for x in req.history])
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise HTTPException(503,"Guide model unavailable; science engine is still available") from exc
+
+@app.get("/api/game/guide/status/{request_id}")
+def guide_job_status(request_id:str):
+    from possibly.guide_runner import status
+    try:
+        return status(request_id)
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise HTTPException(503,"Guide runner unavailable or failed") from exc
