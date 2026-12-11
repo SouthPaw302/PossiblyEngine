@@ -65,7 +65,13 @@ def gaia():
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     manifest=hyg()
-    g=gaia()
+    docs=[]
+    for folder in ("docs","research"):
+        for path in sorted((ROOT/folder).rglob("*.md")):
+            if path.is_file():docs.append({"path":str(path.relative_to(ROOT)),"text":path.read_text(encoding="utf-8",errors="replace")[:40000]})
+    (OUT/"research-library.json").write_text(json.dumps(docs,separators=(",",":")),encoding="utf-8")
+    print("RESEARCH_LIBRARY",len(docs),flush=True)
+    g=gaia() if os.environ.get("POSSIBLY_SKIP_GAIA")!="1" else None
     if g:manifest.append(g)
     else:
         (OUT/"gaia-dr3.json").unlink(missing_ok=True)
