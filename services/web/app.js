@@ -5,7 +5,7 @@ const pretty=x=>JSON.stringify(x,null,2);
 async function api(path,data,raw=false){
  const options=data===undefined?{}:{method:'POST',headers:{'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?data:JSON.stringify(data)};
  const r=await fetch('/api/'+path,{...options,cache:'no-store',signal:AbortSignal.timeout(30000)});
- const j=await r.json();if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:pretty(j.detail||j));return j;
+ const body=await r.text();let j;try{j=JSON.parse(body)}catch{throw Error('Engine /api/'+path+' returned HTTP '+r.status+' (non-JSON). '+body.slice(0,220)+(r.headers.get('x-vercel-id')?' · Request '+r.headers.get('x-vercel-id'):''))}if(!r.ok)throw Error('HTTP '+r.status+': '+(typeof j.detail==='string'?j.detail:pretty(j.detail||j)));return j;
 }
 function download(name,data){const u=URL.createObjectURL(new Blob([pretty(data)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 const logs={terrain:[],stellar:[]},filters={};let packet=null,busy=false,artifact=null,points=[],health=null;
