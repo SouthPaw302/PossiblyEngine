@@ -1,9 +1,16 @@
 name: Step 18 neural versus deterministic navigation
+run-name: Observatory ${{ inputs.request_id || github.run_id }}
 on:
   push:
     branches: [main]
     paths: ['research/navigation/*.py','.github/workflows/step-18-navigation.yml']
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: Observatory research replay ID
+        type: string
+        required: false
+        default: manual
 permissions:
   contents: read
 env:
