@@ -42,6 +42,13 @@ var camera: Camera3D
 var objects: Node3D
 var refreshing := false
 var web_busy := false
+var game_mode := false
+var game_left: VBoxContainer
+var game_right: VBoxContainer
+var game_top: HBoxContainer
+var game_sub: HBoxContainer
+var game_focus := Vector3.ZERO
+var game_pitch := 0.60
 var web_logs: Dictionary = {"terrain": [], "stellar": []}
 var web_callback: JavaScriptObject
 var web_partial_limit := 0
@@ -141,6 +148,7 @@ func _build() -> void:
 	outer.add_theme_constant_override("separation", 10)
 	margin.add_child(outer)
 	var top = HBoxContainer.new()
+	game_top = top
 	outer.add_child(top)
 	var brand = label("POSSIBLY / ENGINE", 24, ACCENT)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -152,6 +160,7 @@ func _build() -> void:
 	top.add_child(artifact_toggle)
 	artifact_toggle.item_selected.connect(_workspace_selected)
 	var sub = HBoxContainer.new()
+	game_sub = sub
 	outer.add_child(sub)
 	headline = label("Loading mathematical space", 20)
 	headline.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -166,6 +175,7 @@ func _build() -> void:
 	content.add_theme_constant_override("separation", 10)
 	outer.add_child(content)
 	var left = panel(content, 250)
+	game_left = left
 	left.add_child(label("01  /  CONSTRAINTS", 17, ACCENT))
 	domain_picker = OptionButton.new()
 	domain_picker.add_item("Procedural terrain")
@@ -262,6 +272,7 @@ func _build() -> void:
 	caption_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	middle.add_child(caption_line)
 	var right = panel(content, 300)
+	game_right = right
 	right.add_child(label("03  /  STATE INSPECTOR", 17, ACCENT))
 	candidates = ItemList.new()
 	candidates.custom_minimum_size.y = 128
@@ -425,7 +436,7 @@ func _apply(r: Dictionary) -> void:
 	_draw_geometry()
 	refreshing = false
 	if OS.has_feature("web"):
-		JavaScriptBridge.get_interface("window").possiblyGodotState = JSON.stringify({"domain":domain,"state_id":r["state_id"],"status":solver["status"],"candidate":r["selected_index"],"admitted":solver.get("admitted_count",0),"evidence":r["evidence"].size(),"geometry_nodes":objects.get_child_count(),"receipt_id":r["receipt_id"]})
+		JavaScriptBridge.get_interface("window").possiblyGodotState = JSON.stringify({"domain":domain,"state_id":r["state_id"],"status":solver["status"],"candidate":r["selected_index"],"admitted":solver.get("admitted_count",0),"evidence":r["evidence"].size(),"geometry_nodes":objects.get_child_count(),"game_mode":game_mode,"receipt_id":r["receipt_id"]})
 
 func _material(c: Color) -> StandardMaterial3D:
 	var m = StandardMaterial3D.new()
@@ -495,9 +506,16 @@ func _marker(p: Vector3, radius: float, c: Color) -> void:
 func _camera() -> void:
 	if camera == null: return
 	var theta = deg_to_rad(angle.value if angle != null else 40.0)
-	camera.position = Vector3(cos(theta)*42.0,34.0,sin(theta)*42.0)
-	camera.look_at(Vector3.ZERO)
-	camera.size = zoom.value if zoom != null else 39.0
+	if game_mode:
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		var radius = zoom.value if zoom != null else 39.0
+		camera.position = game_focus + Vector3(cos(theta)*cos(game_pitch)*radius,sin(game_pitch)*radius,sin(theta)*cos(game_pitch)*radius)
+		camera.look_at(game_focus)
+	else:
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.position = Vector3(cos(theta)*42.0,34.0,sin(theta)*42.0)
+		camera.look_at(Vector3.ZERO)
+		camera.size = zoom.value if zoom != null else 39.0
 
 func _require(ok: bool, msg: String) -> void:
 	if not ok: test_errors.append(msg)
@@ -683,7 +701,19 @@ func _web_refresh(candidate: int = 0, limit: int = 0, pending: Variant = null) -
 func _web_command(args: Array) -> void:
 	if args.is_empty() or web_busy: return
 	var command = str(args[0])
-	if command == "domain" and args.size() > 1:
+	if command == "game_mode" and args.size() > 1:
+		_set_game_mode(bool(args[1]))
+	elif command == "reset":
+		if not domain.begins_with("catalogue-") and domain != "artifact": _web_refresh(0,0,[])
+	elif command == "camera" and args.size() > 1:
+		if str(args[1]) == "orbit_left": angle.value = fposmod(angle.value-20,360)
+		elif str(args[1]) == "orbit_right": angle.value = fposmod(angle.value+20,360)
+		elif str(args[1]) == "closer": zoom.value -= 5
+		elif str(args[1]) == "farther": zoom.value += 5
+		elif str(args[1]) == "surface": game_pitch = 0.15; _camera()
+		elif str(args[1]) == "overhead": game_pitch = 1.25; _camera()
+		elif str(args[1]) == "center": game_focus = Vector3.ZERO; game_pitch = 0.60; _camera()
+	elif command == "domain" and args.size() > 1:
 		_switch_domain(domain_keys.find(str(args[1])))
 	elif command == "candidate" and args.size() > 1:
 		_refresh(int(args[1]),web_partial_limit)
@@ -703,3 +733,32 @@ func _web_command(args: Array) -> void:
 				break
 	elif command == "artifact_sample" and domain == "artifact":
 		artifact_panel.web_sample()
+
+func _set_game_mode(active: bool) -> void:
+	game_mode = active
+	game_left.get_parent().visible = not active
+	game_right.get_parent().visible = not active
+	game_top.visible = not active
+	game_sub.visible = not active
+	counts.visible = not active
+	game_focus = Vector3.ZERO
+	_camera()
+
+func _process(delta: float) -> void:
+	if not game_mode or domain == "artifact" or camera == null: return
+	var forward = -camera.global_transform.basis.z
+	forward.y = 0
+	forward = forward.normalized()
+	var right = camera.global_transform.basis.x
+	right.y = 0
+	right = right.normalized()
+	var movement = Vector3.ZERO
+	if Input.is_physical_key_pressed(KEY_W): movement += forward
+	if Input.is_physical_key_pressed(KEY_S): movement -= forward
+	if Input.is_physical_key_pressed(KEY_A): movement -= right
+	if Input.is_physical_key_pressed(KEY_D): movement += right
+	if movement.length() > 0:
+		game_focus += movement.normalized()*delta*12
+		game_focus.x = clampf(game_focus.x,-40,40)
+		game_focus.z = clampf(game_focus.z,-40,40)
+		_camera()
