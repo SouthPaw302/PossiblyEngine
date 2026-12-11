@@ -1,9 +1,16 @@
 name: Step 17 constrained image-space CPU comparison
+run-name: Observatory ${{ inputs.request_id || github.run_id }}
 on:
   push:
     branches: [main]
     paths: ['research/generation/*.py','.github/workflows/step-17-generation.yml']
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: Observatory research replay ID
+        type: string
+        required: false
+        default: manual
 permissions:
   contents: read
 jobs:
