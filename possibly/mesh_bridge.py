@@ -16,7 +16,7 @@ def call(query="",payload=None):
 
 def submit(question,state,history):
     refs=retrieve(question,state["domain"])
-    context=json.dumps({"mission":state["title"],"remaining":state["count"],"clues":state["clues"],"research":[{"path":x["source"],"summary":x["summary"]} for x in refs]},ensure_ascii=True)
+    context=json.dumps({"mission":state["title"],"remaining":state["count"],"clues":state["clues"],"display_context_unverified":state.get("universe_context"),"research":[{"path":x["source"],"summary":x["summary"]} for x in refs]},ensure_ascii=True)
     result=call(payload={"clientRequestId":str(uuid.uuid4()),"message":question[:1500],"mode":"auto","context":context[:4000],"history":[{"role":x["role"],"content":x["content"][:1000]} for x in history[-3:]],"memory":[],"feedback":[],"recordExperience":False})
     return {"mode":"mesh","request_id":result["id"],"sources":[x["source"] for x in refs]}
 
