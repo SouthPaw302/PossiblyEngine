@@ -1,21 +1,33 @@
-# Vercel Services deployment preparation
+# PossiblyEngine browser integration
 
-Branch only; based on the isolated computational artifact analysis branch. No production deployment, merge, public scientific dataset, or license authorization. This is a routing smoke scaffold, not a functioning browser port.
+## Architecture
+One Vercel Services project: Vite web client rooted at services/web, and FastAPI engine rooted at repository root so the original possibly/ and research/worlds/ packages are bundled directly. The API keeps the /api prefix. Existing native Godot interface and scientific research code remain intact. The native SQLite store and receipt generator execute in a unique temporary directory per request; no server-side durable database is implied. The browser holds a bounded synthetic observation log in sessionStorage and can export packets. Replaying timestamps reproduces identical state IDs; candidate selection and camera never change evidence.
 
-## Layout
-- Root vercel.json: current Services syntax; two independent builds on one domain.
-- services/web: Vite static browser shell; catch-all route.
-- services/engine: FastAPI health endpoint /api/health; original URL prefix preserved.
-- navigator/: existing native Godot application, unchanged.
-- possibly/: existing Python implementation, unchanged.
+## Run locally
+Python 3.12, Node 22:
+```sh
+python -m venv .venv
+# activate the environment for your platform
+python -m pip install -r requirements.txt
+python -m uvicorn services.engine.main:app --port 8000
+# separate terminal, from repository root
+cd services/web
+npm install
+npm run dev
+```
+Open the URL printed by Vite; its dev proxy forwards /api to localhost:8000. Alternatively use the current Vercel CLI with Services support from repo root: vercel dev -L.
 
-## Deployment gates
-1. Confirm Services beta access and import this repository/branch with the project root set to repository root. Do not assign production domains. Review owner's example configuration if supplied.
-2. Review and lock Node/Python dependencies; run dependency audit and clean builds. Test locally with vercel dev -L, then create an approved preview.
-3. Verify GET / and GET /api/health; ensure unknown API paths return 404 and no upload/mutation/compute endpoints are exposed.
-4. Build browser Navigator using web graphics or a compatible Godot web export; replace native OS.execute calls with typed HTTP requests. Native Godot subprocess and local SQLite cannot be directly used in browser/serverless. Reuse existing solver, evidence, and artifact modules via a reviewed shared-package/staging mechanism, not duplicated implementations.
-5. Add bounded stateless compute adapters, input limits, rate limiting, authentication and authorization before exposing scientific operations; test parity with native fixtures. Keep local evidence by default; durable multi-user storage requires explicit design and approval. Long-running rendering/compute stays with authorized external workers. No public image upload until rights, retention and security are reviewed.
-6. Review release holds in docs/RELEASE_CANDIDATE.md. No redistribution of Gaia, other restricted data, or Tilma images. Confirm project licensing and security before public release.
-7. Validate browser/mobile GUI, scientific receipts, resource budgets, and protected preview; obtain approval before production.
+## Browser services
+- GET /api/health: capabilities and operator-configured catalogues.
+- POST /api/navigate: terrain or stellar, up to 12 synthetic observations, candidate selection, limited/full search; exact timestamp replay and native solver receipt. No durable user account or physical epoch.
+- POST /api/math: typed exact rational calculations.
+- POST /api/solve: caller-supplied v1 records and matching generator config, all four original solver modes, native validation, bounded input and cooperative solver deadline. No arbitrary code. Caller-supplied provenance is not verified. This is a research interface, not an unrestricted scientific compute service.
+- POST /api/catalogue: validated, operator-cleared local catalogue bundle; typed filter, selected record and native receipt. Source licences still apply. Set POSSIBLY_CATALOGUE_DIR to an authorized bundle and POSSIBLY_CATALOGUE_WEB=1 only after data-rights and access review. No remote intake, no Gaia/other catalogue redistribution.
+- GET /api/artifact/sample: actual Python analysis of a synthetic periodic image.
+- POST /api/artifact/analyze: disabled by default; enable POSSIBLY_ARTIFACT_UPLOAD=1 only in an approved, access-controlled environment. Raw authorized image bytes up to 2 MB and 1 MP; no application persistence, display thumbnails up to 384 px; source-pixel metrics preserved. Private file upload requires deliberate consent. Native workflow supports larger local images. No material/authorship claim.
 
-No build or Vercel runtime test has been performed by this scaffold commit. Health is explicitly labeled scaffold, not scientific service readiness.
+## Deployment
+Root vercel.json uses current Services syntax, with explicit entrypoint services.engine.main:app and /api/(.*) before the frontend catch-all. Keep Vercel project root at repository root and framework Services. Use protected previews and check actual Vercel build and paths before production; root and nested service packaging must be confirmed on the provider. No separate commercial inference API. Heavy or long-running research jobs stay in existing GitHub workflows, not synchronous public HTTP. No worker dispatch endpoints, authentication, distributed durable state, remote render or arbitrary data access are implemented here.
+
+## Validation
+Browser system workflow runs native navigator and artifact regression, HTTP API tests, Vite build and live Uvicorn smoke. It is not a real Vercel build or browser automation test. Existing local release holds (licensing, data clearance, auth, rate limits, dependency audit, backups, hard compute isolation) remain. Restrict public access until reviewed; synthetic demonstrations do not establish scientific validity.
