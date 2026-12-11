@@ -3,7 +3,10 @@ import argparse,collections,heapq,itertools,math,platform,resource,time
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from world import VERSION,field,field_scalar,point,digest,dump,mesh,verify_mesh,require
+if __package__:
+    from .world import VERSION,field,field_scalar,point,digest,dump,mesh,verify_mesh,require
+else:
+    from world import VERSION,field,field_scalar,point,digest,dump,mesh,verify_mesh,require
 SEEDS=[17,41,302,2026]
 def timed(fn,repeats=3):
     values=[];result=None
@@ -98,30 +101,35 @@ def navigation(out):
         r=[q for q in rows if q["target_seed"]==target]
         require(r[0]["count"]>1 and r[-2]["count"]==1 and r[-1]["count"]==0,"fixture insufficiently discriminating")
     return {"states":len(seeds),"index_build_ms":index_ms,"coordinate_probes":[list(p) for p in coords],"table_sha256":digest(table),"rows":rows,"cases":len(rows),"policy":"complete only within integer seed range 0..4095; synthetic exact observations, no noisy-data calibration"}
+def wave_sequence(n=32, sample_every=4):
+    # Same manufactured eigenmode and explicit finite-difference scheme as the Step 23 benchmark.
+    c=1.0;T=.25
+    require(n in (32,64,128),"unsupported resolution")
+    require(sample_every>=1,"invalid sampling")
+    x=np.arange(n,dtype=float)/n;y=x[:,None]
+    u0=np.sin(2*np.pi*x)[None,:]*np.cos(4*np.pi*y)
+    dx=1/n;dt=.2*dx;steps=round(T/dt);dt=T/steps
+    require(c*dt/dx<=1/math.sqrt(2),"CFL instability")
+    def lap(u):return (np.roll(u,1,0)+np.roll(u,-1,0)+np.roll(u,1,1)+np.roll(u,-1,1)-4*u)/dx**2
+    prev=u0.copy();u=u0+.5*(c*dt)**2*lap(u0)
+    frames=[u0.copy()];times=[0.]
+    for step in range(1,steps+1):
+        if step%sample_every==0 or step==steps:
+            frames.append(u.copy());times.append(step*dt)
+        if step<steps:prev,u=u,2*u-prev+(c*dt)**2*lap(u)
+    omega=2*np.pi*math.sqrt(5)*c;analytic=u0*np.cos(omega*T)
+    err=float(np.sqrt(np.mean((u-analytic)**2)))
+    w2=(4*c*c/dx**2)*(math.sin(math.pi/n)**2+math.sin(2*math.pi/n)**2)
+    theta=2*math.asin(dt*math.sqrt(w2)/2)
+    replay=float(np.max(np.abs(u0*np.cos(theta*steps)-u)))
+    require(np.isfinite(u).all() and replay<1e-10,"discrete eigenmode replay")
+    return {"n":n,"steps":steps,"dt":dt,"cfl":c*dt/dx,"l2_error":err,"max_discrete_replay_error":replay,"times":times,"frames":frames}
 def wave(out):
-    # Periodic 2D wave equation u_tt=c^2 Laplacian(u), manufactured analytic eigenmode.
-    rows=[];c=1.0;T=.25
+    rows=[]
     for n in (32,64,128):
-        x=np.arange(n,dtype=float)/n;y=x[:,None]
-        u0=np.sin(2*np.pi*x)[None,:]*np.cos(4*np.pi*y)
-        dx=1/n;dt=.2*dx;steps=round(T/dt);dt=T/steps
-        require(c*dt/dx<=1/math.sqrt(2),"CFL instability")
-        def lap(u):return (np.roll(u,1,0)+np.roll(u,-1,0)+np.roll(u,1,1)+np.roll(u,-1,1)-4*u)/dx**2
-        def simulate():
-            prev=u0.copy();u=u0+.5*(c*dt)**2*lap(u0)
-            for _ in range(1,steps):prev,u=u,2*u-prev+(c*dt)**2*lap(u)
-            return u,prev
-        (u,prev),ms=timed(simulate)
-        omega=2*np.pi*math.sqrt(5)*c;analytic=u0*np.cos(omega*T)
-        err=float(np.sqrt(np.mean((u-analytic)**2)))
-        # Discrete dispersion relation, independent eigenmode formula.
-        w2=(4*c*c/dx**2)*(math.sin(math.pi/n)**2+math.sin(2*math.pi/n)**2)
-        theta=2*math.asin(dt*math.sqrt(w2)/2)
-        discrete=u0*np.cos(theta*steps)
-        replay=float(np.max(np.abs(discrete-u)))
-        require(np.isfinite(u).all() and replay<1e-10,"discrete eigenmode replay")
-        np.save(out/f"wave-{n}.npy",u,allow_pickle=False)
-        rows.append({"n":n,"steps":steps,"dt":dt,"cfl":c*dt/dx,"l2_error":err,"max_discrete_replay_error":replay,"median_ms":ms})
+        result,ms=timed(lambda:wave_sequence(n,n*2))
+        np.save(out/f"wave-{n}.npy",result["frames"][-1],allow_pickle=False)
+        rows.append({**{k:v for k,v in result.items() if k not in ("times","frames")},"median_ms":ms})
     rates=[math.log(rows[i-1]["l2_error"]/rows[i]["l2_error"],2) for i in (1,2)]
     require(all(1.8<r<2.2 for r in rates),"second order convergence not established")
     return {"rows":rows,"convergence_orders":rates,"policy":"linear periodic constant-speed scalar wave, analytic manufactured solution only; no fluid/elastic/gravity coupling"}
