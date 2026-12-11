@@ -15,8 +15,9 @@ export function initGame(api) {
    if(token!==epoch)return false;
    try{
     const w=frame.contentWindow, snapshot=JSON.parse(w.possiblyGodotState||'null');
-    if(!sent&&snapshot&&w.possiblyGodotCommand){sent=command('mission',q.domain,JSON.stringify(q.clues.map(({label,...observation})=>observation)),q.candidate??0)}
-    if(sent&&snapshot?.state_id===q.state_id&&snapshot.candidate===(q.candidate??0)&&snapshot.game_mode)return true;
+    if(!sent&&snapshot&&w.possiblyGodotCommand&&!w.possiblyGodotBusy){sent=command('mission',q.domain,JSON.stringify(q.clues.map(({label,...observation})=>observation)),q.candidate??0,String(token));continue}
+    if(sent&&snapshot?.game_request_id===String(token)&&snapshot.state_id===q.state_id&&snapshot.candidate===(q.candidate??0)&&snapshot.game_mode&&!w.possiblyGodotBusy)return true;
+    const failure=JSON.parse(w.possiblyGodotError||'null');if(failure?.game_request_id===String(token)){return Promise.reject(Error(failure.error))}
    }catch{}
    await delay(250)
   }
