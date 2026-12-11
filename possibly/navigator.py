@@ -75,7 +75,7 @@ def snapshot(store,domain,state_id=None,candidate=0,limit=None):
         admitted={int(c["index"]) for c in choices}
         geometry["stars"]=[{**s,"admitted":i in admitted,"selected":selected is not None and int(selected["index"])==i} for i,s in enumerate(STARS)]
     return {"schema":SCHEMA,"domain":domain,"title":title,"description":description,"state_id":state_id,"root_id":root,"state":state,"space":store.get(sp),"frame":store.get(store.get(sp)["body"]["frame_id"]),"receipt_id":rid,"solver":r,"fields":fields,"selected_index":candidate if selected is not None else None,"selected":selected,"evidence":evidence,"history":history,"geometry":geometry}
-def observe(store,domain,state_id,variable,value,kind,sigma=None):
+def observe(store,domain,state_id,variable,value,kind,sigma=None,*,timestamp=None):
     sp,root,config,fields,_,_=setup(store,domain)
     state=store.get(state_id)
     check(state is not None and state["kind"]=="state" and state["body"]["space_id"]==sp,"state/domain mismatch")
@@ -87,7 +87,7 @@ def observe(store,domain,state_id,variable,value,kind,sigma=None):
     if kind=="stddev":
         check(sigma is not None and decimal(sigma)>0,"positive sigma required");uncertainty["sigma"]=sigma
     else:check(sigma is None,"unexpected sigma")
-    stamp=now()
+    stamp=now() if timestamp is None else timestamp
     input_record={"space_id":sp,"parent_id":state_id,"variable":variable,"value":value,"unit":allowed[variable],"uncertainty":uncertainty,"origin":"synthetic"}
     source=envelope("source",{"origin":"synthetic","locator":"navigator:manual-synthetic-input","revision":"1","content_sha256":hash_bytes(canonical(input_record)),"retrieved_utc":stamp,"rights":rights()})
     eid=envelope("evidence",{"space_id":sp,"frame_id":store.get(sp)["body"]["frame_id"],"variable":variable,"unit":allowed[variable],"class":"observation","origin":"synthetic","value":value,"uncertainty":uncertainty,"sources":[identity(source)],"parents":[],"method":None,"model":None,"note":"User-entered demonstration constraint; not real-world measurement."})
