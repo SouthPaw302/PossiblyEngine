@@ -56,6 +56,14 @@ var game_pitch := 0.60
 var explorer_deck: Control
 var atlas_focus := Vector3.ZERO
 var atlas_focus_valid := false
+var stream_release := ""
+var stream_epoch := 0
+var stream_busy := false
+var stream_clock := 0.0
+var stream_center := Vector3(999,999,999)
+var stream_node: MultiMeshInstance3D
+var stream_nearest: Dictionary = {}
+var stream_selected_id := ""
 var camera_tween: Tween
 var wave_frames: Array = []
 var wave_times: Array = []
@@ -833,6 +841,11 @@ func _process(delta: float) -> void:
 			wave_index = (wave_index+1)%wave_frames.size()
 			_draw_wave()
 	if not game_mode or domain == "artifact" or camera == null: return
+	if not stream_release.is_empty():
+		stream_clock += delta
+		if stream_clock >= 0.5 and not stream_busy and not web_busy and game_focus.distance_to(stream_center)>0.65:
+			stream_clock = 0.0
+			_refresh_stellar_stream.call_deferred()
 	var forward = -camera.global_transform.basis.z
 	forward.y = 0
 	forward = forward.normalized()
@@ -846,8 +859,9 @@ func _process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D): movement += right
 	if movement.length() > 0:
 		game_focus += movement.normalized()*delta*12
-		game_focus.x = clampf(game_focus.x,-40,40)
-		game_focus.z = clampf(game_focus.z,-40,40)
+		var bound := 14.0 if not stream_release.is_empty() else 40.0
+		game_focus.x = clampf(game_focus.x,-bound,bound)
+		game_focus.z = clampf(game_focus.z,-bound,bound)
 		_camera()
 
 func _web_route() -> void:
@@ -916,6 +930,7 @@ func _draw_wave() -> void:
 	caption_line.text = "Wave chamber · normalized t = %.3f · numerical simulation" % float(wave_times[wave_index])
 
 func _clear_lab() -> void:
+	stop_stellar_stream()
 	AtlasPresentation.configure(atlas_environment,atlas_light,"laboratory")
 	stop_camera_tour()
 	atlas_focus_valid = false
@@ -971,15 +986,23 @@ func _web_atlas(key: String, candidate: int) -> void:
 	if result.get("surface") is Dictionary:
 		AtlasPresentation.terrain(objects,result["surface"])
 	AtlasPresentation.evidence_lines(objects,result.get("lines",[]))
+	var tiled := key.begins_with("gaia-dr3-tile-") or key.begins_with("gaia-dr4-tile-")
+	if tiled:
+		stream_release = "DR3" if key.begins_with("gaia-dr3-") else "DR4"
+		stream_selected_id = str(result["selected"]["id"])
 	for pt in result["points"]:
-		if result.get("surface") is Dictionary and not pt["selected"]: continue
+		if (result.get("surface") is Dictionary or tiled) and not pt["selected"]: continue
 		var marker := AtlasPresentation.marker(objects,pt)
 		if pt["selected"]:
 			atlas_focus = marker.position
 			atlas_focus_valid = true
 	caption_line.text = str(result["title"])+" · "+profile+" presentation · "+str(result.get("interpretation",""))+" · "+", ".join(PackedStringArray(result.get("display_axes",[])))
+	if tiled:
+		stream_node = AtlasPresentation.stellar_batch(objects,result["points"].filter(func(p): return not p["selected"]))
+		if atlas_focus_valid: game_focus = atlas_focus; _camera()
 	JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify(result)
 	_web_lock(false)
+	if tiled: _refresh_stellar_stream.call_deferred()
 
 # Presentation-only camera motion; does not change catalogue or solver receipts.
 func stop_camera_tour() -> void:
@@ -1004,3 +1027,31 @@ func start_camera_tour() -> void:
 	camera_tween.tween_property(zoom,"value",22.0,4.0).set_trans(Tween.TRANS_SINE)
 	camera_tween.tween_method(func(v): game_pitch = v; _camera(),game_pitch,0.45,4.0)
 	_camera()
+
+func stop_stellar_stream() -> void:
+	stream_epoch += 1
+	stream_release = ""
+	stream_busy = false
+	stream_center = Vector3(999,999,999)
+	stream_nearest.clear()
+	if is_instance_valid(stream_node):
+		stream_node.queue_free()
+	stream_node = null
+
+func _refresh_stellar_stream() -> void:
+	if stream_release.is_empty() or stream_busy or web_busy: return
+	stream_busy = true
+	var epoch := stream_epoch
+	var focus := game_focus
+	var q: Dictionary = await _web_api("game/stellar/neighborhood",{"release":stream_release,"center":[focus.x/0.07,-focus.z/0.07,focus.y/0.07],"radius":120,"limit":768})
+	if epoch != stream_epoch: return
+	stream_busy = false
+	stream_center = focus
+	if not q.has("points"):
+		caption_line.text = "Local stellar streaming unavailable; current verified tile retained."
+		return
+	if is_instance_valid(stream_node): stream_node.queue_free()
+	stream_node = AtlasPresentation.stellar_batch(objects,q["points"].filter(func(p): return str(p["id"]) != stream_selected_id))
+	stream_nearest = q["nearest"] if q["nearest"] is Dictionary else {}
+	caption_line.text = "%s · %s / %s nearby records · %s loaded across %s tiles · 120 pc radius" % [stream_release,q["displayed"],q["matching"],q["loaded_rows"],q["tiles"]]
+	JavaScriptBridge.get_interface("window").possiblyStellarStream = JSON.stringify({"loaded":q["loaded_rows"],"displayed":q["displayed"],"center_pc":q["center_pc"],"nearest":stream_nearest,"manifest_sha256":q["manifest_sha256"]})

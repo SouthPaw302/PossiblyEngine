@@ -70,7 +70,9 @@ def atlas_geometry(layer, candidate=0):
             if all(row["values"][k] is not None for k in axes):sample.append((i,[float(row["values"][k]) for k in axes]))
         if sample:
             arr=np.asarray([v for _,v in sample]);lo=arr.min(axis=0);hi=arr.max(axis=0);span=hi-lo;center=(lo+hi)/2
-            if kind=="cartesian":normalized=(arr-center)*28/max(float(span.max()),1e-12)
+            if kind=="cartesian":
+                from .stellar_stream import TILE,SCALE
+                normalized=arr*SCALE if TILE.fullmatch(layer.get("key","")) else (arr-center)*28/max(float(span.max()),1e-12)
             else:normalized=(arr-center)*np.asarray([32,32,8])/np.maximum(span,1e-12)
             shown=set(indices)
             for (i,_),p in zip(sample,normalized):
@@ -85,4 +87,5 @@ def atlas_geometry(layer, candidate=0):
         points,lines,display_axes=numeric_geometry(layer,indices,candidate)
         if kind=="table" and points:kind="plot"
     note=("Angular sky directions only; no radial distances." if kind=="angular" else "Numerical evidence visualization, not physical geometry." if kind in ("plot","intervals") else "Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations.")
+    if layer.get("key","").startswith(("gaia-dr3-tile-","gaia-dr4-tile-")):note="Fixed ICRS display frame: 0.07 units per parsec. Estimated distances; no census or physical size claim."
     return {"kind":kind,"lines":lines,"display_axes":display_axes,"surface":terrain_surface(layer,candidate),"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":note}

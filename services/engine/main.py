@@ -71,7 +71,7 @@ def catalogue_list():
         return []
     try:
         manifest=parse((directory/"manifest.json").read_bytes())
-        return [{"key": e["key"],"title":e["title"],"rows":e["rows"]} for e in manifest["layers"][:32]]
+        return [{"key": e["key"],"title":e["title"],"rows":e["rows"]} for e in manifest["layers"][:64]]
     except (ValueError,KeyError,TypeError,ContractError,OSError):
         return []
 
@@ -274,6 +274,20 @@ def game_image_experiment(req:ImageExperiment):
 def game_orbit(req:OrbitExperiment):
     from possibly.game_labs import orbit_experiment
     return orbit_experiment(req.eccentricity)
+
+class StellarNeighborhood(Strict):
+    release: Literal["DR3","DR4"]
+    center: list[float] = Field(min_length=3,max_length=3)
+    radius: float = Field(default=120,gt=0,le=600)
+    limit: int = Field(default=768,ge=1,le=768)
+
+@app.post("/api/game/stellar/neighborhood")
+def stellar_neighborhood(req:StellarNeighborhood,request:Request):
+    from possibly.stellar_stream import neighborhood
+    if os.environ.get("POSSIBLY_GAIA_STREAM")!="1" or not request.client or request.client.host not in ("127.0.0.1","::1"):
+        raise HTTPException(403,"Local noncommercial stellar streaming is not enabled")
+    try:return neighborhood(catalogue_dir(),req.release,req.center,req.radius,req.limit)
+    except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(422,str(exc)[:160]) from exc
 
 @app.post("/api/game/atlas")
 def game_atlas(req:Catalogue):

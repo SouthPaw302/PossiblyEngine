@@ -87,6 +87,9 @@ func setup(h: Control) -> void:
 	scan.pressed.connect(func(): _advance(clue_count + 1, 0))
 	back.pressed.connect(func(): _advance(maxi(0, clue_count - 1), 0))
 	next.pressed.connect(func(): _advance(clue_count, candidate + 1))
+	var nearest = host.button("Inspect nearest star")
+	tools.add_child(nearest)
+	nearest.pressed.connect(_nearest_star)
 	var inspect = host.button("Scientific notebook")
 	tools.add_child(inspect)
 	inspect.pressed.connect(func(): notebook.visible = not notebook.visible)
@@ -208,6 +211,7 @@ func _choose(i: int) -> void:
 	cinema_media = ""
 	cinema_button.text = "Render this environment"
 	host.stop_camera_tour()
+	host.stop_stellar_stream()
 	host.atlas_focus_valid = false
 	notebook.clear()
 	if key in ["lost-valley", "lost-star"]:
@@ -478,3 +482,15 @@ func _toggle_ambience() -> void:
 	ambience_player.stream = stream
 	ambience_player.play()
 	ambience_button.text = "Soundscape: on (artistic)"
+
+func _nearest_star() -> void:
+	if busy or host.web_busy or host.stream_nearest.is_empty(): return
+	var target: Dictionary = host.stream_nearest.duplicate()
+	var key := "atlas:" + str(target["key"])
+	var i := choices.find(key)
+	if i < 0: return
+	if mode != key:
+		stations.select(i)
+		await _choose(i)
+	records.value = int(target["candidate"])
+	await _record()

@@ -56,7 +56,7 @@ GAIA_COLS = dict(x="pc",y="pc",z="pc",ra="deg",dec="deg",parallax="mas",
                  parallax_error="mas",distance="pc",distance_sigma="pc",epoch="yr",
                  pmra="mas/yr",pmdec="mas/yr",magnitude="mag")
 
-def gaia_rows(raw, limit, release):
+def gaia_rows(raw, limit, release, min_parallax=20):
     r=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
     required={"source_id","ref_epoch","ra","dec","parallax","parallax_error",
               "pmra","pmdec","phot_g_mean_mag"}
@@ -67,7 +67,7 @@ def gaia_rows(raw, limit, release):
         require(sid.isascii() and sid.isdigit() and sid not in seen, "invalid or duplicate Gaia ID")
         a,d,p,e,epoch=[float(x[k]) for k in ("ra","dec","parallax","parallax_error","ref_epoch")]
         require(all(map(math.isfinite,(a,d,p,e,epoch))) and 0<=a<360 and -90<=d<=90
-                and p>20 and e>0 and p>10*e and 1900<=epoch<=2100, "invalid Gaia astrometry")
+                and p>min_parallax and e>0 and p>10*e and 1900<=epoch<=2100, "invalid Gaia astrometry")
         dist=1000/p; ar,dr=map(math.radians,(a,d))
         xyz=[dist*math.cos(dr)*math.cos(ar),dist*math.cos(dr)*math.sin(ar),dist*math.sin(dr)]
         vals=dict(zip(("x","y","z"),xyz))
@@ -83,8 +83,8 @@ def gaia_rows(raw, limit, release):
     require(rows,"empty Gaia result")
     return rows
 
-def get_gaia(release,limit,rawdir):
-    query=gaia_query(release,limit)
+def get_gaia(release,limit,rawdir,query=None,min_parallax=20):
+    query=query or gaia_query(release,limit)
     errors=[]
     for endpoint in GAIA:
         try:
@@ -93,7 +93,7 @@ def get_gaia(release,limit,rawdir):
             with urllib.request.urlopen(req,timeout=100) as response:
                 raw=response.read(4_000_001)
             require(len(raw)<=4_000_000,"response too large")
-            rows=gaia_rows(raw,limit,release)
+            rows=gaia_rows(raw,limit,release,min_parallax)
         except (OSError,ValueError,KeyError,UnicodeError,TypeError) as e:
             errors.append(dict(endpoint=endpoint,error=str(e)[:500]))
             continue

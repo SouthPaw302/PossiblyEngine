@@ -1,0 +1,65 @@
+name: Partitioned Gaia stellar streaming
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/provision_gaia_tiles.py'
+      - 'possibly/stellar_stream.py'
+      - 'tests/test_stellar_stream.py'
+      - '.github/workflows/stellar-stream.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        release: [DR3, DR4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt httpx==0.28.1
+      - run: python -m unittest tests.test_stellar_stream tools.test_astronomy_intake -v
+      - name: Live partition intake
+        run: python -m tools.provision_gaia_tiles --release ${{ matrix.release }} --tiles 0 3 6 9 --limit 4096 --acknowledge-noncommercial-research
+      - name: Verify live spatial neighborhoods and fixed coordinates
+        env:
+          RELEASE: ${{ matrix.release }}
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from possibly.stellar_stream import neighborhood
+          from possibly.catalogue import load_layer
+          from possibly.game_labs import atlas_geometry
+          p=Path("out/catalogues");release=os.environ["RELEASE"]
+          a=neighborhood(p,release,[0,0,0],200)
+          assert a["tiles"]==4 and a["loaded_rows"]>4096 and a["displayed"]==768
+          near=a["nearest"];d=load_layer(p,near["key"])
+          b=atlas_geometry(d,near["candidate"])
+          s=next(x for x in b["points"] if x["selected"])
+          assert max(abs(x-y) for x,y in zip(s["xyz"],near["xyz"]))<1e-10
+          shifted=neighborhood(p,release,[100,0,0],120)
+          assert shifted["manifest_sha256"]==a["manifest_sha256"]
+          assert all(v["distance_from_camera_pc"]<=120 for v in shifted["points"])
+          report={"status":"PASS_STELLAR_STREAM","release":release,"loaded_rows":a["loaded_rows"],"tiles":a["tiles"],"center_visible":a["displayed"],"shifted_visible":shifted["displayed"],"manifest_sha256":a["manifest_sha256"]}
+          Path("out/stream-proof.json").write_text(json.dumps(report));print(report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stellar-stream-${{ matrix.release }}-proof
+          path: |
+            out/stream-proof.json
+            out/gaia-tiles/evidence/*/result.json
+            out/gaia-tiles/evidence/*/intake.json
+            out/gaia-tiles/evidence/*/failures.json
+          retention-days: 14

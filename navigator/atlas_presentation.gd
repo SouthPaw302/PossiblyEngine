@@ -91,3 +91,31 @@ static func evidence_lines(parent: Node3D, lines: Array) -> void:
 		mesh.surface_end()
 		node.mesh = mesh
 		parent.add_child(node)
+
+# Bounded batched star markers: brightness is a visual encoding, not star radius.
+static func stellar_batch(parent: Node3D, points: Array) -> MultiMeshInstance3D:
+	var node = MultiMeshInstance3D.new()
+	var mm = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var mesh = SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	mm.mesh = mesh
+	mm.instance_count = points.size()
+	for i in range(points.size()):
+		var p: Array = points[i]["xyz"]
+		var style: Dictionary = points[i].get("style",{})
+		var radius := clampf(float(style.get("radius",0.15))*0.42,0.035,0.13)
+		var t := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*radius),Vector3(float(p[0]),float(p[2]),-float(p[1])))
+		mm.set_instance_transform(i,t)
+		mm.set_instance_color(i,Color(str(style.get("color","#b9dcff"))))
+	node.multimesh = mm
+	var mat = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	node.material_override = mat
+	parent.add_child(node)
+	return node
