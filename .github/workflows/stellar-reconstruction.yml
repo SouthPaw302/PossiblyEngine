@@ -1,0 +1,22 @@
+name: Step 17 stellar reconstruction contract
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'possibly/stellar_reconstruction.py'
+      - 'tests/test_stellar_reconstruction.py'
+      - '.github/workflows/stellar-reconstruction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconstruction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_stellar_reconstruction tests.test_cross_catalogue tests.test_stellar_stream tests.test_scientific_store -v

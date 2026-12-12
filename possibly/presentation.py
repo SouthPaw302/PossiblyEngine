@@ -18,8 +18,8 @@ def marker_style(profile,row,columns):
     if profile=="stellar":
         magnitude=row["values"].get("magnitude")
         if magnitude is not None and columns.get("magnitude")=="mag":
-            return {"radius":float(np.clip(.22-.012*float(magnitude),.08,.32)),"color":"#b9dcff","lit":False}
-        return {"radius":.15,"color":"#b9dcff","lit":False}
+            return {"radius":float(np.clip(.22-.012*float(magnitude),.08,.32)),"color":"#d5dbe3","lit":False}
+        return {"radius":.15,"color":"#d5dbe3","lit":False}
     if profile=="molecular":
         element=row["label"].split(" ",1)[0]
         colors={"C":"#8f99a6","H":"#e4e7ed","O":"#ed6565","N":"#668cff","S":"#e8cf6c","P":"#ed9a55"}

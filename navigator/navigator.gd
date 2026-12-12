@@ -999,6 +999,11 @@ func _web_atlas(key: String, candidate: int) -> void:
 			atlas_focus = marker.position
 			atlas_focus_valid = true
 	caption_line.text = str(result["title"])+" · "+profile+" presentation · "+str(result.get("interpretation",""))+" · "+", ".join(PackedStringArray(result.get("display_axes",[])))
+	var reconstruction = result.get("stellar_reconstruction")
+	if reconstruction is Dictionary:
+		var distance = reconstruction.get("distance_pc")
+		var magnitude = reconstruction.get("absolute_magnitude_uncorrected")
+		caption_line.text += " · distance " + ("unknown" if distance == null else "%.2f pc" % float(distance)) + " · absolute magnitude " + ("unknown" if magnitude == null else "%.2f (uncorrected)" % float(magnitude))
 	if tiled:
 		stream_node = AtlasPresentation.stellar_batch(objects,result["points"].filter(func(p): return not p["selected"]))
 		if atlas_focus_valid: game_focus = atlas_focus; _camera()

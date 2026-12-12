@@ -48,9 +48,13 @@ def neighborhood(directory,release,center,radius,limit=MAX_POINTS):
     a,tree,records,prov=index(str(directory),release,(signature,stamps))
     indexes=tree.query_ball_point(center,radius)
     indexes=sorted(indexes,key=lambda i:(float(np.linalg.norm(a[i]-center)),records[i][2]["id"]))
+    from .stellar_reconstruction import photometry_context,color_sample,color_proxy
+    ctx=photometry_context(directory)
     points=[]
     for i in indexes[:limit]:
         key,candidate,row,style=records[i]
+        sample=color_sample(ctx,key,row["id"])
+        style={**style,"color":color_proxy(sample["bp_rp"] if sample else None)}
         points.append(dict(id=row["id"],label=row["label"],xyz=(a[i]*SCALE).tolist(),selected=False,
                            style=style,key=key,candidate=candidate,distance_from_focus_pc=float(np.linalg.norm(a[i]-center))))
     return dict(schema="possibly.stellar-neighborhood.v1",release=release,center_pc=center,radius_pc=radius,

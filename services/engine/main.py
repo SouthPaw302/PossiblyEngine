@@ -332,6 +332,22 @@ def cross_catalogue(req:CrossCatalogueRequest,request:Request):
     try:return associations(catalogue_dir(),req.key,req.candidate,req.radius_arcsec)
     except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(422,str(exc)[:160]) from exc
 
+class StellarReconstructionRequest(Strict):
+    key: str=Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
+    candidate: int=Field(ge=0,le=4095)
+    offset_years: float=Field(default=0,ge=-100,le=100)
+
+@app.post("/api/game/stellar/reconstruct")
+def stellar_reconstruction(req:StellarReconstructionRequest,request:Request):
+    from possibly.stellar_reconstruction import reconstruct,photometry_context,color_sample
+    if not local_catalogue_access(request):raise HTTPException(403,"Local scientific reconstruction only")
+    try:
+        directory=catalogue_dir();d=load_layer(directory,req.key)
+        if req.candidate>=len(d["rows"]):raise ValueError("Selection outside layer")
+        sample=color_sample(photometry_context(directory),req.key,d["rows"][req.candidate]["id"])
+        return reconstruct(d,req.candidate,req.offset_years,phot=sample)
+    except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(422,str(exc)[:160]) from exc
+
 @app.post("/api/game/atlas")
 def game_atlas(req:Catalogue):
     from possibly.game_labs import atlas_geometry
@@ -341,7 +357,8 @@ def game_atlas(req:Catalogue):
     layer=load_layer(directory,req.key)
     if req.candidate>=len(layer["rows"]):raise HTTPException(422,"Selection outside layer")
     from possibly.terrain_imagery import attach
-    return attach(directory,atlas_geometry(layer,req.candidate))
+    from possibly.stellar_reconstruction import enrich_atlas
+    return enrich_atlas(directory,layer,attach(directory,atlas_geometry(layer,req.candidate)))
 
 class AtlasGuideRequest(Strict):
     key: str = Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
