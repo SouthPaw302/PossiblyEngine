@@ -10,3 +10,5 @@ Select a Gaia sky tile. WASD moves through the fixed display frame; the renderer
 
 Current limits: eight base partitions for first qualification; no finer nested paging, completeness, epoch propagation, Roman crossmatch, or persistent hosted copy. Existing research domains are preserved.
 The initial 4096-row live tile failed the 2 MB canonical record limit. This revision preserves the original safety contract, caps each tile at 2048 rows, and uses eight tiles per release. An actual Chromium/Godot flight test checks nearest-object record selection, guide grounding, and changed spatial center after movement. Results pending.
+
+Step 01: bounded TAP/UWS async-first ESA queries, sync fallback, cleanup, validated raw replay, per-tile recovery and explicit partial receipts. No archive bypass; sequential requests per release. Local raw files are retained for restart; runners still upload only receipts. Full coverage fails qualification until all requested partitions succeed.

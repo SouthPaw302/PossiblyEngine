@@ -83,22 +83,25 @@ def gaia_rows(raw, limit, release, min_parallax=20):
     require(rows,"empty Gaia result")
     return rows
 
-def get_gaia(release,limit,rawdir,query=None,min_parallax=20):
+def get_gaia(release,limit,rawdir,query=None,min_parallax=20,async_first=False):
     query=query or gaia_query(release,limit)
     errors=[]
-    for endpoint in GAIA:
+    from tools.gaia_tap import async_csv
+    routes=[(GAIA[0],"async"),(GAIA[0],"sync")] if async_first else [(e,"sync") for e in GAIA]
+    for endpoint,transport in routes:
         try:
             body=urllib.parse.urlencode(dict(REQUEST="doQuery",LANG="ADQL",FORMAT="csv",QUERY=query)).encode()
             req=urllib.request.Request(endpoint,data=body,headers={"User-Agent":"PossiblyEngine bounded astronomy research"})
-            with urllib.request.urlopen(req,timeout=100) as response:
-                raw=response.read(4_000_001)
+            if transport=="async":raw=async_csv(endpoint,query)
+            else:
+                with urllib.request.urlopen(req,timeout=100) as response:raw=response.read(4_000_001)
             require(len(raw)<=4_000_000,"response too large")
             rows=gaia_rows(raw,limit,release,min_parallax)
         except (OSError,ValueError,KeyError,UnicodeError,TypeError) as e:
-            errors.append(dict(endpoint=endpoint,error=str(e)[:500]))
+            errors.append(dict(endpoint=endpoint,transport=transport,error=str(e)[:500]))
             continue
         stamp=now()
-        receipt=canonical(dict(endpoint=endpoint,query=query,release=release,raw_sha256=digest(raw),
+        receipt=canonical(dict(endpoint=endpoint,transport=transport,query=query,release=release,raw_sha256=digest(raw),
                                retrieved_utc=stamp,prior_failures=errors,rows=len(rows)))
         (rawdir/"catalogue.csv").write_bytes(raw);(rawdir/"intake.json").write_bytes(receipt)
         src=source(endpoint,release+":"+digest(query.encode()),raw,receipt,"CC-BY-NC-3.0-IGO",
