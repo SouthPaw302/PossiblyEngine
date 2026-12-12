@@ -28,3 +28,37 @@ class TestStellarStream(unittest.TestCase):
             self.assertNotEqual(a["nearest"]["id"],b["nearest"]["id"])
             self.assertAlmostEqual(a["nearest"]["xyz"][0],7)
             self.assertEqual(neighborhood(path,"DR3",[0,0,0],1)["displayed"],0)
+
+    def test_child_bounds_and_quota(self):
+        from tools.provision_gaia_tiles import bounds,child_plan
+        for tile in range(12):
+            parts=[bounds(tile,c) for c in range(4)]
+            self.assertEqual(parts[0][0],tile*WIDTH)
+            self.assertEqual(parts[-1][1],(tile+1)*WIDTH)
+            self.assertTrue(all(a[1]==b[0] for a,b in zip(parts,parts[1:])))
+            self.assertNotIn("ORDER BY",tile_query("DR4",tile,512,0))
+        self.assertEqual(child_plan(2048),[(i,512) for i in range(4)])
+        self.assertEqual(sum(q for _,q in child_plan(7)),7)
+    def test_child_merge_replay(self):
+        from tools.provision_gaia_tiles import bounds,combine_children,acquire_children,replay_parent
+        from tools.astronomy_intake import digest
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            for child in range(4):
+                d=p/f"child-{child}";d.mkdir()
+                lo,_=bounds(3,child)
+                # Reverse order simulates an unsorted archive response.
+                raw=HEADER+f"{lo+2},2016,0,0,10,0.5,,,8\n{lo+1},2016,0,0,10,0.5,,,8\n".encode()
+                (d/"catalogue.csv").write_bytes(raw)
+                r=dict(query=tile_query("DR3",3,2,child),release="DR3",raw_sha256=digest(raw),rows=2,
+                       endpoint="https://gea.esac.esa.int/tap-server/tap/sync",transport="async",retrieved_utc="2026-12-11T00:00:00.000000Z")
+                (d/"intake.json").write_text(json.dumps(r))
+            with patch("tools.provision_gaia_tiles.get_gaia",side_effect=AssertionError("verified child must not refetch")):
+                acquire_children(p,"DR3",3,8)
+            d=replay_parent(p,"DR3",3,8)
+            ids=[int(x["id"]) for x in d["rows"]]
+            self.assertEqual(ids,sorted(set(ids)))
+            self.assertEqual(len(ids),8)
+            (p/"child-2"/"catalogue.csv").write_bytes(b"tampered")
+            with self.assertRaises(ValueError):replay_parent(p,"DR3",3,8)

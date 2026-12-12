@@ -79,7 +79,7 @@ jobs:
           node stellar-stream-smoke.mjs
       - name: Enforce complete requested partition qualification
         if: always()
-        run: python -c 'import json; r=json.load(open("out/gaia-tiles/evidence/partition-summary.json")); assert not r["failed"],r'
+        run: python -c 'import json; r=json.load(open("out/gaia-tiles/evidence/partition-summary.json")); assert not r["failed"] and len(r["passed"])==8,r'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -90,4 +90,6 @@ jobs:
             out/gaia-tiles/evidence/*/result.json
             out/gaia-tiles/evidence/*/intake.json
             out/gaia-tiles/evidence/*/failures.json
+            out/gaia-tiles/evidence/*/child-*/intake.json
+            out/gaia-tiles/evidence/*/child-*/failures.json
           retention-days: 14

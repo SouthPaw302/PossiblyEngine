@@ -1,6 +1,6 @@
 """Explicit noncommercial, resumable Gaia sky-tile acquisition. No bulk public upload."""
-import argparse,json,tempfile
-from tools.astronomy_intake import gaia_rows,digest,source,layer,GAIA_COLS
+import argparse,csv,io,json,tempfile
+from tools.astronomy_intake import gaia_rows,digest,source,layer,GAIA_COLS,now,GAIA
 from possibly.contract import canonical
 from pathlib import Path
 from tools.astronomy_intake import get_gaia, require, publish
@@ -10,14 +10,89 @@ from possibly.catalogue import load_layer
 # The 12 base pixels each occupy a disjoint interval of width 2**59.
 WIDTH=1<<59
 TILE_LIMIT=2048
-def tile_query(release,tile,limit):
-    require(release in ("DR3","DR4") and 0<=tile<12 and 1<=limit<=TILE_LIMIT,"invalid tile scope")
-    lo,hi=tile*WIDTH,(tile+1)*WIDTH
+HARD_TILES={3,7,9,10}
+CHILDREN=4
+def bounds(tile,child=None):
+    require(0<=tile<12 and (child is None or 0<=child<CHILDREN),"invalid HEALPix partition")
+    if child is None:return tile*WIDTH,(tile+1)*WIDTH
+    lo=tile*WIDTH+child*(WIDTH//CHILDREN)
+    return lo,lo+WIDTH//CHILDREN
+
+def tile_query(release,tile,limit,child=None):
+    require(release in ("DR3","DR4") and 1<=limit<=TILE_LIMIT,"invalid tile scope")
+    lo,hi=bounds(tile,child)
+    # Unordered bounded child query avoids sorting a huge archive partition.
+    # Canonical source-ID ordering is applied locally before publication.
+    order=" ORDER BY source_id" if child is None else ""
     return (f"SELECT TOP {limit} source_id,ref_epoch,ra,dec,parallax,parallax_error,"
             f"pmra,pmdec,phot_g_mean_mag FROM gaia{release.lower()}.gaia_source "
             f"WHERE source_id >= {lo} AND source_id < {hi} "
-            "AND parallax > 5 AND parallax_error > 0 AND parallax > 10 * parallax_error "
-            "ORDER BY source_id")
+            "AND parallax > 5 AND parallax_error > 0 AND parallax > 10 * parallax_error"+order)
+
+def child_plan(limit):
+    require(1<=limit<=TILE_LIMIT,"invalid child quota")
+    return [(i,limit//CHILDREN+(i<limit%CHILDREN)) for i in range(CHILDREN)
+            if limit//CHILDREN+(i<limit%CHILDREN)>0]
+
+def checked_raw(directory,release,query,limit,lo,hi):
+    raw=(directory/"catalogue.csv").read_bytes()
+    receipt=(directory/"intake.json").read_bytes()
+    r=json.loads(receipt)
+    require(r["query"]==query and r["release"]==release and r["raw_sha256"]==digest(raw),"raw replay mismatch")
+    rows=gaia_rows(raw,limit,release,5)
+    require(len(rows)==r["rows"] and all(lo<=int(v["id"])<hi for v in rows),"raw partition mismatch")
+    return raw,receipt,r,rows
+
+def combine_children(rawdir,release,tile,limit):
+    """Reconstruct parent entirely from independently checked archived child bytes."""
+    children=[];records=[];header=None;ids=set()
+    for child,quota in child_plan(limit):
+        lo,hi=bounds(tile,child)
+        raw,receipt,r,rows=checked_raw(rawdir/f"child-{child}",release,tile_query(release,tile,quota,child),quota,lo,hi)
+        require(len(rows)==quota,"underfilled child: no full quota qualification")
+        reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+        if header is None:header=reader.fieldnames
+        require(reader.fieldnames==header,"child CSV schema mismatch")
+        for record in reader:
+            sid=int(record["source_id"])
+            require(sid not in ids,"duplicate across children")
+            ids.add(sid);records.append(record)
+        children.append(dict(child=child,quota=quota,rows=len(rows),query=r["query"],endpoint=r["endpoint"],
+                             transport=r.get("transport","sync"),retrieved_utc=r["retrieved_utc"],
+                             raw_sha256=digest(raw),receipt_sha256=digest(receipt)))
+    require(len(records)==limit,"underfilled parent")
+    output=io.StringIO(newline="")
+    writer=csv.DictWriter(output,fieldnames=header,lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(sorted(records,key=lambda r:int(r["source_id"])))
+    return output.getvalue().encode(),children
+
+def acquire_children(rawdir,release,tile,limit):
+    for child,quota in child_plan(limit):
+        d=rawdir/f"child-{child}"
+        d.mkdir(exist_ok=True)
+        query=tile_query(release,tile,quota,child)
+        if not ((d/"catalogue.csv").exists() and (d/"intake.json").exists()):
+            get_gaia(release,quota,d,query,5,async_first=True)
+        _,_,_,rows=checked_raw(d,release,query,quota,*bounds(tile,child))
+        require(len(rows)==quota,"underfilled child")
+    raw,children=combine_children(rawdir,release,tile,limit)
+    receipt=canonical(dict(endpoint=GAIA[0],transport="subdivided",query=tile_query(release,tile,limit),
+                           release=release,raw_sha256=digest(raw),rows=limit,retrieved_utc=now(),children=children))
+    (rawdir/"catalogue.csv").write_bytes(raw)
+    (rawdir/"intake.json").write_bytes(receipt)
+    print("PASS_CHILD_PARTITIONS",release,tile,len(children),limit,flush=True)
+
+def replay_parent(rawdir,release,tile,limit):
+    raw,receipt,r,rows=checked_raw(rawdir,release,tile_query(release,tile,limit),limit,*bounds(tile))
+    if r.get("transport")=="subdivided":
+        replay,children=combine_children(rawdir,release,tile,limit)
+        require(raw==replay and r["children"]==children,"child aggregate replay mismatch")
+    src=source(r["endpoint"],release+":"+digest(receipt),raw,receipt,"CC-BY-NC-3.0-IGO",
+               "Noncommercial research only; ESA authorization for commercial use; https://www.cosmos.esa.int/web/gaia/credit-and-acknowledgement",
+               "ESA Gaia / DPAC",r["retrieved_utc"])
+    return layer("gaia-"+release.lower(),"Gaia sample","ICRS barycentric astrometry; reference epoch per row; derived Cartesian parsecs",GAIA_COLS,src,"Bounded sample",rows)
+
 
 def verify_partition(d,tile,limit):
     ids=[int(r["id"]) for r in d["rows"]]
@@ -29,31 +104,26 @@ def acquire(release,tile,limit,out,evidence):
     rawdir=evidence/key
     if (out/(key+".json")).exists():
         d=load_layer(out,key);verify_partition(d,tile,TILE_LIMIT)
+        require(len(d["rows"])==limit,"existing tile quota differs")
         print("RESUME_VERIFIED_TILE",key,len(d["rows"]),flush=True)
         return
     rawdir.mkdir(parents=True,exist_ok=True)
     query=tile_query(release,tile,limit)
     raw_path=rawdir/"catalogue.csv";receipt_path=rawdir/"intake.json"
-    if raw_path.exists() and receipt_path.exists():
-        raw=raw_path.read_bytes();receipt=receipt_path.read_bytes();r=json.loads(receipt)
-        require(r["query"]==query and r["release"]==release and r["raw_sha256"]==digest(raw),"raw replay mismatch")
-        rows=gaia_rows(raw,limit,release,5)
-        require(len(rows)==r["rows"],"raw replay count mismatch")
-        src=source(r["endpoint"],release+":"+digest(query.encode()),raw,receipt,"CC-BY-NC-3.0-IGO",
-                   "Noncommercial research only; ESA authorization for commercial use; https://www.cosmos.esa.int/web/gaia/credit-and-acknowledgement",
-                   "ESA Gaia / DPAC",r["retrieved_utc"])
-        d=layer(key,key,"ICRS barycentric astrometry; reference epoch per row; derived Cartesian parsecs",GAIA_COLS,src,"Bounded sample",rows)
-    else:
-        with tempfile.TemporaryDirectory(dir=rawdir,prefix="attempt-") as tmp:
-            stage=Path(tmp)
-            try:d=get_gaia(release,limit,stage,query,5,async_first=True)
-            finally:
-                for p in stage.iterdir():
-                    if p.is_file():p.replace(rawdir/p.name)
+    if not (raw_path.exists() and receipt_path.exists()):
+        if tile in HARD_TILES:
+            acquire_children(rawdir,release,tile,limit)
+        else:
+            try:
+                get_gaia(release,limit,rawdir,query,5,async_first=True)
+            except RuntimeError:
+                acquire_children(rawdir,release,tile,limit)
+    d=replay_parent(rawdir,release,tile,limit)
+    require(len(d["rows"])==limit,"underfilled tile")
     verify_partition(d,tile,limit)
     d["key"]=key
     d["title"]=f"Gaia {release} sky tile {tile:02} (within estimated 200 pc)"
-    d["limitations"]="Bounded ordered high-SNR sample in one HEALPix base pixel; approximate inverse-parallax distances within 200 pc; may be truncated, not a census."
+    d["limitations"]="Bounded high-SNR sample in one HEALPix base pixel, direct or locally sorted child queries; approximate inverse-parallax distances within 200 pc; may be truncated, not a census."
     publish(d,out,rawdir)
 
 def main():
