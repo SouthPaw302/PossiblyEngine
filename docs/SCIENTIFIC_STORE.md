@@ -1,0 +1,11 @@
+# Step 13: persistent scientific database
+SQLite with WAL, atomic import transactions, immutable canonical layer revisions, active pointers, namespaced source identities, duplicate/conflict reports, indexed Cartesian Gaia coordinates, digest-linked raw astronomy receipts and restartable snapshot/backup. DR3 and DR4 are independent identities. Repeated source IDs within a release are counted, not blindly merged; discrepant data are preserved. Indexes retain individual observations. Data and raw evidence remain private/local. Existing research artefacts and other raw assets are not all copied into this store: normalized layers retain original source hashes. No public data publication or commercial-use approval.
+
+Use an owner-controlled persistent disk, not a temporary runner directory:
+```sh
+python -m tools.scientific_store --db /private/science/science.sqlite --acknowledge-private-research ingest out/catalogues
+python -m tools.scientific_store --db /private/science/science.sqlite --acknowledge-private-research audit
+python -m tools.scientific_store --db /private/science/science.sqlite --acknowledge-private-research backup /private/backups/science.sqlite
+python -m tools.serve_game --scientific-db /private/science/science.sqlite
+```
+Import another bundle to append layers; changed layer keys require explicit --activate-new-revision, retaining previous revision. Snapshot directory names are manifest hashes; restart game to adopt a new snapshot. The existing Godot/guide/cinema consumers use this same verified snapshot. R-tree stores positions; existing cKDTree streaming still reads snapshot tiles, not R-tree queries (hierarchical paging is Step 14). Optional imagery and historical raw asset archives are separate and not automatically imported. Backup is local and non-overwriting; no remote synchronization or encryption-at-rest is implied. Use private owner storage and access controls. The live runner combines baseline and 16 tiles, verifies 39 layers and restores a backup locally, but publishes aggregate proof only. Independent runner restore uses synthetic-only backup. No durable real-data remote location configured; CI alone cannot satisfy that final operational condition.

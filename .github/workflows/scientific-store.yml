@@ -1,0 +1,140 @@
+name: Step 13 persistent scientific database
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'possibly/scientific_store.py'
+      - 'tools/scientific_store.py'
+      - 'tests/test_scientific_store.py'
+      - '.github/workflows/scientific-store.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  synthetic-backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_scientific_store -v
+      - name: Create synthetic-only backup for independent runner
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tests.test_scientific_store import fixture
+          from possibly.scientific_store import ScientificStore
+          p=Path("out/synthetic");fixture(p/"bundle")
+          with ScientificStore(p/"science.sqlite") as s:
+              s.ingest(p/"bundle");s.attach_astronomy("gaia-dr3-tile-00",p/"bundle")
+              s.backup(p/"backup.sqlite")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-science-backup
+          path: out/synthetic/backup.sqlite
+          retention-days: 3
+  independent-recovery:
+    needs: synthetic-backup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: synthetic-science-backup
+          path: out/recovered
+      - run: |
+          python -m tools.scientific_store --db out/recovered/backup.sqlite --acknowledge-private-research audit
+          python -m tools.scientific_store --db out/recovered/backup.sqlite --acknowledge-private-research snapshot out/views
+  live-science:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt astroquery==0.4.12 pyarrow==23.0.1 httpx==0.28.1
+      - name: Restore baseline domains and astronomy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m tools.fetch_adapter_artifacts out/adapter-input
+          python research/datasets/exoplanet_intake.py
+          python -m tools.build_catalogues out/adapter-input out/catalogues out/exoplanets/state.json
+          for src in DR3 DR4 Roman; do
+            python -m tools.astronomy_intake "$src" --output out/catalogues --acknowledge-noncommercial-research
+          done
+          python -m tools.astronomy_intake RomanSources --limit 4096 --output out/catalogues
+          python -m tools.scientific_store --db out/private/science.sqlite --acknowledge-private-research ingest out/catalogues
+      - name: Incremental tiled ingestion
+        run: |
+          for release in DR3 DR4; do
+            python -m tools.provision_gaia_tiles --release "$release" --tiles 0 1 3 4 6 7 9 10 --limit 2048 --acknowledge-noncommercial-research
+          done
+          python -m tools.scientific_store --db out/private/science.sqlite --acknowledge-private-research ingest out/catalogues
+      - name: Persist provenance, restart, restore and verify original engine
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,os
+          from possibly.scientific_store import ScientificStore
+          from possibly.stellar_stream import neighborhood
+          from possibly.catalogue import load_layer
+          from possibly.atlas_cinema import snapshot
+          p=Path("out/private")
+          with ScientificStore(p/"science.sqlite",create=False) as s:
+              for key,folder in [("gaia-dr3","dr3"),("gaia-dr4","dr4"),("roman-wfi-commissioning","roman"),("roman-wfi-sources","romansources")]:
+                  s.attach_astronomy(key,Path("out/astronomy/evidence")/folder)
+              for release in ("dr3","dr4"):
+                  for tile in (0,1,3,4,6,7,9,10):
+                      key=f"gaia-{release}-tile-{tile:02}"
+                      s.attach_astronomy(key,Path("out/gaia-tiles/evidence")/key)
+              a=s.audit()
+              assert a["layers"]==39 and a["rows"]>49000 and a["evidence_objects"]>40,a
+              assert s.ingest("out/catalogues")["added_revisions"]==0
+              s.backup(p/"backup.sqlite")
+          with ScientificStore(p/"backup.sqlite",create=False) as s:
+              assert s.audit()==a
+              bundle=s.snapshot(p/"views")
+          os.environ["POSSIBLY_CATALOGUE_DIR"]=str(bundle)
+          from fastapi.testclient import TestClient
+          from main import app
+          c=TestClient(app)
+          entries=c.get("/api/game/missions").json()["catalogues"]
+          assert len(entries)==39
+          for e in entries:
+              q=c.post("/api/game/atlas",json={"key":e["key"],"candidate":0})
+              assert q.status_code==200,(e["key"],q.text[:200])
+          for release in ("DR3","DR4"):
+              q=neighborhood(bundle,release,[0,0,0],200)
+              assert q["loaded_rows"]==16384 and q["tiles"]==8
+          assert snapshot(bundle,"gaia-dr3",0)["source"]["content_sha256"]==load_layer(bundle,"gaia-dr3")["source"]["content_sha256"]
+          result={**a,"status":"PASS_LIVE_SCIENCE_PERSISTENCE","recovered_layers":len(entries),"real_data_uploaded":False}
+          Path("out/scientific-store-proof.json").write_text(json.dumps(result,sort_keys=True))
+          print(json.dumps(result,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scientific-store-proof
+          path: out/scientific-store-proof.json
+          retention-days: 14
+          if-no-files-found: warn
