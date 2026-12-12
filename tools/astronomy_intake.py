@@ -179,18 +179,22 @@ def get_roman(limit,rawdir):
                  dict(ra="deg",dec="deg",exposure="s",distance="pc"),src,
                  "Actual commissioning exposure metadata, not a stellar catalogue or downloaded imagery. Unknown distances remain null.",rows)
 
-def get_roman_sources(limit,rawdir):
+def get_roman_sources(limit,rawdir,product=None):
     """Retrieve one public L4 product, preserve photometry and unknown depth."""
     from astroquery.mast import MastMissions
     from astropy.table import Table
     import pyarrow.parquet as pq
     # Reuse commissioning discovery and actual provider product inventory.
-    get_roman(min(limit,128),rawdir)
-    t=Table.read((rawdir/"products.ecsv").read_text().splitlines(),format="ascii.ecsv")
-    eligible=[v for v in t if str(v["access"])=="PUBLIC" and str(v["file_suffix"])=="_cat"
-              and 0<int(v["size"])<=80_000_000]
-    require(eligible,"no public bounded Roman source product")
-    v=eligible[0];name=str(v["filename"]);size=int(v["size"])
+    if product is None:
+        get_roman(min(limit,128),rawdir)
+        t=Table.read((rawdir/"products.ecsv").read_text().splitlines(),format="ascii.ecsv")
+        eligible=[v for v in t if str(v["access"])=="PUBLIC" and str(v["file_suffix"])=="_cat"
+                  and 0<int(v["size"])<=80_000_000]
+        require(eligible,"no public bounded Roman source product")
+        product=eligible[0]
+    v=product
+    require(str(v["access"])=="PUBLIC" and str(v["file_suffix"])=="_cat" and 0<int(v["size"])<=80_000_000,"Roman product policy")
+    name=str(v["filename"]);size=int(v["size"])
     require(re.fullmatch(r"r[0-9a-z_]+_cat\.parquet",name) is not None,"unexpected product filename")
     m=MastMissions(mission="roman_wfi")
     try:

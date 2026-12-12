@@ -39,13 +39,13 @@ def decode_cursor(token,scope,lo,hi):
 def page(store,release,level,pixel,limit=256,cursor=None,*,expected_manifest=None):
     check(release in ("DR3","DR4") and type(limit) is int and 1<=limit<=MAX_PAGE,"invalid page scope")
     lo,hi=bounds(level,pixel);ns="gaia-"+release.lower()
-    args=(ns,ns+"-tile-[01][0-9]",lo,hi)
+    args=(ns,ns+"-tile-*",lo,hi)
     db=store.db
     db.execute("BEGIN")
     try:
         m=store.current_manifest();signature=hash_bytes(canonical(m))
         check(expected_manifest is None or signature==expected_manifest,"database changed; restart verified snapshot")
-        tiles={e["key"]:e for e in m["layers"] if re.fullmatch(ns+r"-tile-(?:0[0-9]|1[01])",e["key"])}
+        tiles={e["key"]:e for e in m["layers"] if re.fullmatch(ns+r"-tile-(?:0[0-9]|1[01])(?:-shell-01)?",e["key"])}
         root=pixel//(4**level);key=f"{ns}-tile-{root:02}"
         scope={"manifest":signature,"release":release,"level":level,"pixel":pixel}
         after=lo-1 if cursor is None else decode_cursor(cursor,scope,lo,hi)
@@ -60,19 +60,19 @@ def page(store,release,level,pixel,limit=256,cursor=None,*,expected_manifest=Non
                          " AND CAST(r.record_id AS INTEGER)>? ORDER BY CAST(r.record_id AS INTEGER) LIMIT ?",(*args,after,limit+1)).fetchall()
         layers={};points=[];last=after
         for sid,ordinal,digest,layer_key in found[:limit]:
-            check(layer_key==key and node_for(sid,level)==pixel and int(sid)>last,"invalid or duplicate indexed source ID")
+            check(layer_key in (key,key+"-shell-01") and node_for(sid,level)==pixel and int(sid)>last,"invalid or duplicate indexed source ID")
             if digest not in layers:
                 raw=db.execute("SELECT data FROM revisions WHERE digest=?",(digest,)).fetchone()[0]
-                check(hash_bytes(raw)==digest==tiles[key]["sha256"],"indexed revision mismatch")
+                check(hash_bytes(raw)==digest==tiles[layer_key]["sha256"],"indexed revision mismatch")
                 layers[digest]=validate_layer(parse(raw))
             d=layers[digest];r=d["rows"][ordinal];check(r["id"]==sid,"record index mismatch")
-            points.append({"id":sid,"label":r["label"],"key":key,"candidate":ordinal,
+            points.append({"id":sid,"label":r["label"],"key":layer_key,"candidate":ordinal,
                            "xyz":[float(r["values"][k])*SCALE for k in ("x","y","z")],
                            "style":marker_style("stellar",r,d["columns"]),"layer_sha256":digest,
                            "source_sha256":d["source"]["content_sha256"]})
             last=int(sid)
         return {"schema":"possibly.stellar-page.v1","release":release,"level":level,"pixel":pixel,
-                "base_pixel":root,"base_sample_available":key in tiles,"base_regions_sampled":len(tiles),
+                "base_pixel":root,"base_sample_available":key in tiles,"base_regions_sampled":len([k for k in tiles if not k.endswith("-shell-01")]),
                 "manifest_sha256":signature,"sample_rows":matching,"children":children,
                 "points":points,"next_cursor":encode_cursor(scope,str(last)) if len(found)>limit else None,
                 "limitations":"Bounded high-SNR sampled catalogue records only. Empty child means no stored sample, not an empty sky."}

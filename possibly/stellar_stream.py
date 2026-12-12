@@ -8,7 +8,7 @@ from .catalogue import load_layer
 from .contract import hash_bytes,check
 from .presentation import marker_style
 
-TILE=re.compile(r"gaia-dr([34])-tile-(0[0-9]|1[01])$")
+TILE=re.compile(r"gaia-dr([34])-tile-(0[0-9]|1[01])(-shell-01)?$")
 SCALE=0.07
 MAX_POINTS=768
 
@@ -17,7 +17,7 @@ def manifest_tiles(directory,release):
     if not p.is_file():return []
     m=json.loads(p.read_text())
     keys=[e for e in m["layers"] if TILE.fullmatch(e["key"]) and e["key"].startswith("gaia-"+release.lower()+"-")]
-    check(len(keys)<=12 and len({e["key"] for e in keys})==len(keys),"invalid tile manifest")
+    check(len(keys)<=24 and len({e["key"] for e in keys})==len(keys),"invalid tile manifest")
     return sorted(keys,key=lambda e:e["key"])
 
 @lru_cache(maxsize=4)
@@ -27,13 +27,14 @@ def index(directory,release,signature):
     points=[];records=[];seen=set();provenance=[]
     for e in entries:
         d=load_layer(directory,e["key"]);provenance.append(dict(key=e["key"],sha256=e["sha256"],source_sha256=d["source"]["content_sha256"]))
-        tile=int(e["key"][-2:])
+        m=TILE.fullmatch(e["key"]);tile=int(m.group(2));shell=bool(m.group(3))
         for i,r in enumerate(d["rows"]):
             sid=int(r["id"])
             check(tile*(1<<59)<=sid<(tile+1)*(1<<59) and sid not in seen,"duplicate or invalid partition ID")
             seen.add(sid)
             xyz=[float(r["values"][k]) for k in ("x","y","z")]
-            check(all(map(math.isfinite,xyz)) and np.linalg.norm(xyz)<=200.00001,"invalid position")
+            dist=np.linalg.norm(xyz)
+            check(all(map(math.isfinite,xyz)) and (199.99999<=dist<=400.00001 if shell else dist<=200.00001),"invalid position")
             points.append(xyz);records.append((e["key"],i,r,marker_style("stellar",r,d["columns"])))
     a=np.array(points,dtype=float)
     return a,cKDTree(a),records,provenance
@@ -53,6 +54,6 @@ def neighborhood(directory,release,center,radius,limit=MAX_POINTS):
         points.append(dict(id=row["id"],label=row["label"],xyz=(a[i]*SCALE).tolist(),selected=False,
                            style=style,key=key,candidate=candidate,distance_from_focus_pc=float(np.linalg.norm(a[i]-center))))
     return dict(schema="possibly.stellar-neighborhood.v1",release=release,center_pc=center,radius_pc=radius,
-                matching=len(indexes),displayed=len(points),loaded_rows=len(records),tiles=len(prov),
+                matching=len(indexes),displayed=len(points),loaded_rows=len(records),tiles=len({TILE.fullmatch(p["key"]).group(2) for p in prov}),shards=len(prov),
                 points=points,nearest=points[0] if points else None,provenance=prov,manifest_sha256=signature,
-                display_scale_units_per_pc=SCALE,limitations="Selected high-SNR bounded catalogue partitions, not full sky census; positions estimated at catalogue epochs; visual sizes illustrative.")
+                display_scale_units_per_pc=SCALE,limitations="Selected high-SNR bounded catalogue partitions within up to 400 pc, not full sky census; positions estimated at catalogue epochs; visual sizes illustrative.")

@@ -13,8 +13,8 @@ This is the current application roadmap, not a renumbering of the historical res
 11. Partition recovery/index — verified, 16/16 tiles and 32,768 records in run 48923001451.
 12. Interactive stellar flight — verified in same run.
 13. Persistent scientific store — verified: 39 layers, 50,302 rows, 104 evidence objects (run 48925818299). Private checkpoint run 48926596944 transferred to owner-only Google Drive and archive SHA-256 matched on Drive. Automatic unattended synchronization remains optional.
-14. All 12 Gaia base regions per release and hierarchical pagination — implementation submitted; incremental live qualification pending.
-15. Expanded Gaia/Roman catalogues.
+14. All 12 Gaia base regions per release and hierarchical pagination — verified in run 48932762205: 47 layers, 66,686 rows, 49,152 tiled Gaia records, 72 pages and 120 evidence objects; owner-only Drive checkpoint SHA-256 verified.
+15. Expanded Gaia/Roman catalogues — implementation submitted; distinct 200–400 pc Gaia shell and additional Roman products, live qualification pending.
 16. Cross-catalogue integration.
 17. Stellar reconstruction.
 18. Planetary environments.

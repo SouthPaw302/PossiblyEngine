@@ -71,7 +71,7 @@ def catalogue_list():
         return []
     try:
         manifest=parse((directory/"manifest.json").read_bytes())
-        return [{"key": e["key"],"title":e["title"],"rows":e["rows"]} for e in manifest["layers"][:64]]
+        return [{"key": e["key"],"title":e["title"],"rows":e["rows"]} for e in manifest["layers"][:128]]
     except (ValueError,KeyError,TypeError,ContractError,OSError):
         return []
 

@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS evidence_links(
  digest TEXT NOT NULL REFERENCES evidence(digest), PRIMARY KEY(revision,name));
 """
 VERSION=1
-GAIA=re.compile(r"gaia-dr([34])(?:-tile-(?:0[0-9]|1[01]))?$")
+GAIA=re.compile(r"gaia-dr([34])(?:-tile-(?:0[0-9]|1[01])(?:-shell-01)?)?$")
 # Raw evidence is intentionally limited to designated, digest-matched astronomy files.
 RAW_CAP=80_000_000
 
@@ -41,7 +41,7 @@ def private_dir(path):
 
 def namespace(key):
     m=GAIA.fullmatch(key)
-    return "gaia-dr"+m.group(1) if m else key
+    return "gaia-dr"+m.group(1) if m else "roman-wfi-sources" if re.fullmatch(r"roman-wfi-sources(?:-p[0-9a-f]{12})?",key) else key
 
 def value_digest(layer,row):
     return hash_bytes(canonical({"frame":layer["frame"],"columns":layer["columns"],"values":row["values"]}))
@@ -131,7 +131,7 @@ class ScientificStore:
         revision,raw_layer=item;d=validate_layer(parse(raw_layer));src=d["source"]
         names=("catalogue.csv","intake.json") if GAIA.fullmatch(key) else (
             ("observations.ecsv","intake.json") if key=="roman-wfi-commissioning" else
-            ("sources.parquet","sources-intake.json") if key=="roman-wfi-sources" else ())
+            ("sources.parquet","sources-intake.json") if re.fullmatch(r"roman-wfi-sources(?:-p[0-9a-f]{12})?",key) else ())
         check(len(names)==2,"unsupported evidence attachment")
         payloads=[]
         for name,expected in zip(names,(src["content_sha256"],src["artifact_sha256"])):

@@ -28,7 +28,7 @@ def validate_layer(d):
     check(all(isinstance(src[k],str) and src[k].strip() for k in ("locator","revision","license","terms","attribution")),"source metadata")
     check(src["license"] in {"CC0-1.0","CC-BY-4.0","CC-BY-SA-4.0","ODbL-1.0","NASA-archive-source-terms","SRTM-product-terms","Copernicus-GLO30-product-terms","PubChem-source-terms","owner-authored-research","CC-BY-NC-3.0-IGO"},"source license hold")
     if src["license"]=="CC-BY-NC-3.0-IGO":
-        check((d["key"] in ("gaia-dr3","gaia-dr4") or re.fullmatch(r"gaia-dr[34]-tile-(?:0[0-9]|1[01])",d["key"])) and "noncommercial" in src["terms"].lower(),"Gaia research-only license gate")
+        check((d["key"] in ("gaia-dr3","gaia-dr4") or re.fullmatch(r"gaia-dr[34]-tile-(?:0[0-9]|1[01])(?:-shell-01)?",d["key"])) and "noncommercial" in src["terms"].lower(),"Gaia research-only license gate")
     columns=d["columns"];check(type(columns) is dict and 0<len(columns)<=16,"columns")
     for u in columns.values():unit(u)
     rows=d["rows"];check(type(rows) is list and 0<len(rows)<=MAX_ROWS,"layer row cap")
