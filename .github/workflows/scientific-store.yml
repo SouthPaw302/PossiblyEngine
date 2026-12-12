@@ -5,9 +5,16 @@ on:
     paths:
       - 'possibly/scientific_store.py'
       - 'tools/scientific_store.py'
+      - 'tools/drive_science_backup.py'
+      - 'tests/test_drive_science_backup.py'
       - 'tests/test_scientific_store.py'
       - '.github/workflows/scientific-store.yml'
   workflow_dispatch:
+    inputs:
+      drive_backup:
+        description: 'Use separately configured owner-authorized private Drive credentials'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -23,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest tests.test_scientific_store -v
+      - run: python -m unittest tests.test_scientific_store tests.test_drive_science_backup -v
       - name: Create synthetic-only backup for independent runner
         run: |
           python - <<'PY'
@@ -131,10 +138,29 @@ jobs:
           Path("out/scientific-store-proof.json").write_text(json.dumps(result,sort_keys=True))
           print(json.dumps(result,sort_keys=True))
           PY
+      - name: Verify private Drive checkpoint and independent restore
+        if: github.event_name == 'workflow_dispatch' && inputs.drive_backup
+        env:
+          POSSIBLY_DRIVE_OAUTH: ${{ secrets.POSSIBLY_DRIVE_OAUTH }}
+          POSSIBLY_DRIVE_FOLDER_ID: ${{ secrets.POSSIBLY_DRIVE_FOLDER_ID }}
+        run: |
+          python -m tools.drive_science_backup --acknowledge-private-research upload out/private/backup.sqlite --verify-restore out/private/drive-restored.sqlite > out/private/drive-proof.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("out/private/drive-proof.json").read_text())
+          assert r["status"]=="PASS_DRIVE_CHECKPOINT" and r["restore_verified"]
+          # Do not expose Drive file IDs from a public repository.
+          r.pop("file_id")
+          Path("out/drive-checkpoint-proof.json").write_text(json.dumps(r))
+          print("PASS_PRIVATE_DRIVE_RESTORE")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: scientific-store-proof
-          path: out/scientific-store-proof.json
+          path: |
+            out/scientific-store-proof.json
+            out/drive-checkpoint-proof.json
           retention-days: 14
           if-no-files-found: warn
