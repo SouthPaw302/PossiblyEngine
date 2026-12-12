@@ -1,0 +1,33 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.on('console',m=>console.log('stellar',m.type(),m.text()));
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto('http://127.0.0.1:4173');
+  await page.waitForFunction(()=>window.possiblyExplorerReady&&!window.possiblyGodotBusy&&window.possiblyStellarStream,{},{timeout:120000});
+  const explorer=JSON.parse(await page.evaluate(()=>window.possiblyExplorerReady));
+  assert(explorer.station.startsWith('atlas:gaia-dr3-tile-'),JSON.stringify(explorer));
+  const first=JSON.parse(await page.evaluate(()=>window.possiblyStellarStream));
+  assert(first.loaded>4096&&first.displayed>0&&first.nearest);
+  await page.evaluate(()=>window.possiblyGodotCommand('explorer_nearest'));
+  await page.waitForFunction(id=>!window.possiblyGodotBusy&&JSON.parse(window.possiblyLabResult).selected.id===id,first.nearest.id,{timeout:60000});
+  await page.waitForFunction(()=>!!window.possiblyStellarStream,{},{timeout:60000});
+  await page.evaluate(()=>window.possiblyGodotCommand('explorer_ask','What is the selected record and its distance?'));
+  await page.waitForFunction(()=>!!window.possiblyExplorerGuide,{},{timeout:30000});
+  const answer=JSON.parse(await page.evaluate(()=>window.possiblyExplorerGuide));
+  assert.equal(answer.record_id,first.nearest.id);
+  assert(answer.layer_sha256);
+  const before=JSON.parse(await page.evaluate(()=>window.possiblyStellarStream));
+  await page.locator('canvas').click({position:{x:700,y:650}});
+  await page.keyboard.down('w');
+  await page.waitForTimeout(900);
+  await page.keyboard.up('w');
+  await page.waitForFunction(center=>window.possiblyStellarStream&&JSON.stringify(JSON.parse(window.possiblyStellarStream).center_pc)!==center,JSON.stringify(before.center_pc),{timeout:30000});
+  const after=JSON.parse(await page.evaluate(()=>window.possiblyStellarStream));
+  assert.equal(after.manifest_sha256,before.manifest_sha256);
+  assert.equal(after.loaded,before.loaded);
+  assert.equal(errors.length,0,errors.join('\n'));
+  console.log('PASS_GODOT_STELLAR_FLIGHT',JSON.stringify({loaded:after.loaded,initial:before.displayed,shifted:after.displayed}));
+} finally {await browser.close()}

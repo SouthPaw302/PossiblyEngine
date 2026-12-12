@@ -8,8 +8,8 @@ from possibly.game_labs import atlas_geometry
 HEADER=b"source_id,ref_epoch,ra,dec,parallax,parallax_error,pmra,pmdec,phot_g_mean_mag\n"
 class TestStellarStream(unittest.TestCase):
     def test_partitions(self):
-        self.assertIn(str(WIDTH),tile_query("DR4",1,4096))
-        with self.assertRaises(ValueError):tile_query("DR3",12,4096)
+        self.assertIn(str(WIDTH),tile_query("DR4",1,2048))
+        with self.assertRaises(ValueError):tile_query("DR3",12,2048)
         with self.assertRaises(ValueError):verify_partition({"rows":[{"id":str(WIDTH)}]},0,4096)
     def test_stream(self):
         src=dict(locator="test:fixture",revision="test",content_sha256="a"*64,artifact_sha256="b"*64,retrieved_utc="2026-12-11T00:00:00.000000Z",license="CC-BY-NC-3.0-IGO",terms="noncommercial fixture",attribution="test")

@@ -756,6 +756,8 @@ func _web_command(args: Array) -> void:
 	elif command == "explorer_record" and args.size() > 1 and is_instance_valid(explorer_deck):
 		explorer_deck.records.value = int(args[1])
 		explorer_deck._record()
+	elif command == "explorer_nearest" and is_instance_valid(explorer_deck):
+		explorer_deck._nearest_star()
 	elif command == "explorer_tour" and is_instance_valid(explorer_deck):
 		explorer_deck._tour()
 	elif command == "orbit_lab" and args.size() > 1:
@@ -1034,6 +1036,7 @@ func stop_stellar_stream() -> void:
 	stream_busy = false
 	stream_center = Vector3(999,999,999)
 	stream_nearest.clear()
+	if OS.has_feature("web"): JavaScriptBridge.get_interface("window").possiblyStellarStream = ""
 	if is_instance_valid(stream_node):
 		stream_node.queue_free()
 	stream_node = null

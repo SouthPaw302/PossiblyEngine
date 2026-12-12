@@ -7,8 +7,9 @@ from possibly.catalogue import load_layer
 # Gaia source_id encodes HEALPix NESTED level 12 in its high bits.
 # The 12 base pixels each occupy a disjoint interval of width 2**59.
 WIDTH=1<<59
+TILE_LIMIT=2048
 def tile_query(release,tile,limit):
-    require(release in ("DR3","DR4") and 0<=tile<12 and 1<=limit<=4096,"invalid tile scope")
+    require(release in ("DR3","DR4") and 0<=tile<12 and 1<=limit<=TILE_LIMIT,"invalid tile scope")
     lo,hi=tile*WIDTH,(tile+1)*WIDTH
     return (f"SELECT TOP {limit} source_id,ref_epoch,ra,dec,parallax,parallax_error,"
             f"pmra,pmdec,phot_g_mean_mag FROM gaia{release.lower()}.gaia_source "
@@ -25,7 +26,7 @@ def acquire(release,tile,limit,out,evidence):
     key=f"gaia-{release.lower()}-tile-{tile:02}"
     rawdir=evidence/key
     if (out/(key+".json")).exists():
-        d=load_layer(out,key);verify_partition(d,tile,4096)
+        d=load_layer(out,key);verify_partition(d,tile,TILE_LIMIT)
         print("RESUME_VERIFIED_TILE",key,len(d["rows"]),flush=True)
         return
     rawdir.mkdir(parents=True,exist_ok=False)
@@ -40,7 +41,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--release",choices=["DR3","DR4"],required=True)
     p.add_argument("--tiles",type=int,nargs="+",required=True)
-    p.add_argument("--limit",type=int,default=4096)
+    p.add_argument("--limit",type=int,default=TILE_LIMIT)
     p.add_argument("--output",type=Path,default=Path("out/catalogues"))
     p.add_argument("--evidence",type=Path,default=Path("out/gaia-tiles/evidence"))
     p.add_argument("--acknowledge-noncommercial-research",action="store_true",required=True)

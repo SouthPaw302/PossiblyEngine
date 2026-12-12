@@ -189,6 +189,11 @@ func _load_catalogues() -> void:
 			if choices.has(key):
 				preferred = key
 				break
+		if preferred == "lost-star":
+			for key in choices:
+				if key.begins_with("atlas:gaia-dr") and key.contains("-tile-"):
+					preferred = key
+					break
 		var index := choices.find(preferred)
 		stations.select(index)
 		await _choose(index)

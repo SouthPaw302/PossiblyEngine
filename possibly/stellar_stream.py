@@ -51,7 +51,7 @@ def neighborhood(directory,release,center,radius,limit=MAX_POINTS):
     for i in indexes[:limit]:
         key,candidate,row,style=records[i]
         points.append(dict(id=row["id"],label=row["label"],xyz=(a[i]*SCALE).tolist(),selected=False,
-                           style=style,key=key,candidate=candidate,distance_from_camera_pc=float(np.linalg.norm(a[i]-center))))
+                           style=style,key=key,candidate=candidate,distance_from_focus_pc=float(np.linalg.norm(a[i]-center))))
     return dict(schema="possibly.stellar-neighborhood.v1",release=release,center_pc=center,radius_pc=radius,
                 matching=len(indexes),displayed=len(points),loaded_rows=len(records),tiles=len(prov),
                 points=points,nearest=points[0] if points else None,provenance=prov,manifest_sha256=signature,
