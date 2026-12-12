@@ -315,6 +315,23 @@ def stellar_page(req:StellarPage,request:Request):
     except (OSError,ValueError,KeyError,TypeError) as exc:
         raise HTTPException(422,str(exc)[:160]) from exc
 
+class CrossCatalogueRequest(Strict):
+    key: str=Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
+    candidate: int=Field(ge=0,le=4095)
+    radius_arcsec: float=Field(default=30,gt=0,le=120)
+
+def local_catalogue_access(request:Request):
+    return (os.environ.get("POSSIBLY_GAIA_STREAM")=="1" and request.client and request.client.host in ("127.0.0.1","::1")
+            and request.url.hostname in ("127.0.0.1","::1","localhost")
+            and (not request.headers.get("origin") or request.headers["origin"]==str(request.base_url).rstrip("/")))
+
+@app.post("/api/game/atlas/associations")
+def cross_catalogue(req:CrossCatalogueRequest,request:Request):
+    from possibly.cross_catalogue import associations
+    if not local_catalogue_access(request):raise HTTPException(403,"Local scientific associations only")
+    try:return associations(catalogue_dir(),req.key,req.candidate,req.radius_arcsec)
+    except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(422,str(exc)[:160]) from exc
+
 @app.post("/api/game/atlas")
 def game_atlas(req:Catalogue):
     from possibly.game_labs import atlas_geometry
@@ -333,7 +350,7 @@ class AtlasGuideRequest(Strict):
     history: list[GuideTurn] = Field(default_factory=list,max_length=6)
 
 @app.post("/api/game/atlas/guide")
-def game_atlas_guide(req:AtlasGuideRequest):
+def game_atlas_guide(req:AtlasGuideRequest,request:Request):
     from possibly.guide import catalogue_answer
     directory=catalogue_dir()
     if not (directory/"manifest.json").is_file():
@@ -341,7 +358,20 @@ def game_atlas_guide(req:AtlasGuideRequest):
     layer=load_layer(directory,req.key)
     if req.candidate>=len(layer["rows"]):
         raise HTTPException(422,"Selection outside layer")
-    return catalogue_answer(req.question,layer,req.candidate,[x.model_dump() for x in req.history])
+    answer=catalogue_answer(req.question,layer,req.candidate,[x.model_dump() for x in req.history])
+    if local_catalogue_access(request) and any(w in req.question.lower() for w in ("crossmatch","cross-match","catalogue","catalog","counterpart","related","association","other source","same star","same object")):
+        from possibly.cross_catalogue import associations,family
+        if family(req.key):
+            result=associations(directory,req.key,req.candidate)
+            answer["associations"]=result
+            if result["source"]:
+                summary=[]
+                for g in result["groups"]:
+                    if g["candidates"]:
+                        best=g["candidates"][0]
+                        summary.append(g["family"]+": "+str(g["matching"])+" angular candidates; closest "+best["target"]["label"]+" ("+format(best["separation_arcsec"],".3f")+" arcsec)")
+                answer["answer"]+=" Cross-catalogue search: "+("; ".join(summary) if summary else "No angular candidates within the bounded sample.")+". "+result["limitations"]
+    return answer
 
 @app.get("/api/game/mesh/status/{request_id}")
 def mesh_job_status(request_id:str):
