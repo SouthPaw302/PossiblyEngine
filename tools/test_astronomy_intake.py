@@ -16,7 +16,7 @@ class TestIntake(unittest.TestCase):
         with self.assertRaises(ValueError): gaia_rows(HEAD+line+line.replace(b"123",b"124"),1,"DR4")
     def test_query(self):
         self.assertIn("gaiadr4.gaia_source",gaia_query("DR4",1024))
-        with self.assertRaises(ValueError): gaia_query("DR3",1025)
+        with self.assertRaises(ValueError): gaia_query("DR3",4097)
     def test_footprint(self):
         a,d=footprint_center("POLYGON ICRS 359 -1 1 -1 1 1 359 1")
         self.assertLess(min(a,360-a),1e-6);self.assertAlmostEqual(d,0)

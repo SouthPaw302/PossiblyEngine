@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [DR3, DR4, Roman]
+        source: [DR3, DR4, Roman, RomanSources]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,8 +25,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - if: matrix.source == 'Roman'
-        run: pip install 'astroquery==0.4.12'
+      - if: startsWith(matrix.source, 'Roman')
+        run: pip install 'astroquery==0.4.12' 'pyarrow==23.0.1'
       - run: python -m unittest tools.test_astronomy_intake
       - name: Retrieve and verify bounded live catalogue
         run: python -m tools.astronomy_intake "${{ matrix.source }}" --acknowledge-noncommercial-research
@@ -37,6 +37,7 @@ jobs:
           path: |
             out/astronomy/evidence/*/result.json
             out/astronomy/evidence/*/intake.json
+            out/astronomy/evidence/*/sources-intake.json
             out/astronomy/evidence/*/failures.json
           retention-days: 14
           if-no-files-found: warn

@@ -176,6 +176,67 @@ def get_roman(limit,rawdir):
                  dict(ra="deg",dec="deg",exposure="s",distance="pc"),src,
                  "Actual commissioning exposure metadata, not a stellar catalogue or downloaded imagery. Unknown distances remain null.",rows)
 
+def get_roman_sources(limit,rawdir):
+    """Retrieve one public L4 product, preserve photometry and unknown depth."""
+    from astroquery.mast import MastMissions
+    from astropy.table import Table
+    import pyarrow.parquet as pq
+    # Reuse commissioning discovery and actual provider product inventory.
+    get_roman(min(limit,128),rawdir)
+    t=Table.read((rawdir/"products.ecsv").read_text().splitlines(),format="ascii.ecsv")
+    eligible=[v for v in t if str(v["access"])=="PUBLIC" and str(v["file_suffix"])=="_cat"
+              and 0<int(v["size"])<=80_000_000]
+    require(eligible,"no public bounded Roman source product")
+    v=eligible[0];name=str(v["filename"]);size=int(v["size"])
+    require(re.fullmatch(r"r[0-9a-z_]+_cat\.parquet",name) is not None,"unexpected product filename")
+    m=MastMissions(mission="roman_wfi")
+    try:
+        uri=m.get_cloud_uri_map(name)[name]
+    except Exception:
+        m=MastMissions(mission="roman");uri=m.get_cloud_uri_map(name)[name]
+    require(urllib.parse.urlparse(uri).scheme=="https","unexpected product transport")
+    with urllib.request.urlopen(uri,timeout=120) as response:
+        raw=response.read(80_000_001)
+    require(len(raw)==size and raw[:4]==b"PAR1" and raw[-4:]==b"PAR1","product size/format mismatch")
+    (rawdir/"sources.parquet").write_bytes(raw)
+    pf=pq.ParquetFile(io.BytesIO(raw))
+    columns=["label","ra","dec","kron_abmag","kron_abmag_err","warning_flags","image_flags"]
+    require(set(columns)<=set(pf.schema_arrow.names),"unexpected Roman source schema")
+    total=pf.metadata.num_rows
+    require(0<total<=2_000_000,"Roman product row scope")
+    stride=max(1,math.ceil(total/limit));rows=[];seen=set();i=-1
+    def finite(x):
+        return x if x is not None and math.isfinite(float(x)) else None
+    for batch in pf.iter_batches(batch_size=8192,columns=columns):
+        for x in batch.to_pylist():
+            i+=1
+            if i%stride:continue
+            a,d=finite(x["ra"]),finite(x["dec"])
+            if a is None or d is None or not 0<=a<360 or not -90<=d<=90:continue
+            label=x["label"]
+            require(isinstance(label,int) and label>0 and label not in seen,"invalid Roman source label")
+            seen.add(label)
+            mag,err=finite(x["kron_abmag"]),finite(x["kron_abmag_err"])
+            if err is not None and err<0:err=None
+            rows.append(row(name+":"+str(label),"Roman detection "+str(label),
+                            dict(ra=a,dec=d,magnitude=mag,magnitude_error=err,
+                                 warning_flags=x["warning_flags"],image_flags=x["image_flags"],distance=None),
+                            "F106 L4 detection; AB Kron magnitude, quality flags retained; no source classification, depth or crossmatch."))
+    require(0<len(rows)<=limit and i+1==total,"Roman source sampling failed")
+    stamp=now()
+    receipt=canonical(dict(product=name,product_uri=str(v["jdaviz_uri"]),dataset=str(v["dataset"]),
+                           bytes=len(raw),raw_sha256=digest(raw),archive_rows=total,sampled_rows=len(rows),
+                           stride=stride,retrieved_utc=stamp,columns=columns))
+    (rawdir/"sources-intake.json").write_bytes(receipt)
+    src=source(MAST,name,raw,receipt,"NASA-archive-source-terms",
+               "Public commissioning L4 file; retain attribution, quality flags and commissioning calibration limitations.",
+               "NASA Roman / STScI MAST",stamp)
+    return layer("roman-wfi-sources","Roman WFI F106 detected sources",
+                 "ICRS angular positions; F106 AB magnitude; no radial distances",
+                 dict(ra="deg",dec="deg",magnitude="mag",magnitude_error="mag",
+                      warning_flags="1",image_flags="1",distance="pc"),src,
+                 "Deterministically sampled public L4 detections; not necessarily stars, no distance or physical radius inferred; quality flags retained.",rows)
+
 def publish(d,out,rawdir):
     out.mkdir(parents=True,exist_ok=True)
     mp=out/"manifest.json"
@@ -196,16 +257,16 @@ def publish(d,out,rawdir):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("source",choices=["DR3","DR4","Roman"])
+    p.add_argument("source",choices=["DR3","DR4","Roman","RomanSources"])
     p.add_argument("--limit",type=int,default=1024)
     p.add_argument("--output",type=Path,default=Path("out/astronomy/catalogues"))
     p.add_argument("--evidence",type=Path,default=Path("out/astronomy/evidence"))
     p.add_argument("--acknowledge-noncommercial-research",action="store_true")
     a=p.parse_args()
     require(1<=a.limit<=LIMIT,"row limit")
-    require(a.source=="Roman" or a.acknowledge_noncommercial_research,"Gaia noncommercial acknowledgement required")
+    require(a.source.startswith("Roman") or a.acknowledge_noncommercial_research,"Gaia noncommercial acknowledgement required")
     rawdir=a.evidence/a.source.lower();rawdir.mkdir(parents=True,exist_ok=False)
-    d=get_roman(a.limit,rawdir) if a.source=="Roman" else get_gaia(a.source,a.limit,rawdir)
+    d=(get_roman_sources(a.limit,rawdir) if a.source=="RomanSources" else get_roman(a.limit,rawdir) if a.source=="Roman" else get_gaia(a.source,a.limit,rawdir))
     publish(d,a.output,rawdir)
 
 if __name__=="__main__":

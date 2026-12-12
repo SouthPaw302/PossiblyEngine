@@ -39,6 +39,10 @@ def angular_geometry(layer,indices,candidate):
     scale=28/max(float((hi-lo).max()),1e-12)
     def display(v):return [float((v[0]-mid[0])*scale),float((v[1]-mid[1])*scale),0.]
     pts=[point(rows[i],i,candidate,display(xy[i]),"#83e1e1") for i in indices if i in xy]
+    for p in pts:
+        r=rows[next(i for i in indices if rows[i]["id"]==p["id"])]
+        m=r["values"].get("magnitude")
+        if m is not None:p["style"]["radius"]=max(.06,min(.28,.26-.008*float(m)))
     lines=[dict(id=rows[i]["id"],vertices=[display(v) for v in polygons[i]+[polygons[i][0]]],selected=i==candidate)
            for i in indices if i in polygons]
     return pts,lines,["ICRS east angular projection","ICRS north angular projection"]
