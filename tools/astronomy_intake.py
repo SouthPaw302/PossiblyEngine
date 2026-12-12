@@ -18,7 +18,7 @@ GAIA = ("https://gea.esac.esa.int/tap-server/tap/sync",
         "https://gaia.aip.de/tap/sync",
         "https://gaia.ari.uni-heidelberg.de/tap/sync")
 MAST = "https://archive.stsci.edu/missions-and-data/roman"
-LIMIT = 1024
+LIMIT = 4096
 
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -153,8 +153,8 @@ def get_roman(limit,rawdir):
                     k+"="+str(v[k]) for k in ["visit_id","detector","optical_element","productLevel","exposure_start_time","s_region"])
                 rows.append(row(sid,sid,dict(ra=a,dec=d,exposure=exposure,distance=None),note))
             raw=table_bytes(t)
-            replay=Table.read(io.StringIO(raw.decode()),format="ascii.ecsv")
-            require(len(replay)==len(rows),"Roman snapshot replay failed")
+            replay=Table.read(raw.decode().splitlines(),format="ascii.ecsv")
+            require(len(replay)==len(rows) and all(str(a["fileSetName"])==str(b["fileSetName"]) and str(a["s_region"])==str(b["s_region"]) for a,b in zip(t,replay)),"Roman snapshot replay failed")
             break
         except Exception as e:
             errors.append(dict(mission=mission,error=str(e)[:500]))
@@ -197,7 +197,7 @@ def publish(d,out,rawdir):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("source",choices=["DR3","DR4","Roman"])
-    p.add_argument("--limit",type=int,default=LIMIT)
+    p.add_argument("--limit",type=int,default=1024)
     p.add_argument("--output",type=Path,default=Path("out/astronomy/catalogues"))
     p.add_argument("--evidence",type=Path,default=Path("out/astronomy/evidence"))
     p.add_argument("--acknowledge-noncommercial-research",action="store_true")

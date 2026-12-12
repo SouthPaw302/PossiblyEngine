@@ -970,13 +970,14 @@ func _web_atlas(key: String, candidate: int) -> void:
 	AtlasPresentation.configure(atlas_environment,atlas_light,profile)
 	if result.get("surface") is Dictionary:
 		AtlasPresentation.terrain(objects,result["surface"])
+	AtlasPresentation.evidence_lines(objects,result.get("lines",[]))
 	for pt in result["points"]:
 		if result.get("surface") is Dictionary and not pt["selected"]: continue
 		var marker := AtlasPresentation.marker(objects,pt)
 		if pt["selected"]:
 			atlas_focus = marker.position
 			atlas_focus_valid = true
-	caption_line.text = str(result["title"])+" · "+profile+" presentation · normalized geometry, illustrative lighting"
+	caption_line.text = str(result["title"])+" · "+profile+" presentation · "+str(result.get("interpretation",""))+" · "+", ".join(PackedStringArray(result.get("display_axes",[])))
 	JavaScriptBridge.get_interface("window").possiblyLabResult = JSON.stringify(result)
 	_web_lock(false)
 

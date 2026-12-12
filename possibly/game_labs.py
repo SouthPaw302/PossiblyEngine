@@ -75,4 +75,14 @@ def atlas_geometry(layer, candidate=0):
             shown=set(indices)
             for (i,_),p in zip(sample,normalized):
                 if i in shown: points.append({"id":rows[i]["id"],"label":rows[i]["label"],"xyz":p.tolist(),"selected":i==candidate,"style":marker_style(profile,rows[i],cols)})
-    return {"kind":kind,"surface":terrain_surface(layer,candidate),"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":"Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations."}
+    lines=[]; display_axes=[]
+    if kind=="table" and layer.get("key","").startswith("roman-") and cols.get("ra")==cols.get("dec")=="deg":
+        from .scientific_geometry import angular_geometry
+        points,lines,display_axes=angular_geometry(layer,indices,candidate)
+        kind="angular";profile="stellar"
+    elif kind in ("table","intervals"):
+        from .scientific_geometry import numeric_geometry
+        points,lines,display_axes=numeric_geometry(layer,indices,candidate)
+        if kind=="table" and points:kind="plot"
+    note=("Angular sky directions only; no radial distances." if kind=="angular" else "Numerical evidence visualization, not physical geometry." if kind in ("plot","intervals") else "Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations.")
+    return {"kind":kind,"lines":lines,"display_axes":display_axes,"surface":terrain_surface(layer,candidate),"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":note}

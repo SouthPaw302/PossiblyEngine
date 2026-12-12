@@ -2,7 +2,7 @@ name: Godot WebAssembly integration
 on:
   push:
     branches: [deployment/godot-web, game/exploration, game/stack-integration, main]
-    paths: ['navigator/**', 'services/**', 'possibly/**', 'requirements.txt', 'vercel.json', '.github/workflows/godot-web.yml']
+    paths: ['navigator/**', 'services/**', 'possibly/**', 'requirements.txt', 'vercel.json', 'tools/astronomy_intake.py', '.github/workflows/godot-web.yml']
   workflow_dispatch:
     inputs:
       base_url:
@@ -31,7 +31,7 @@ jobs:
       - name: Install original Python engine
         run: python -m pip install -r requirements.txt httpx==0.28.1
       - name: Native core and HTTP regression
-        run: python -m unittest tests.test_navigator tests.test_artifact_analysis tests.test_browser_system tests.test_game tests.test_observatory -v
+        run: python -m unittest tests.test_navigator tests.test_artifact_analysis tests.test_browser_system tests.test_game tests.test_observatory tests.test_scientific_geometry -v
       - name: Export Godot and build unified frontend
         working-directory: services/web
         run: |
@@ -121,6 +121,12 @@ jobs:
           python -m tools.fetch_adapter_artifacts out/adapter-input
           python research/datasets/exoplanet_intake.py
           python -m tools.build_catalogues out/adapter-input out/catalogues out/exoplanets/state.json
+      - name: Extend the restored research bundle with live astronomy
+        run: |
+          python -m pip install astroquery==0.4.12
+          python -m tools.astronomy_intake DR3 --limit 1024 --output out/catalogues --acknowledge-noncommercial-research
+          python -m tools.astronomy_intake DR4 --limit 1024 --output out/catalogues --acknowledge-noncommercial-research
+          python -m tools.astronomy_intake Roman --output out/catalogues
       - name: Verify atlas API across every restored layer
         run: |
           python - <<'PY'
@@ -128,13 +134,15 @@ jobs:
           from main import app
           c=TestClient(app)
           layers=c.get('/api/game/missions').json()['catalogues']
-          assert len(layers)==19,len(layers)
+          assert len(layers)==22,len(layers)
           total=0
           for layer in layers:
               q=c.post('/api/game/atlas',json={'key':layer['key'],'candidate':0})
               assert q.status_code==200,q.text[:300]
               r=q.json()
               assert r['rows']==layer['rows'] and r['source']['content_sha256']
+              if layer['key'].startswith('roman-'):
+                  assert r['kind']=='angular' and r['lines'] and r['selected']['values']['distance'] is None
               total+=r['rows']
               print('ATLAS_VERIFIED',layer['key'],r['kind'],r['rows'],r['displayed'])
           assert total>11000,total
@@ -165,4 +173,4 @@ jobs:
             sleep 1
           done
           cd services/web
-          EXPECTED_STATION=atlas:hyg NO_SCREENSHOT=1 node standalone-smoke.mjs
+          EXPECTED_STATION=atlas:gaia-dr3 NO_SCREENSHOT=1 node standalone-smoke.mjs

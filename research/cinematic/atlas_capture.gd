@@ -25,6 +25,7 @@ func capture():
 	Presentation.configure(env.environment,sun,str(data.get("presentation_profile","laboratory")))
 	if data.get("surface") is Dictionary:
 		Presentation.terrain(world,data["surface"])
+	Presentation.evidence_lines(world,data.get("lines",[]))
 	var focus := Vector3.ZERO
 	var markers: Array[Node3D] = []
 	for pt in data["points"]:
@@ -54,7 +55,7 @@ func capture():
 	camera.current = true
 	var label = Label.new()
 	label.position = Vector2(12,12)
-	label.text = str(data["title"]).left(75) + " | " + str(data["origin"]).to_upper() + "\nNormalized catalogue view / illustrative lighting + artistic score"
+	label.text = str(data["title"]).left(75) + " | " + str(data["origin"]).to_upper() + "\n"+str(data.get("display","Normalized catalogue view"))+" / artistic score"
 	label.add_theme_font_size_override("font_size",16)
 	root.add_child(label)
 	var frames = []

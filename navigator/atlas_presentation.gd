@@ -74,3 +74,20 @@ static func terrain(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 	node.set_meta("ortho_texture",real_texture)
 	parent.add_child(node)
 	return node
+
+# Angular footprints and evidence intervals, not physical edges.
+static func evidence_lines(parent: Node3D, lines: Array) -> void:
+	for item in lines:
+		var vertices: Array = item.get("vertices",[])
+		if vertices.size() < 2: continue
+		var node = MeshInstance3D.new()
+		var mesh = ImmediateMesh.new()
+		var mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color("#ffd27d") if item.get("selected",false) else Color("#54aeb9")
+		mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,mat)
+		for p in vertices:
+			mesh.surface_add_vertex(Vector3(float(p[0]),float(p[2]),-float(p[1])))
+		mesh.surface_end()
+		node.mesh = mesh
+		parent.add_child(node)
