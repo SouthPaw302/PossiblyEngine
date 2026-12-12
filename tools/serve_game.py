@@ -20,6 +20,7 @@ def main():
         with ScientificStore(args.scientific_db,create=False) as store:
             store.audit()
             os.environ["POSSIBLY_CATALOGUE_DIR"]=str(store.snapshot(args.scientific_db.resolve().parent/"snapshots"))
+        os.environ["POSSIBLY_SCIENTIFIC_DB"]=str(args.scientific_db.resolve())
         os.environ["POSSIBLY_GAIA_STREAM"]="1"
     dist=ROOT/"services/web/dist"
     if not (dist/"godot/index.wasm").is_file():raise SystemExit("Build Godot and frontend first: cd services/web && npm run build:full")

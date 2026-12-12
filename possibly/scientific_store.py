@@ -84,6 +84,7 @@ class ScientificStore:
             check(create and not self.db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(),"not an empty scientific database")
             self.db.executescript(SCHEMA)
             self.db.execute("PRAGMA user_version=1")
+        self.db.execute("CREATE INDEX IF NOT EXISTS gaia_nested_id ON records(namespace,CAST(record_id AS INTEGER),digest)")
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
     def __enter__(self):return self

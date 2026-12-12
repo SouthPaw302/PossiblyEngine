@@ -289,6 +289,32 @@ def stellar_neighborhood(req:StellarNeighborhood,request:Request):
     try:return neighborhood(catalogue_dir(),req.release,req.center,req.radius,req.limit)
     except (OSError,ValueError,KeyError,TypeError) as exc:raise HTTPException(422,str(exc)[:160]) from exc
 
+class StellarPage(Strict):
+    release: Literal["DR3","DR4"]
+    level: int=Field(ge=0,le=12)
+    pixel: int=Field(ge=0,le=201326591)
+    limit: int=Field(default=256,ge=1,le=768)
+    cursor: str | None=Field(default=None,max_length=1024)
+
+@app.post("/api/game/stellar/page")
+def stellar_page(req:StellarPage,request:Request):
+    from possibly.scientific_store import ScientificStore
+    from possibly.stellar_hierarchy import page
+    from possibly.contract import hash_bytes
+    if os.environ.get("POSSIBLY_GAIA_STREAM")!="1" or not request.client or request.client.host not in ("127.0.0.1","::1") or request.url.hostname not in ("127.0.0.1","::1","localhost"):
+        raise HTTPException(403,"Local noncommercial catalogue browsing only")
+    origin=request.headers.get("origin")
+    if origin and origin!=str(request.base_url).rstrip("/"):
+        raise HTTPException(403,"Cross-origin catalogue request denied")
+    db=os.environ.get("POSSIBLY_SCIENTIFIC_DB")
+    if not db:raise HTTPException(503,"Start with --scientific-db")
+    try:
+        signature=hash_bytes((catalogue_dir()/"manifest.json").read_bytes())
+        with ScientificStore(db,create=False) as store:
+            return page(store,req.release,req.level,req.pixel,req.limit,req.cursor,expected_manifest=signature)
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise HTTPException(422,str(exc)[:160]) from exc
+
 @app.post("/api/game/atlas")
 def game_atlas(req:Catalogue):
     from possibly.game_labs import atlas_geometry
