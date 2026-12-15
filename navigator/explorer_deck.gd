@@ -72,6 +72,8 @@ func setup(h: Control) -> void:
 	_add("Observatory: Wave chamber", "wave")
 	_add("Laboratory: Computational artifact analysis", "artifact")
 	_add("Laboratory: Original possibility solver", "solver")
+	for model in ["stellar","planet","earth","life","molecule","artifact","math"]:
+		_add("Inverse reconstruction: "+model.capitalize(),"inverse:"+model)
 	stations.item_selected.connect(_choose)
 	var reload = host.button("Refresh scientific data")
 	row.add_child(reload)
@@ -271,6 +273,17 @@ func _choose(i: int) -> void:
 				records.value = 0
 		records.show()
 		await _record()
+	elif key.begins_with("inverse:"):
+		mode = key
+		busy = true
+		_controls()
+		await host._web_inverse(key.trim_prefix("inverse:"),[],0)
+		var inverse_packet: Variant = JSON.parse_string(str(JavaScriptBridge.get_interface("window").possiblyInversePacket))
+		if inverse_packet is Dictionary:
+			info.text = str(inverse_packet["title"])+" · "+str(inverse_packet["solver"]["admitted_count"])+" alternatives. Use the web explorer to author measurements."
+			notebook.text = JSON.stringify({"selected":inverse_packet["selected"],"measurement_plan":inverse_packet["measurement_plan"],"limitations":inverse_packet["limitations"]},"  ")
+		else: info.text = "Inverse reconstruction unavailable."
+		busy = false
 	elif key == "orbit":
 		mode = key
 		busy = true

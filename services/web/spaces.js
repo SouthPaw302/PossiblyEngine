@@ -7,6 +7,7 @@ export function initSpaces(api,route){
  function restore(){try{const x=JSON.parse(sessionStorage.getItem('possibly-observations-v1')||'{}');for(const k of Object.keys(logs))if(Array.isArray(x[k])&&x[k].length<=12)logs[k]=x[k]}catch{}}
  restore();
  const isAtlas=()=>domain.value.startsWith('catalogue-');
+ const isInverse=()=>domain.value.startsWith('inverse-');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=String(v);o.textContent=t;return o};
  const draw=()=>renderer?.draw(Number($('spaceOrbit').value),Number($('spacePitch').value),Number($('spaceZoom').value));
  try{renderer=createRenderer($('spaceCanvas'));new ResizeObserver(draw).observe($('spaceCanvas'))}catch(e){$('spaceCaption').textContent=e.message}
@@ -23,11 +24,11 @@ export function initSpaces(api,route){
  async function refresh(candidate=0,observations=null){
   if(busy)return;busy=true;controls();const key=domain.value,cat=isAtlas();status('Computing verified state…');
   try{
-   const q=cat?await api('game/atlas',{key:key.slice(10),candidate}):await api('navigate',{domain:key,observations:observations??logs[key],candidate,limit:null,render_extent:32});
+   const q=cat?await api('game/atlas',{key:key.slice(10),candidate}):isInverse()?await api('possibility/reconstruct',{model:key.slice(8),observations:observations??logs[key]??[],candidate}):await api('navigate',{domain:key,observations:observations??logs[key],candidate,limit:null,render_extent:32});
    packet=q;scene={atlas:cat,key,candidate:cat?q.selected_index:q.selected_index??0};
    $('spaceTitle').textContent=q.title;
    if(cat){
-      $('spaceAlternativesTitle').textContent='Catalogue observation';
+      $('spaceAlternativesTitle').textContent='Catalogue observation';$('spacePlan').textContent='Catalogue browsing is not inverse reconstruction.';
       $('spaceCandidates').replaceChildren(opt(q.selected_index,q.selected?.label||'Record'));
       $('spaceRecord').value=q.selected_index;$('spaceRecord').max=q.rows-1;
       $('spaceSelection').textContent=q.origin+' · '+q.rows+' stored records; these are not candidate realities.';
@@ -41,12 +42,13 @@ export function initSpaces(api,route){
       $('spaceField').replaceChildren(...q.fields.map(x=>opt(x.name,x.label+' ('+x.unit+')')));
       if(q.fields.some(x=>x.name===selectedField))$('spaceField').value=selectedField;
       $('spaceAlternativesTitle').textContent='Admissible alternatives';
-      $('spaceCandidates').replaceChildren(...q.solver.candidates.map((x,i)=>opt(i,key==='terrain'?'Terrain seed '+x.seed:'Star '+(Number(x.index)+1))));
+      $('spaceCandidates').replaceChildren(...q.solver.candidates.map((x,i)=>opt(i,key.startsWith('inverse-')?'Alternative '+(i+1):key==='terrain'?'Terrain seed '+x.seed:'Star '+(Number(x.index)+1))));
       if(q.selected_index!==null)$('spaceCandidates').value=q.selected_index;
       $('spaceSelection').textContent=q.selected?JSON.stringify(q.selected):'No candidate is admitted.';
-      $('spaceEvidence').textContent=JSON.stringify({state_id:q.state_id,receipt_id:q.receipt_id,evidence:q.evidence,proof:q.solver.proof,complete:q.solver.complete},null,2);
+      $('spaceEvidence').textContent=JSON.stringify({state_id:q.state_id,receipt_id:q.receipt_id,evidence:q.evidence,proof:q.solver.proof,complete:q.solver.complete,measurement_plan:q.measurement_plan,limitations:q.limitations},null,2);
       status(q.solver.admitted_count+' admissible · '+q.solver.status+' · '+(q.solver.complete?'complete bounded search':'incomplete search'));
-      $('spaceCaption').textContent='Synthetic bounded generator. Gold/cyan markers identify selections or measurement probes; no physical measurements invented.';
+      $('spaceCaption').textContent=q.limitations||'Synthetic bounded generator. Gold/cyan markers identify selections or measurement probes; no physical measurements invented.';
+      $('spacePlan').textContent=(q.measurement_plan||[]).filter(x=>x.expected_information_bits>0).map(x=>x.field.replaceAll('_',' ')+': '+x.expected_information_bits.toFixed(3)+' bits ('+x.possible_outcomes+' outcomes)').join('\n')||'No discriminating perfect measurement in the current model.';
    }
    const counts=renderer?.setScene(q,cat)||null;draw();
    window.possiblyBrowserSpace={domain:key,atlas:cat,state_id:q.state_id??null,receipt_id:q.receipt_id??null,record_id:q.selected?.id??null,layer_sha256:q.exploration?.evidence?.layer_sha256??null,candidate:q.selected_index,counts,admitted:q.solver?.admitted_count??null};
@@ -55,7 +57,7 @@ export function initSpaces(api,route){
  }
  async function load(){
    if(loaded)return;loaded=true;
-   try{const q=await api('health');catalogues=q.catalogues||[];const group=document.createElement('optgroup');group.label='Scientific observations available on this host';for(const d of catalogues)group.append(opt('catalogue-'+d.key,d.title+' · '+d.rows));if(catalogues.length)domain.append(group)}
+   try{const m=await api('possibility/models');const g=document.createElement('optgroup');g.label='Inverse reconstruction experiments';for(const model of m.models){const k='inverse-'+model.id;logs[k]=[];g.append(opt(k,model.title))}domain.append(g);restore();const q=await api('health');catalogues=q.catalogues||[];const group=document.createElement('optgroup');group.label='Scientific observations available on this host';for(const d of catalogues)group.append(opt('catalogue-'+d.key,d.title+' · '+d.rows));if(catalogues.length)domain.append(group)}
    catch(e){status(e.message)}
    await refresh();
  }
@@ -78,11 +80,12 @@ export function initSpaces(api,route){
         const w=frame.contentWindow;
         if(!sent&&w.possiblyGodotCommand&&w.possiblyGodotState&&!w.possiblyGodotBusy){
           if(s.atlas){w.possiblyLabResult='';w.possiblyGodotCommand('atlas_lab',s.key.slice(10),s.candidate)}
+          else if(s.key.startsWith('inverse-'))w.possiblyGodotCommand('inverse_view',s.key.slice(8),observationLog,s.candidate,token);
           else w.possiblyGodotCommand('space_view',s.key,observationLog,s.candidate,0,token);
           sent=true;
         }else if(sent&&!w.possiblyGodotBusy){
           if(s.atlas&&w.possiblyLabResult){const g=JSON.parse(w.possiblyLabResult);if(g.error)throw Error(g.error);if(g.selected?.id===q.selected?.id&&g.exploration?.evidence?.layer_sha256===q.exploration?.evidence?.layer_sha256&&g.selected_index===q.selected_index){$('spaceHandoff').textContent='Verified same source row and layer revision.';return}}
-          if(!s.atlas){const g=JSON.parse(w.possiblyGodotState||'null');if(g?.game_request_id===token){if(g.state_id!==q.state_id||g.candidate!==q.selected_index||g.admitted!==q.solver.admitted_count)throw Error('Godot state identity differs from browser state.');$('spaceHandoff').textContent='Verified same possibility state, candidate and admitted count.';return}}
+          if(!s.atlas){const g=JSON.parse((s.key.startsWith('inverse-')?w.possiblyInverseState:w.possiblyGodotState)||'null');if(g?.game_request_id===token){if(g.state_id!==q.state_id||g.candidate!==q.selected_index||g.admitted!==q.solver.admitted_count)throw Error('Godot state identity differs from browser state.');$('spaceHandoff').textContent='Verified same possibility state, candidate and admitted count.';return}}
         }
       }catch(e){if(sent){$('spaceHandoff').textContent='Handoff not verified: '+e.message;return}}
       await new Promise(r=>setTimeout(r,250));

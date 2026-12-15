@@ -1,0 +1,35 @@
+name: Revised steps 19–25 inverse reconstruction
+on:
+  push:
+    branches: [main]
+    paths: ['possibly/inverse.py','tests/test_inverse.py','services/engine/main.py','.github/workflows/inverse-reconstruction.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inverse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt httpx==0.28.1
+      - run: python -m unittest tests.test_inverse tests.test_exploration tests.test_observatory -v
+      - run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from main import app
+          c=TestClient(app)
+          models=c.get("/api/possibility/models").json()["models"]
+          assert len(models)==7
+          for m in models:
+              r=c.post("/api/possibility/reconstruct",json={"model":m["id"]})
+              assert r.status_code==200,r.text[:500]
+              q=r.json()
+              assert q["solver"]["complete"] and q["state_id"].startswith("sha256:")
+              print(m["id"],q["solver"]["admitted_count"])
+          PY

@@ -772,6 +772,10 @@ func _web_command(args: Array) -> void:
 		_web_route()
 	elif command == "game_mode" and args.size() > 1:
 		_set_game_mode(bool(args[1]))
+	elif command == "inverse_view" and args.size() == 5:
+		var inverse_log: Variant = JSON.parse_string(str(args[2]))
+		if inverse_log is Array and inverse_log.size() <= 12:
+			_web_inverse(str(args[1]),inverse_log,int(args[3]),str(args[4]))
 	elif command == "space_view" and args.size() == 6:
 		var next_domain := str(args[1])
 		var log: Variant = JSON.parse_string(str(args[2]))
@@ -1112,3 +1116,35 @@ func preview_planet_orbit(scenario: Dictionary) -> void:
 	orbit_clock = 0.0
 	orbit_active = true
 	caption_line.text = "Hypothetical circular orbit · not an observed planet position or ephemeris"
+
+
+func _web_inverse(model: String, observations: Array, candidate: int, request_id: String = "") -> void:
+	_web_lock(true)
+	var result: Dictionary = await _web_api("possibility/reconstruct",{"model":model,"observations":observations,"candidate":candidate})
+	if result.get("schema") != "possibly.inverse.v1":
+		JavaScriptBridge.get_interface("window").possiblyInverseState = JSON.stringify({"game_request_id":request_id,"error":result.get("error","Inverse model unavailable")})
+		_web_lock(false)
+		return
+	_clear_lab()
+	domain = "stellar"
+	var g: Dictionary = result["geometry"]
+	if g.get("surface") is Dictionary:
+		var surface: Dictionary = g["surface"]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in surface["triangles"]:
+			var v: Array = surface["vertices"][int(i)]
+			st.add_vertex(Vector3(float(v[0]),float(v[2]),-float(v[1])))
+		st.generate_normals()
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = st.commit()
+		mesh.material_override = _material(Color("#729b72"))
+		objects.add_child(mesh)
+	AtlasPresentation.evidence_lines(objects,g["lines"])
+	for pt in g["points"]:
+		AtlasPresentation.marker(objects,pt)
+	caption_line.text = str(result["title"]) + " · " + str(result["solver"]["admitted_count"]) + " admitted · synthetic bounded model"
+	_camera()
+	JavaScriptBridge.get_interface("window").possiblyInversePacket = JSON.stringify(result)
+	JavaScriptBridge.get_interface("window").possiblyInverseState = JSON.stringify({"game_request_id":request_id,"state_id":result["state_id"],"candidate":result["selected_index"],"admitted":result["solver"]["admitted_count"],"geometry_nodes":objects.get_child_count()})
+	_web_lock(false)

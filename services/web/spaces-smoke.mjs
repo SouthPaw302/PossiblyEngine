@@ -10,7 +10,7 @@ try{
  assert.equal(await page.locator('#spaces').isVisible(),true);
  const a=await page.evaluate(()=>window.possiblyBrowserSpace);
  assert(a.counts.triangles===1922&&a.counts.points===3);
- assert.equal(page.frames().length,1);
+ assert.equal(await page.locator('iframe[src]').count(),0);
  await page.locator('#spaceDomain').selectOption('stellar');
  await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===7);
  await page.locator('#spaceField').selectOption('x');
@@ -25,6 +25,12 @@ try{
  await page.goBack();
  await page.waitForFunction(()=>!document.getElementById('spaces').hidden);
  await page.waitForFunction(id=>window.possiblyBrowserSpace?.state_id===id,state.state_id);
+ await page.locator('#spaceDomain').selectOption('inverse-artifact');
+ await page.waitForFunction(()=>window.possiblyBrowserSpace?.domain==='inverse-artifact'&&window.possiblyBrowserSpace?.admitted===36);
+ await page.locator('#spaceField').selectOption('front_width');await page.locator('#spaceValue').fill('2');await page.locator('#spaceObserve').click();
+ await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===12);
+ await page.locator('#spaceGodot').click();
+ await page.locator('#spaceHandoff').getByText('Verified same possibility state',{exact:false}).waitFor({timeout:120000});
  await page.screenshot({path:'browser-possibility-space.png'});
  console.log('PASS_INDEPENDENT_BROWSER_AND_GODOT_STATE_HANDOFF');
 }finally{await browser.close()}

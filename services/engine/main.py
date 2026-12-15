@@ -82,6 +82,22 @@ def health():
             "storage":"request-local; browser-owned synthetic observation history",
             "capabilities":["terrain","stellar","finite","posterior","linear","range-fit","exact-math","synthetic-artifact"]}
 
+class InverseRequest(Strict):
+    model: Literal["stellar","planet","earth","life","molecule","artifact","math"]
+    observations: list[Observation]=Field(default_factory=list,max_length=12)
+    candidate: int=Field(default=0,ge=0,le=4095)
+    limit: int | None=Field(default=None,ge=1,le=125)
+
+@app.get("/api/possibility/models")
+def inverse_models():
+    from possibly.inverse import models
+    return {"models":models()}
+
+@app.post("/api/possibility/reconstruct")
+def inverse_reconstruction(req:InverseRequest):
+    from possibly.inverse import reconstruct
+    return reconstruct(req.model,[o.model_dump() for o in req.observations],req.candidate,req.limit)
+
 @app.post("/api/navigate")
 def navigate(req:Navigation):
     with tempfile.TemporaryDirectory(prefix="possibly-") as td:
