@@ -475,7 +475,7 @@ func _material(c: Color) -> StandardMaterial3D:
 	return m
 
 func _draw_geometry() -> void:
-	AtlasPresentation.configure(atlas_environment,atlas_light,"terrestrial" if game_mode and domain=="terrain" else "laboratory")
+	AtlasPresentation.configure(atlas_environment,atlas_light,"terrestrial" if domain=="terrain" else "stellar" if domain=="stellar" else "laboratory")
 	for child in objects.get_children():
 		objects.remove_child(child)
 		child.queue_free()
@@ -494,13 +494,13 @@ func _draw_geometry() -> void:
 					if game_mode:
 						color = Color("#284d49").lerp(Color("#658d51"),clampf(height/55.0,0,1)) if height < 55 else Color("#658d51").lerp(Color("#e6d8bd"),clampf((height-55)/45.0,0,1))
 					st.set_color(color)
+					st.set_uv(Vector2(p.x,-p.y)*0.35)
 					st.add_vertex(Vector3(p.x-(n-1)/2.0,height*0.14-6.0,-(p.y-(n-1)/2.0)))
 		st.generate_normals()
+		st.generate_tangents()
 		var terrain = MeshInstance3D.new()
 		terrain.mesh = st.commit()
-		var m = _material(Color.WHITE)
-		m.vertex_color_use_as_albedo = true
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var m = AtlasPresentation.terrain_material()
 		terrain.material_override = m
 		objects.add_child(terrain)
 		for p in t["probes"]:
@@ -527,8 +527,8 @@ func _marker(p: Vector3, radius: float, c: Color) -> void:
 	var mesh = SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius*2.0
-	mesh.radial_segments = 12
-	mesh.rings = 6
+	mesh.radial_segments = 24
+	mesh.rings = 12
 	node.mesh = mesh
 	var m = _material(c)
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1128,18 +1128,10 @@ func _web_inverse(model: String, observations: Array, candidate: int, request_id
 	_clear_lab()
 	domain = "stellar"
 	var g: Dictionary = result["geometry"]
+	var profile := "terrestrial" if model == "earth" else "molecular" if model == "molecule" else "stellar" if model in ["planet","stellar"] else "laboratory"
+	AtlasPresentation.configure(atlas_environment,atlas_light,profile)
 	if g.get("surface") is Dictionary:
-		var surface: Dictionary = g["surface"]
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i in surface["triangles"]:
-			var v: Array = surface["vertices"][int(i)]
-			st.add_vertex(Vector3(float(v[0]),float(v[2]),-float(v[1])))
-		st.generate_normals()
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = st.commit()
-		mesh.material_override = _material(Color("#729b72"))
-		objects.add_child(mesh)
+		AtlasPresentation.terrain(objects,g["surface"])
 	AtlasPresentation.evidence_lines(objects,g["lines"])
 	for pt in g["points"]:
 		AtlasPresentation.marker(objects,pt)

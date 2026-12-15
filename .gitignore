@@ -2,3 +2,7 @@ out/
 __pycache__/
 .godot/
 .venv/
+
+# Deterministic generated presentation textures (regenerate via npm run assets).
+/navigator/media/
+/services/web/public/media/

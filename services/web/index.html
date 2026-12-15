@@ -9,7 +9,7 @@
 <article class="space-stage">
 <div class="space-stage-title"><div><small id="spaceMode">SYNTHETIC EXPERIMENT</small><h3 id="spaceTitle">Possibility space</h3></div><button id="spaceGodot" disabled>Open in Godot</button></div>
 <div class="scene-shell"><canvas id="spaceCanvas" width="960" height="600" tabindex="0" aria-label="Interactive three-dimensional scene. Arrow keys rotate, plus and minus zoom, Home resets the view."></canvas><div class="scene-hint" aria-hidden="true">Drag to rotate · Scroll to zoom</div></div>
-<div class="camera-bar"><label>Rotate<input id="spaceOrbit" type="range" min="0" max="360" value="42"></label><label>Tilt<input id="spacePitch" type="range" min="-70" max="80" value="34"></label><label>Zoom<input id="spaceZoom" type="range" min="40" max="250" value="100"></label><button id="spaceCameraReset">Reset view</button></div>
+<div class="camera-bar"><label>Rotate<input id="spaceOrbit" type="range" min="0" max="360" value="42"></label><label>Tilt<input id="spacePitch" type="range" min="-70" max="80" value="34"></label><label>Zoom<input id="spaceZoom" type="range" min="40" max="250" value="100"></label><label>Visual quality<select id="spaceQuality"><option value="high">High detail</option><option value="balanced">Balanced</option></select></label><button id="spaceCameraReset">Reset view</button></div>
 <div class="candidate-bar"><button id="spacePrev" aria-label="Previous candidate">← Previous</button><label><span id="spaceAlternativesTitle">Possible answers</span><select id="spaceCandidates"></select></label><button id="spaceNext" aria-label="Next candidate">Next →</button></div>
 <p id="spaceCaption">Geometry is generated from the selected state, not a background picture.</p></article>
 <aside class="space-action">

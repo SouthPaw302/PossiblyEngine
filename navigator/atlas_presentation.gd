@@ -5,7 +5,8 @@ static func configure(env: Environment, light: DirectionalLight3D, profile: Stri
 	env.background_color = Color("#050a16") if profile == "stellar" else Color("#091526")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#bccde6")
-	env.ambient_light_energy = 0.55 if profile == "molecular" else 0.75
+	env.ambient_light_energy = 0.55 if profile == "molecular" else 0.65
+	light.shadow_enabled = profile == "terrestrial" or profile == "molecular"
 	light.light_energy = 1.35 if profile == "molecular" else 1.1
 	light.light_color = Color("#fff2d9") if profile == "terrestrial" else Color("#e1edff")
 	light.rotation_degrees = Vector3(-55,-25,0)
@@ -22,8 +23,8 @@ static func marker(parent: Node3D, point: Dictionary) -> Node3D:
 	var mesh = SphereMesh.new()
 	mesh.radius = 0.75 if selected else float(style.get("radius",0.15))
 	mesh.height = mesh.radius * 2.0
-	mesh.radial_segments = 16
-	mesh.rings = 8
+	mesh.radial_segments = 32 if selected or bool(style.get("lit",false)) else 16
+	mesh.rings = 16 if selected or bool(style.get("lit",false)) else 8
 	node.mesh = mesh
 	var material = StandardMaterial3D.new()
 	material.albedo_color = Color("#ffd27d" if selected else str(style.get("color","#9dcfff")))
@@ -34,7 +35,8 @@ static func marker(parent: Node3D, point: Dictionary) -> Node3D:
 	if selected or not bool(style.get("lit",false)):
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	else:
-		material.roughness = 0.7
+		material.roughness = 0.42
+		material.metallic = 0.12
 	node.material_override = material
 	parent.add_child(node)
 	node.position = Vector3(float(p[0]),float(p[2]),-float(p[1]))
@@ -52,24 +54,22 @@ static func terrain(parent: Node3D, data: Dictionary) -> MeshInstance3D:
 		var v := Vector3(float(p[0]),float(p[2]),-float(p[1]))
 		var shade := clampf((v.y+4.0)/8.0,0.0,1.0)
 		tool.set_color(Color.WHITE if real_texture else Color("#395a46").lerp(Color("#e2cfad"),shade))
-		var uv: Array = data["uv"][int(k)]
-		tool.set_uv(Vector2(float(uv[0]),float(uv[1])))
+		if real_texture and data.has("uv"):
+			var uv: Array = data["uv"][int(k)]
+			tool.set_uv(Vector2(float(uv[0]),float(uv[1])))
+		else:
+			tool.set_uv(Vector2(v.x,v.z)*0.35)
 		tool.add_vertex(v)
 	tool.generate_normals()
+	tool.generate_tangents()
 	var node = MeshInstance3D.new()
 	node.mesh = tool.commit()
-	var mat = StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.94
-	if not real_texture:
-		image = Image.create(64,64,false,Image.FORMAT_RGB8)
-		for y in range(64):
-			for x in range(64):
-				var value := 0.86+0.14*absf(sin(float(x*73+y*113))*cos(float(x*19-y*37)))
-				image.set_pixel(x,y,Color(value,value,value))
-		mat.uv1_scale = Vector3(8,8,1)
-	mat.albedo_texture = ImageTexture.create_from_image(image)
+	var mat := terrain_material()
+	if real_texture:
+		mat.albedo_texture = ImageTexture.create_from_image(image)
+		mat.normal_enabled = false
+		mat.roughness_texture = null
+		mat.uv1_scale = Vector3.ONE
 	node.material_override = mat
 	node.set_meta("ortho_texture",real_texture)
 	parent.add_child(node)
@@ -119,3 +119,34 @@ static func stellar_batch(parent: Node3D, points: Array) -> MultiMeshInstance3D:
 	node.material_override = mat
 	parent.add_child(node)
 	return node
+
+
+# Generated PNGs are shared with WebGL. Missing optional maps do not invent data.
+static func detail_map(filename: String) -> Texture2D:
+	var path := "res://media/"+filename
+	if ResourceLoader.exists(path):
+		var tex = load(path)
+		if tex is Texture2D: return tex
+	var image := Image.new()
+	if image.load(ProjectSettings.globalize_path(path)) == OK:
+		image.generate_mipmaps()
+		return ImageTexture.create_from_image(image)
+	return null
+
+static func terrain_material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.9
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_MIPMAP_ANISOTROPIC
+	mat.albedo_texture = detail_map("terrain-albedo.png")
+	var normal := detail_map("terrain-normal.png")
+	if normal != null:
+		mat.normal_enabled = true
+		mat.normal_texture = normal
+		mat.normal_scale = 0.7
+	var rough := detail_map("terrain-roughness.png")
+	if rough != null:
+		mat.roughness_texture = rough
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	return mat

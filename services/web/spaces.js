@@ -18,6 +18,7 @@ export function initSpaces(api,route){
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
  const resetCamera=()=>{$('spaceOrbit').value=42;$('spacePitch').value=34;$('spaceZoom').value=100;draw()};
  $('spaceCameraReset').onclick=resetCamera;
+ $('spaceQuality').onchange=()=>renderer?.setQuality($('spaceQuality').value);
  canvas.addEventListener('keydown',e=>{const keys={ArrowLeft:['spaceOrbit',-12],ArrowRight:['spaceOrbit',12],ArrowUp:['spacePitch',8],ArrowDown:['spacePitch',-8],'+':['spaceZoom',10],'=':['spaceZoom',10],'-':['spaceZoom',-10]};if(e.key==='Home'){e.preventDefault();resetCamera();return}const a=keys[e.key];if(a){e.preventDefault();const el=$(a[0]);el.value=a[0]==='spaceOrbit'?(Number(el.value)+a[1]+360)%360:Math.min(Number(el.max),Math.max(Number(el.min),Number(el.value)+a[1]));draw()}});
  canvas.addEventListener('wheel',e=>{e.preventDefault();$('spaceZoom').value=Math.max(40,Math.min(250,Number($('spaceZoom').value)-e.deltaY*.12));draw()},{passive:false});
  function controls(){const cat=isAtlas();$('spaceConstraint').hidden=cat;$('spaceRecordWrap').hidden=!cat;for(const id of ['spaceDomain','spaceField','spaceValue','spaceKind','spaceSigma','spaceObserve','spaceUndo','spaceReset','spaceOpenRecord','spaceRecord','spaceCandidates'])$(id).disabled=busy;

@@ -6,9 +6,11 @@ func _initialize():
 
 func capture():
 	var args = OS.get_cmdline_user_args()
-	if args.size() != 2:
+	if args.size() not in [2,4]:
 		quit(1)
 		return
+	var width := int(args[2]) if args.size() == 4 else 640
+	var height := int(args[3]) if args.size() == 4 else 360
 	var data = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 	if not data is Dictionary or data.get("schema") != "possibly.atlas-cinema.v1":
 		quit(2)
@@ -56,7 +58,7 @@ func capture():
 	var label = Label.new()
 	label.position = Vector2(12,12)
 	label.text = str(data["title"]).left(75) + " | " + str(data["origin"]).to_upper() + "\n"+str(data.get("display","Normalized catalogue view"))+" / artistic score"
-	label.add_theme_font_size_override("font_size",16)
+	label.add_theme_font_size_override("font_size",int(16*height/360.0))
 	root.add_child(label)
 	var frames = []
 	for i in range(96):
@@ -68,7 +70,7 @@ func capture():
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var image = root.get_texture().get_image()
-		if image == null or image.get_width()!=640 or image.get_height()!=360 or image.save_png(args[1]+"/frame_%03d.png"%i)!=OK:
+		if image == null or image.get_width()!=width or image.get_height()!=height or image.save_png(args[1]+"/frame_%03d.png"%i)!=OK:
 			quit(3)
 			return
 		var pixels = []

@@ -23,7 +23,9 @@ def snapshot(directory,key,candidate):
     return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"presentation_profile":a["presentation_profile"],"surface":a.get("surface"),"points":a["points"],"stellar_reconstruction":a.get("stellar_reconstruction"),"exploration":a.get("exploration"),"lines":a.get("lines",[]),"display_axes":a.get("display_axes",[]),"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":a["interpretation"]}
 def score(path,profile="stellar"):
     Path(path).write_bytes(ambience(profile))
-def render(scene,out,godot,godrender):
+def render(scene,out,godot,godrender,*,resolution=(640,360)):
+    width,height=resolution
+    check((width,height) in ((640,360),(1920,1080)),"unsupported cinema resolution")
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=True)
     frames=out/"frames";frames.mkdir()
     godrender=Path(godrender).resolve()
@@ -38,7 +40,9 @@ def render(scene,out,godot,godrender):
     presentation=ROOT/"navigator/atlas_presentation.gd"
     if not presentation.is_file(): presentation=ROOT/"research/cinematic/atlas_presentation.gd"
     shutil.copyfile(presentation,capture/"atlas_presentation.gd")
-    run([godot,"--path",capture,"--rendering-method","gl_compatibility","--audio-driver","Dummy","--resolution","640x360","--script","res://atlas_capture.gd","--",out/"scene.json",frames])
+    media=ROOT/"navigator/media"
+    if media.is_dir():shutil.copytree(media,capture/"media")
+    run([godot,"--path",capture,"--rendering-method","gl_compatibility","--audio-driver","Dummy","--resolution",f"{width}x{height}","--script","res://atlas_capture.gd","--",out/"scene.json",frames,str(width),str(height)])
     cam=json.loads((frames/"camera.json").read_text())
     check(cam["fps"]==24 and cam["transform"]=="[x,z,-y]" and cam["size"]==38 and len(cam["frames"])==96,"camera contract")
     points=np.array([p["xyz"] for p in scene["points"]],dtype=float)[:,[0,2,1]]*[1,1,-1]
@@ -50,15 +54,15 @@ def render(scene,out,godot,godrender):
         check(f["index"]==i and np.linalg.norm(pos-f["camera"])<1e-3 and np.linalg.norm(target-f["target"])<1e-3,"camera pose")
         forward=target-pos;forward/=np.linalg.norm(forward)
         right=np.cross(forward,[0,1,0]);right/=np.linalg.norm(right);up=np.cross(right,forward)
-        xy=np.column_stack((320+(points-pos)@right*360/38,180-(points-pos)@up*360/38))
+        xy=np.column_stack((width/2+(points-pos)@right*height/38,height/2-(points-pos)@up*height/38))
         err=float(np.max(np.abs(xy-np.asarray(f["pixels"]))))
         check(err<.5,"camera projection");maxerr=max(maxerr,err)
         with Image.open(frames/f"frame_{i:03}.png") as image:
-            check(image.size==(640,360),"frame dimensions")
+            check(image.size==(width,height),"frame dimensions")
     check(len({digest(p) for p in frames.glob("frame_*.png")})>1,"static source")
     run(["ffmpeg","-v","error","-y","-framerate","24","-i",frames/"frame_%03d.png","-c:v","ffv1","-pix_fmt","bgr0",out/"source.mkv"])
     score(out/"ambience.wav",scene["presentation_profile"])
-    manifest={"schema":"godrender.production.v1","fps":24,"width":640,"height":360,"human_visual_approval":False,"audio":{"path":"ambience.wav","sha256":digest(out/"ambience.wav")},"shots":[{"id":"atlas","seconds":4,"mode":"video_fx","video":{"path":"source.mkv","sha256":digest(out/"source.mkv")},"fx_ids":[]}]}
+    manifest={"schema":"godrender.production.v1","fps":24,"width":width,"height":height,"human_visual_approval":False,"audio":{"path":"ambience.wav","sha256":digest(out/"ambience.wav")},"shots":[{"id":"atlas","seconds":4,"mode":"video_fx","video":{"path":"source.mkv","sha256":digest(out/"source.mkv")},"fx_ids":[]}]}
     write(out/"manifest.json",manifest)
     cmd=[sys.executable,godrender/"render/godrender_runtime.py"]
     common=["--manifest",out/"manifest.json","--input-root",out]
@@ -71,19 +75,29 @@ def render(scene,out,godot,godrender):
     probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(movie)],timeout=30))
     video=next(s for s in probe["streams"] if s["codec_type"]=="video")
     audio=next(s for s in probe["streams"] if s["codec_type"]=="audio")
-    check((video["width"],video["height"],video["avg_frame_rate"],int(video["nb_read_frames"]))==(640,360,"24/1",96) and audio["codec_name"]=="aac" and abs(float(probe["format"]["duration"])-4)<.15,"media QC")
+    check((video["width"],video["height"],video["avg_frame_rate"],int(video["nb_read_frames"]))==(width,height,"24/1",96) and audio["codec_name"]=="aac" and abs(float(probe["format"]["duration"])-4)<.15,"media QC")
     pcm=subprocess.check_output(["ffmpeg","-v","error","-i",str(movie),"-map","0:a:0","-f","s16le","-ac","1","-ar","48000","-"],timeout=30)
     samples=np.frombuffer(pcm,dtype="<i2").astype(float)
     check(len(samples)>=48000*3.8 and 100<np.sqrt(np.mean(samples*samples))<16000,"silent, clipped or incomplete audio")
     # Independently decode the output and verify that the selected gold object remains visible at its projected location.
-    raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(movie),"-map","0:v:0","-f","rawvideo","-pix_fmt","rgb24","-"],timeout=60)
-    decoded=np.frombuffer(raw,dtype=np.uint8).reshape(-1,360,640,3)
-    check(len(decoded)==96,"decoded frames")
+    # Streaming decode avoids retaining ~600 MB for 1080p output.
     selected=next(i for i,p in enumerate(scene["points"]) if p["selected"])
-    for i,frame in enumerate(decoded):
-        x,y=map(round,cam["frames"][i]["pixels"][selected])
-        patch=frame[max(0,y-10):y+11,max(0,x-10):x+11]
-        check(patch.size>0 and np.count_nonzero((patch[:,:,0]>155)&(patch[:,:,1]>120)&(patch[:,:,2]<130))>3,"selected marker not visible")
-    result={"status":"PASS_ATLAS_CINEMA","key":scene["key"],"record_id":scene["record_id"],"layer_sha256":scene["layer_sha256"],"source_sha256":scene["source"]["content_sha256"],"scene_sha256":digest(out/"scene.json"),"camera_sha256":digest(frames/"camera.json"),"movie_sha256":digest(movie),"frames":96,"fps":24,"presentation_profile":scene["presentation_profile"],"audio":"original artistic ambience, not observational sound","max_projection_error_px":maxerr,"godrender_revision":PIN,"human_visual_approval":False}
+    proc=subprocess.Popen(["ffmpeg","-v","error","-i",str(movie),"-map","0:v:0","-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
+    count=0
+    try:
+        for i in range(96):
+            raw=proc.stdout.read(width*height*3)
+            check(len(raw)==width*height*3,"short decoded frame")
+            frame=np.frombuffer(raw,dtype=np.uint8).reshape(height,width,3)
+            x,y=map(round,cam["frames"][i]["pixels"][selected])
+            r=max(10,height//36)
+            patch=frame[max(0,y-r):y+r+1,max(0,x-r):x+r+1]
+            check(patch.size>0 and np.count_nonzero((patch[:,:,0]>155)&(patch[:,:,1]>120)&(patch[:,:,2]<130))>3,"selected marker not visible")
+            count+=1
+        check(not proc.stdout.read(1) and proc.wait(timeout=30)==0 and count==96,"decoded frame count")
+    finally:
+        proc.stdout.close()
+        if proc.poll() is None:proc.kill();proc.wait()
+    result={"status":"PASS_ATLAS_CINEMA","key":scene["key"],"record_id":scene["record_id"],"layer_sha256":scene["layer_sha256"],"source_sha256":scene["source"]["content_sha256"],"scene_sha256":digest(out/"scene.json"),"camera_sha256":digest(frames/"camera.json"),"movie_sha256":digest(movie),"frames":96,"fps":24,"width":width,"height":height,"presentation_profile":scene["presentation_profile"],"audio":"original artistic ambience, not observational sound","max_projection_error_px":maxerr,"godrender_revision":PIN,"human_visual_approval":False}
     write(out/"verification.json",result)
     return result

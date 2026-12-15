@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run assets && vite build",
     "preview": "vite preview",
-    "build:godot": "bash build-godot.sh",
-    "build:full": "npm run build:godot && npm run build"
+    "build:godot": "npm run assets && bash build-godot.sh",
+    "build:full": "npm run assets && bash build-godot.sh && vite build",
+    "assets": "node ../../tools/generate_render_assets.mjs"
   },
   "devDependencies": {
     "vite": "^7.0.0"

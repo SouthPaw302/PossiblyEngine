@@ -10,6 +10,10 @@ try{
  assert.equal(await page.locator('#spaces').isVisible(),true);
  const a=await page.evaluate(()=>window.possiblyBrowserSpace);
  assert(a.counts.triangles===1922&&a.counts.points===3);
+ await page.waitForFunction(()=>document.getElementById('spaceCanvas').dataset.textureMaps==='3');
+ await page.locator('#spaceQuality').selectOption('balanced');assert.equal(await page.locator('#spaceCanvas').getAttribute('data-render-profile'),'balanced');
+ await page.locator('#spaceQuality').selectOption('high');
+ assert.equal((await page.evaluate(()=>window.possiblyBrowserSpace)).state_id,a.state_id);
  assert.equal(await page.locator('iframe[src]').count(),0);
  assert.equal(await page.locator('#spaceCount').textContent(),'64');
  assert(await page.getByRole('button',{name:'Objects',exact:true}).isVisible());
@@ -25,7 +29,7 @@ try{
  await page.locator('#spaceGodot').click();
  await page.locator('#spaceHandoff').getByText('Verified same possibility state',{exact:false}).waitFor({timeout:120000});
  const g=await page.frameLocator('#godotFrame').locator('canvas').count();assert(g>0);
- await page.goBack();
+ await page.evaluate(()=>history.back());
  await page.waitForFunction(()=>!document.getElementById('spaces').hidden);
  await page.waitForFunction(id=>window.possiblyBrowserSpace?.state_id===id,state.state_id);
  await page.getByRole('button',{name:'Objects',exact:true}).click();
@@ -34,7 +38,7 @@ try{
  await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===12);
  await page.locator('#spaceGodot').click();
  await page.locator('#spaceHandoff').getByText('Verified same possibility state',{exact:false}).waitFor({timeout:120000});
- await page.goBack();await page.waitForFunction(()=>!document.getElementById('spaces').hidden&&window.possiblyBrowserSpace?.admitted===12);
+ await page.evaluate(()=>history.back());await page.waitForFunction(()=>!document.getElementById('spaces').hidden&&window.possiblyBrowserSpace?.admitted===12);
  await page.screenshot({path:'browser-possibility-space.png'});
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'mobile horizontal overflow');

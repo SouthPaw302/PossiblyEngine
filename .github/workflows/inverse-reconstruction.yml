@@ -2,7 +2,7 @@ name: Revised steps 19–25 inverse reconstruction
 on:
   push:
     branches: [main]
-    paths: ['possibly/inverse.py','tests/test_inverse.py','services/engine/main.py','.github/workflows/inverse-reconstruction.yml']
+    paths: ['possibly/inverse.py','possibly/solver.py','tests/test_inverse.py','services/engine/main.py','.github/workflows/inverse-reconstruction.yml']
   workflow_dispatch:
 permissions:
   contents: read

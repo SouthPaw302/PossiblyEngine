@@ -1,0 +1,68 @@
+name: Revised Step 26 shared HD render qualification
+on:
+  push:
+    branches: [main]
+    paths: ['tools/generate_render_assets.mjs','tools/render_inverse_hd.py','navigator/atlas_presentation.gd','possibly/atlas_cinema.py','.github/workflows/shared-hd-render.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 03e4d790a2cfb14b4e9848ee5f5f948f9498a4eb
+          path: godrender-upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate shared original PBR media
+        run: |
+          node tools/generate_render_assets.mjs
+          python -m pip install -r requirements.txt opencv-python-headless==4.11.0.86
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          a=Path('navigator/media');b=Path('services/web/public/media')
+          m=json.loads((a/'manifest.json').read_text())
+          assert m['resolution']==[2048,2048]
+          for x in m['maps']:
+              raw=(a/x['name']).read_bytes()
+              assert raw==(b/x['name']).read_bytes() and hashlib.sha256(raw).hexdigest()==x['sha256']
+              im=Image.open(a/x['name']);assert im.size==(2048,2048)
+              assert any(lo<hi for lo,hi in (im.getextrema() if im.mode=='RGB' else [im.getextrema()]))
+          print('PASS_SHARED_2K_TEXTURES')
+          PY
+      - name: Install native capture runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg xvfb libgl1-mesa-dri
+          curl -fL --retry 2 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64"
+      - name: Native 1080p inverse scene through GodRender
+        run: xvfb-run -a -s '-screen 0 2048x1200x24' python -m tools.render_inverse_hd --out out/hd-inverse --godot "$RUNNER_TEMP/Godot_v4.4.1-stable_linux.x86_64" --godrender godrender-upstream
+      - uses: actions/upload-artifact@v4
+        with:
+          name: possiblyengine-hd-render-media
+          path: |
+            navigator/media/
+            out/hd-inverse/film/godrender_review.mp4
+            out/hd-inverse/verification.json
+            out/hd-inverse/frames/frame_048.png
+          retention-days: 7
+          if-no-files-found: error
