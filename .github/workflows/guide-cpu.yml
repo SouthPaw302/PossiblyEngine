@@ -3,7 +3,7 @@ run-name: Guide ${{ inputs.request_id || 'CPU benchmark' }}
 on:
   push:
     branches: [game/exploration, main]
-    paths: ['.github/workflows/guide-cpu.yml','possibly/guide.py','tools/catalogue_guide_benchmark.py']
+    paths: ['.github/workflows/guide-cpu.yml','possibly/guide.py','tools/catalogue_guide_benchmark.py','tools/benchmark_inverse_guide.py','possibly/possibility_intelligence.py']
   workflow_dispatch:
     inputs:
       request_id:
@@ -79,12 +79,15 @@ jobs:
             python research/experiments/gaia_intake.py --release DR3 --archive esa
             python -m tools.import_gaia --release DR3 --archive esa --output out/gaia-catalogue
             python -m tools.catalogue_guide_benchmark
+            python -m tools.benchmark_inverse_guide
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: catalogue-guide-proof
-          path: catalogue-guide-proof.json
+          path: |
+            catalogue-guide-proof.json
+            inverse-guide-proof.json
           retention-days: 7
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,65 @@
+name: Revised Step 29 twenty-worker exact possibility search
+on:
+  push:
+    branches: [main]
+    paths: ['tools/possibility_mesh.py','.github/workflows/possibility-mesh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        index: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/NeuralMesh
+          ref: 35f0d23a4eb0d45d3e423d1c741532cbcb04c719
+          path: mesh-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: PYTHONPATH="$PWD/mesh-upstream:$PWD" python -m tools.possibility_mesh --index ${{ matrix.index }} --out out/worker.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: possibility-worker-${{ matrix.index }}
+          path: out/worker.json
+          retention-days: 7
+  reconcile:
+    needs: worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/NeuralMesh
+          ref: 35f0d23a4eb0d45d3e423d1c741532cbcb04c719
+          path: mesh-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: possibility-worker-*
+          path: receipts
+      - run: PYTHONPATH="$PWD/mesh-upstream:$PWD" python -m tools.possibility_mesh --merge receipts --out out/mesh-proof.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: possibility-mesh-proof
+          path: out/mesh-proof.json
+          retention-days: 7

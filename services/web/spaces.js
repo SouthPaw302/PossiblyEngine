@@ -4,6 +4,8 @@ export function initSpaces(api,route){
  let renderer,packet=null,scene=null,busy=false,catalogues=[],loaded=false,handoffEpoch=0,lastCount=null;
  let logs={terrain:[],stellar:[]},reference=null,referencePacket=null,referenceRenderer=null,comparisonEpoch=0;
  const refKey="possibly-saved-inverse-v1";
+ const journalKey="possibly-notebook-v1";let journal=[],advice=null,adviceEpoch=0;
+ try{const saved=JSON.parse(localStorage.getItem(journalKey)||"[]");if(Array.isArray(saved))journal=saved.slice(0,50)}catch{}
  try{const saved=JSON.parse(sessionStorage.getItem(refKey)||"null");if(saved&&typeof saved.model==="string"&&Array.isArray(saved.observations)&&saved.observations.length<=12)reference=saved}catch{}
  const refOf=q=>({observations:q.observation_log,candidate:q.selected_index,state_id:q.state_id,candidate_id:q.selected_id});
  const status=s=>$('spaceStatus').textContent=s;
@@ -12,7 +14,7 @@ export function initSpaces(api,route){
  const isAtlas=()=>domain.value.startsWith('catalogue-');
  const isInverse=()=>domain.value.startsWith('inverse-');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=String(v);o.textContent=t;return o};
- const draw=()=>{const args=['spaceOrbit','spacePitch','spaceZoom'].map(id=>Number($(id).value));renderer?.draw(...args);if(!$('spaceReferenceView').hidden)referenceRenderer?.draw(...args)};
+ let drawQueued=false;const draw=()=>{if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;const args=['spaceOrbit','spacePitch','spaceZoom'].map(id=>Number($(id).value));renderer?.draw(...args);if(!$('spaceReferenceView').hidden)referenceRenderer?.draw(...args)})};
  try{renderer=createRenderer($('spaceCanvas'));new ResizeObserver(draw).observe($('spaceCanvas'))}catch(e){$('spaceCaption').textContent=e.message}
  for(const id of ['spaceOrbit','spacePitch','spaceZoom'])$(id).oninput=draw;
  let drag=null;const canvas=$('spaceCanvas');
@@ -32,7 +34,8 @@ export function initSpaces(api,route){
  $('spaceExample').disabled=busy||cat||!packet?.selected||logs[domain.value]?.length>=12;
  for(const b of $('spaceDestinations').querySelectorAll('button')){b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.space===domain.value))}
  $('spaceCanvas').setAttribute('aria-busy',String(busy));
- $('spaceCompareTools').hidden=!isInverse();
+ $('spaceCompareTools').hidden=!isInverse();$('spaceJournal').hidden=!isInverse();$('spaceCompanion').hidden=!isInverse();
+ $('spaceJournalSave').disabled=busy||!packet?.selected_id||!packet?.solver?.complete;$('spaceAsk').disabled=busy||!packet?.selected_id||!packet?.solver?.complete;
  $('spacePin').disabled=busy||!isInverse()||!packet?.selected_id||!packet?.solver?.complete;
  $('spaceRevisit').disabled=busy||!reference||reference.model!==domain.value.slice(8);
  $('spaceClearReference').disabled=busy||!reference;
@@ -72,8 +75,56 @@ export function initSpaces(api,route){
  $('spacePin').onclick=async()=>{if(busy||!packet?.selected_id||!isInverse())return;reference={model:domain.value.slice(8),...refOf(packet)};referencePacket=packet;try{sessionStorage.setItem(refKey,JSON.stringify(reference))}catch{}busy=true;controls();try{await updateComparison(packet,domain.value)}finally{busy=false;controls()}};
  $('spaceClearReference').onclick=()=>{if(busy)return;reference=null;referencePacket=null;comparisonEpoch++;try{sessionStorage.removeItem(refKey)}catch{}window.possiblyComparison=null;hideComparison();$('spaceCompareStatus').textContent='Reference cleared.';controls()};
  $('spaceRevisit').onclick=()=>{if(!busy&&reference?.model===domain.value.slice(8)){refresh(reference.candidate,reference.observations,reference)}};
+ function storeJournal(){try{localStorage.setItem(journalKey,JSON.stringify(journal));return true}catch{return false}}
+ function journalList(){
+   $('spaceJournalList').replaceChildren(...journal.map((entry,i)=>{
+     const row=document.createElement('div');row.className='journal-row';
+     const title=document.createElement('span');title.textContent=String(entry.title||'Saved exploration')+' · '+String(entry.count??'?')+' alternatives';
+     const open=document.createElement('button');open.textContent='Revisit';open.onclick=async()=>{
+       if(busy)return;try{
+        const verified=await api('possibility/notebook/verify',{entry});domain.value='inverse-'+verified.model;
+        if(!domain.value)throw Error('Model unavailable');
+        await refresh(verified.reference.candidate,verified.reference.observations,verified.reference);
+        $('spaceJournalStatus').textContent='Saved exploration replay requested.';
+       }catch(e){$('spaceJournalStatus').textContent='Cannot verify saved exploration: '+e.message}
+     };
+     const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{journal.splice(i,1);storeJournal();journalList()};
+     row.append(title,open,remove);return row;
+   }));
+ }
+ $('spaceJournalSave').onclick=async()=>{if(busy||!packet?.selected_id||!isInverse())return;const q=packet,key=domain.value;busy=true;controls();try{
+    const entry=await api('possibility/notebook',{model:key.slice(8),reference:refOf(q),note:$('spaceJournalNote').value});
+    if(entry.reference.state_id!==q.state_id)throw Error('State mismatch');
+    journal=[entry,...journal.filter(e=>e.entry_id!==entry.entry_id)].slice(0,50);const persisted=storeJournal();journalList();$('spaceJournalStatus').textContent=persisted?'Saved in this browser. Export for a portable backup.':'Saved for this session only. Export to keep it.';
+ }catch(e){$('spaceJournalStatus').textContent=e.message}finally{busy=false;controls()}};
+ $('spaceJournalExport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'possibly.notebook-export.v1',entries:journal},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='possibly-notebook.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ $('spaceJournalImport').onchange=async()=>{if(busy)return;const file=$('spaceJournalImport').files[0];if(!file)return;busy=true;controls();try{
+    if(file.size>2_000_000)throw Error('Notebook exceeds 2 MB');
+    const data=JSON.parse(await file.text());if(data.schema!=='possibly.notebook-export.v1'||!Array.isArray(data.entries)||data.entries.length>50)throw Error('Invalid notebook format');
+    const accepted=[];for(const entry of data.entries)accepted.push(await api('possibility/notebook/verify',{entry}));
+    journal=[...new Map([...accepted,...journal].map(e=>[e.entry_id,e])).values()].slice(0,50);storeJournal();journalList();$('spaceJournalStatus').textContent=accepted.length+' entries independently verified and imported.';
+ }catch(e){$('spaceJournalStatus').textContent='Import rejected: '+e.message}finally{busy=false;controls();$('spaceJournalImport').value=''}};
+ $('spaceAsk').onclick=async()=>{if(busy||!packet?.selected_id||!isInverse())return;const q=packet,epoch=++adviceEpoch;
+   const input={model:domain.value.slice(8),reference:refOf(q),question:$('spaceQuestion').value.trim()||'What should I measure next?',provider:$('spaceProvider').value};
+   advice=null;$('spaceApplySuggestion').hidden=true;$('spaceAnswer').textContent='Checking the current evidence…';
+   try{
+     let r=await api('possibility/advice',input);
+     if(epoch!==adviceEpoch||packet?.state_id!==q.state_id||packet?.selected_id!==q.selected_id)return;
+     $('spaceAnswer').textContent=r.answer+' '+(r.provider_status||'');advice=r.recommendation;
+     $('spaceApplySuggestion').hidden=advice?.action!=='measure';
+     if(r.mode==='mesh-pending'){
+       for(let i=0;i<90;i++){await new Promise(resolve=>setTimeout(resolve,2000));if(epoch!==adviceEpoch)return;
+         const m=await api('possibility/advice/mesh/'+encodeURIComponent(r.request_id),input);
+         if(epoch!==adviceEpoch)return;
+         if(m.mode==='mesh-verified-proposal'){$('spaceAnswer').textContent=r.answer+' NeuralMesh proposal verified. '+(m.distributed_verified?'Multiworker execution reported.':'Distributed execution not established.');break}
+       }
+     }
+   }catch(e){if(epoch===adviceEpoch)$('spaceAnswer').textContent='Guide unavailable: '+e.message}
+ };
+ $('spaceApplySuggestion').onclick=()=>{if(advice?.action==='measure'&&packet?.fields.some(f=>f.name===advice.field)){$('spaceField').value=advice.field;$('spaceValue').focus();$('spaceAnswer').textContent='Suggested reading selected. Enter your own value; nothing has been applied.'}};
+ journalList();
  async function refresh(candidate=0,observations=null,expected=null){
-  if(busy)return;busy=true;controls();const key=domain.value,cat=isAtlas();status('Computing verified state…');
+  if(busy)return;adviceEpoch++;advice=null;$('spaceApplySuggestion').hidden=true;$('spaceAnswer').textContent='';busy=true;controls();const key=domain.value,cat=isAtlas();status('Computing verified state…');
   try{
    const q=cat?await api('game/atlas',{key:key.slice(10),candidate}):isInverse()?await api('possibility/reconstruct',{model:key.slice(8),observations:observations??logs[key]??[],candidate}):await api('navigate',{domain:key,observations:observations??logs[key],candidate,limit:null,render_extent:32});
    if(expected&&(q.state_id!==expected.state_id||q.selected_id!==expected.candidate_id))throw Error("Saved reference no longer matches the solver.");

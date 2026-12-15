@@ -230,8 +230,8 @@ func _controls() -> void:
 	discovery_row.visible = atlas_active
 	discovery_answer.visible = not discovery_state.is_empty()
 	orbit_preview_button.visible = mode == "atlas:exoplanets"
-	guide.disabled = busy or not (mission_active or atlas_active)
-	provider_picker.disabled = busy or not (mission_active or atlas_active)
+	guide.disabled = busy or not (mission_active or atlas_active or inverse_active)
+	provider_picker.disabled = busy or not (mission_active or atlas_active or inverse_active)
 	if atlas_active and atlas_state.get("source",{}).get("license") != "CC0-1.0":
 		provider_picker.select(0)
 		provider_picker.disabled = true
@@ -425,6 +425,9 @@ func _lab_result(prefix: String) -> void:
 	_controls()
 
 func _ask_guide() -> void:
+	if mode.begins_with("inverse:") and not inverse_state.is_empty():
+		await _inverse_guide()
+		return
 	var question = ask.text.strip_edges()
 	var atlas_active := mode.begins_with("atlas:") and not atlas_state.is_empty()
 	if busy or question.is_empty() or (not atlas_active and (mode != "mission" or mission_state.is_empty())): return
@@ -684,3 +687,18 @@ func _inverse_pin() -> void:
 func _inverse_revisit() -> void:
 	if busy or inverse_reference.is_empty() or inverse_reference.get("domain")!=mode: return
 	await _inverse_select(int(inverse_reference["candidate"]),inverse_reference)
+
+
+func _inverse_guide() -> void:
+	if busy or host.web_busy or inverse_state.get("selected_id")==null: return
+	var question := ask.text.strip_edges()
+	if question.is_empty(): question = "What should I measure next?"
+	busy = true
+	_controls()
+	var ref := {"observations":inverse_state["observation_log"],"candidate":inverse_state["selected_index"],"state_id":inverse_state["state_id"],"candidate_id":inverse_state["selected_id"]}
+	var q: Dictionary = await host._web_api("possibility/advice",{"model":mode.trim_prefix("inverse:"),"reference":ref,"question":question,"provider":"guide"})
+	notebook.show()
+	notebook.text = str(q.get("answer",q.get("error","Guide unavailable")))
+	info.text = str(q.get("answer","Guide unavailable"))
+	busy = false
+	_controls()

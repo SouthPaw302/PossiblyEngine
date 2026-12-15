@@ -114,6 +114,49 @@ def compare_alternatives(req:ComparisonRequest):
     from possibly.inverse import compare
     return compare(req.model,req.reference.model_dump(),req.current.model_dump())
 
+class NotebookRequest(Strict):
+    model: Literal["stellar","planet","earth","life","molecule","artifact","math"]
+    reference: AlternativeRef
+    note: str=Field(default="",max_length=2000)
+
+class NotebookVerify(Strict):
+    entry: dict
+
+class PossibilityAdvice(Strict):
+    model: Literal["stellar","planet","earth","life","molecule","artifact","math"]
+    reference: AlternativeRef
+    question: str=Field(min_length=1,max_length=1500)
+    provider: Literal["guide","nemotron","mesh"]="guide"
+
+@app.post("/api/possibility/notebook")
+def create_notebook(req:NotebookRequest):
+    from possibly.possibility_intelligence import notebook
+    return notebook(req.model,req.reference.model_dump(),req.note)
+
+@app.post("/api/possibility/notebook/verify")
+def verify_notebook(req:NotebookVerify):
+    from possibly.possibility_intelligence import verify_entry
+    try:return verify_entry(req.entry)
+    except (KeyError,TypeError,ValueError) as exc:raise HTTPException(422,"Notebook verification failed") from exc
+
+@app.post("/api/possibility/advice")
+def possibility_advice(req:PossibilityAdvice):
+    from possibly.possibility_intelligence import advise
+    return advise(req.model,req.reference.model_dump(),req.question,req.provider)
+
+@app.post("/api/possibility/advice/mesh/{request_id}")
+def possibility_mesh_result(request_id:str,req:PossibilityAdvice):
+    from possibly.possibility_intelligence import mesh_result
+    try:return mesh_result(req.model,req.reference.model_dump(),request_id)
+    except (OSError,ValueError,TypeError,KeyError) as exc:raise HTTPException(503,"Mesh result unavailable or failed independent verification") from exc
+
+@app.get("/api/possibility/runtime")
+def possibility_runtime():
+    from possibly.mesh_bridge import configured
+    from urllib.parse import urlsplit
+    endpoint=os.environ.get("POSSIBLY_GUIDE_URL","")
+    return {"notebook":"browser-local verified replay","scientific_store":bool(os.environ.get("POSSIBLY_SCIENTIFIC_DB")),"catalogue_layers":len(catalogue_list()),"nemotron_configured":urlsplit(endpoint).hostname in ("127.0.0.1","::1","localhost"),"mesh_configured":configured(),"rights":"synthetic public; empirical catalogue data only when explicitly provisioned"}
+
 @app.post("/api/navigate")
 def navigate(req:Navigation):
     with tempfile.TemporaryDirectory(prefix="possibly-") as td:

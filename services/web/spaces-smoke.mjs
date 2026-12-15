@@ -44,7 +44,9 @@ try{
  await page.locator('#spaceClearReference').click();
  await page.locator('#spaceGodot').click();
  await page.locator('#spaceHandoff').getByText('Verified same possibility state',{exact:false}).waitFor({timeout:120000});
- await page.evaluate(()=>history.back());await page.waitForFunction(()=>!document.getElementById('spaces').hidden&&window.possiblyBrowserSpace?.admitted===12);
+ await page.getByRole('button',{name:'Explore spaces',exact:true}).click();await page.waitForFunction(()=>!document.getElementById('spaces').hidden&&window.possiblyBrowserSpace?.admitted===12);
+ await page.locator('#spaceJournal summary').click();await page.locator('#spaceJournalNote').fill('Verified synthetic experiment');await page.locator('#spaceJournalSave').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('possibly-notebook-v1')||'[]').length===1);
+ await page.locator('#spaceCompanion summary').click();await page.locator('#spaceAsk').click();await page.locator('#spaceAnswer').getByText('12 alternatives remain',{exact:false}).waitFor();
  await page.screenshot({path:'browser-possibility-space.png'});
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'mobile horizontal overflow');
