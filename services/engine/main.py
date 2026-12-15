@@ -98,6 +98,22 @@ def inverse_reconstruction(req:InverseRequest):
     from possibly.inverse import reconstruct
     return reconstruct(req.model,[o.model_dump() for o in req.observations],req.candidate,req.limit)
 
+class AlternativeRef(Strict):
+    observations: list[Observation]=Field(default_factory=list,max_length=12)
+    candidate: int=Field(ge=0,le=4095)
+    state_id: str=Field(pattern=r"^sha256:[0-9a-f]{64}$")
+    candidate_id: str=Field(pattern=r"^sha256:[0-9a-f]{64}$")
+
+class ComparisonRequest(Strict):
+    model: Literal["stellar","planet","earth","life","molecule","artifact","math"]
+    reference: AlternativeRef
+    current: AlternativeRef
+
+@app.post("/api/possibility/compare")
+def compare_alternatives(req:ComparisonRequest):
+    from possibly.inverse import compare
+    return compare(req.model,req.reference.model_dump(),req.current.model_dump())
+
 @app.post("/api/navigate")
 def navigate(req:Navigation):
     with tempfile.TemporaryDirectory(prefix="possibly-") as td:

@@ -34,8 +34,14 @@ try{
  await page.waitForFunction(id=>window.possiblyBrowserSpace?.state_id===id,state.state_id);
  await page.getByRole('button',{name:'Objects',exact:true}).click();
  await page.waitForFunction(()=>window.possiblyBrowserSpace?.domain==='inverse-artifact'&&window.possiblyBrowserSpace?.admitted===36);
+ await page.locator('#spacePin').click();await page.waitForFunction(()=>window.possiblyComparison?.same_candidate===true);
+ await page.locator('#spaceNext').click();await page.waitForFunction(()=>window.possiblyComparison?.same_candidate===false);
+ assert.equal(await page.locator('#spaceReferenceView').isVisible(),true);
+ await page.locator('#spaceRevisit').click();await page.waitForFunction(()=>window.possiblyComparison?.same_candidate===true);
  await page.locator('#spaceField').selectOption('front_width');await page.locator('#spaceValue').fill('2');await page.locator('#spaceObserve').click();
  await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===12);
+ await page.waitForFunction(()=>window.possiblyComparison?.reference_still_admitted===false);
+ await page.locator('#spaceClearReference').click();
  await page.locator('#spaceGodot').click();
  await page.locator('#spaceHandoff').getByText('Verified same possibility state',{exact:false}).waitFor({timeout:120000});
  await page.evaluate(()=>history.back());await page.waitForFunction(()=>!document.getElementById('spaces').hidden&&window.possiblyBrowserSpace?.admitted===12);

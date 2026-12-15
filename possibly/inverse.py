@@ -126,7 +126,27 @@ def reconstruct(model,observations=(),candidate=0,limit=None):
             candidates=result.get("candidates",[])
             check(not candidates or type(candidate) is int and 0<=candidate<len(candidates),"candidate outside admitted set")
             selected=candidates[candidate] if candidates else None
+            candidate_ids=[identity({"model":model,"generator":result.get("config_sha256"),"row":row}) for row in candidates]
             # Do not label a Gaussian-conditioned finite sample a unique physical truth.
             weights=(result.get("posterior") or {}).get("weights")
             receipt=save_receipt(Path(td)/"receipts",result)
-            return dict(schema="possibly.inverse.v1",domain="inverse-"+model,title=title,description=description,origin="synthetic",state_id=state,receipt_id=receipt,solver=result,fields=[dict(name=n,unit=units[n],label=n.replace("_"," ")) for n in fields],selected_index=candidate if selected else None,selected=selected,evidence=evidence,observation_log=log,geometry=geometry(model,selected,candidates),measurement_plan=plan(candidates,weights,fields),limitations="Finite declared model only. User observations are hypotheses. Gaussian weights conditional on uniform finite prior; missing alternatives outside the grid are not ruled out. Measurement planning assumes a perfect noiseless next reading.")
+            return dict(schema="possibly.inverse.v1",domain="inverse-"+model,title=title,description=description,origin="synthetic",state_id=state,receipt_id=receipt,solver=result,fields=[dict(name=n,unit=units[n],label=n.replace("_"," ")) for n in fields],selected_index=candidate if selected else None,selected=selected,candidate_ids=candidate_ids,selected_id=candidate_ids[candidate] if selected else None,evidence=evidence,observation_log=log,geometry=geometry(model,selected,candidates),measurement_plan=plan(candidates,weights,fields),limitations="Finite declared model only. User observations are hypotheses. Gaussian weights conditional on uniform finite prior; missing alternatives outside the grid are not ruled out. Measurement planning assumes a perfect noiseless next reading.")
+
+
+def compare(model,reference,current):
+    """Replay two independent immutable constraint histories, never merge evidence."""
+    def replay(ref):
+        q=reconstruct(model,ref["observations"],ref["candidate"])
+        check(q["solver"]["complete"] and q["selected"] is not None,"comparison requires a complete admitted candidate")
+        check(q["state_id"]==ref["state_id"] and q["selected_id"]==ref["candidate_id"],"saved alternative no longer matches its replay")
+        return q
+    a,b=replay(reference),replay(current)
+    units=MODELS[model][1]
+    weights=lambda q: (q["solver"].get("posterior") or {}).get("weights")
+    changes=[dict(field=k,unit=u,reference=a["selected"][k],current=b["selected"][k],delta=fmt(Decimal(b["selected"][k])-Decimal(a["selected"][k]))) for k,u in units.items() if a["selected"][k]!=b["selected"][k]]
+    result=dict(schema="possibly.comparison.v1",model=model,same_evidence=a["state_id"]==b["state_id"],same_candidate=a["selected_id"]==b["selected_id"],reference_still_admitted=a["selected_id"] in b["candidate_ids"],current_admitted_in_reference=b["selected_id"] in a["candidate_ids"],changes=changes,
+        reference=dict(state_id=a["state_id"],candidate_id=a["selected_id"],receipt_id=a["receipt_id"],count=a["solver"]["admitted_count"],selected=a["selected"],weight=weights(a)[a["selected_index"]] if weights(a) else None),
+        current=dict(state_id=b["state_id"],candidate_id=b["selected_id"],receipt_id=b["receipt_id"],count=b["solver"]["admitted_count"],selected=b["selected"],weight=weights(b)[b["selected_index"]] if weights(b) else None),
+        limitations="Synthetic bounded model only. Different observation histories are independent conditional spaces, not directly comparable posterior probabilities.")
+    result["comparison_id"]=identity(result)
+    return result

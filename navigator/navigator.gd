@@ -1138,5 +1138,5 @@ func _web_inverse(model: String, observations: Array, candidate: int, request_id
 	caption_line.text = str(result["title"]) + " · " + str(result["solver"]["admitted_count"]) + " admitted · synthetic bounded model"
 	_camera()
 	JavaScriptBridge.get_interface("window").possiblyInversePacket = JSON.stringify(result)
-	JavaScriptBridge.get_interface("window").possiblyInverseState = JSON.stringify({"game_request_id":request_id,"state_id":result["state_id"],"candidate":result["selected_index"],"admitted":result["solver"]["admitted_count"],"geometry_nodes":objects.get_child_count()})
+	JavaScriptBridge.get_interface("window").possiblyInverseState = JSON.stringify({"game_request_id":request_id,"state_id":result["state_id"],"candidate_id":result.get("selected_id"),"candidate":result["selected_index"],"admitted":result["solver"]["admitted_count"],"geometry_nodes":objects.get_child_count()})
 	_web_lock(false)

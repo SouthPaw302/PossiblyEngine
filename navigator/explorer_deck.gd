@@ -52,6 +52,9 @@ var advanced_button: Button
 var inverse_state: Dictionary = {}
 var inverse_prev: Button
 var inverse_next: Button
+var inverse_pin: Button
+var inverse_revisit: Button
+var inverse_reference: Dictionary = {}
 
 func setup(h: Control) -> void:
 	host = h
@@ -116,7 +119,11 @@ func setup(h: Control) -> void:
 	nearest_button.pressed.connect(_nearest_star)
 	inverse_prev = host.button("Previous alternative")
 	inverse_next = host.button("Next alternative")
-	for b in [inverse_prev,inverse_next]: tools.add_child(b)
+	inverse_pin = host.button("Save reference")
+	inverse_revisit = host.button("Revisit reference")
+	for b in [inverse_prev,inverse_next,inverse_pin,inverse_revisit]: tools.add_child(b)
+	inverse_pin.pressed.connect(_inverse_pin)
+	inverse_revisit.pressed.connect(_inverse_revisit)
 	inverse_prev.pressed.connect(func(): _inverse_select(int(inverse_state.get("selected_index",0))-1))
 	inverse_next.pressed.connect(func(): _inverse_select(int(inverse_state.get("selected_index",0))+1))
 	var inspect = host.button("Scientific notebook")
@@ -211,6 +218,10 @@ func _controls() -> void:
 	nearest_button.visible = mode.begins_with("atlas:gaia")
 	inverse_prev.visible = inverse_active
 	inverse_next.visible = inverse_active
+	inverse_pin.visible = inverse_active
+	inverse_revisit.visible = inverse_active
+	inverse_pin.disabled = busy or not inverse_active or inverse_state.get("selected_id")==null
+	inverse_revisit.disabled = busy or inverse_reference.is_empty() or inverse_reference.get("domain","")!=mode
 	inverse_prev.disabled = busy or int(inverse_state.get("selected_index",0)) <= 0
 	inverse_next.disabled = busy or int(inverse_state.get("selected_index",0))+1 >= int(inverse_state.get("solver",{}).get("admitted_count",0))
 	advanced_row.visible = advanced_open
@@ -639,17 +650,37 @@ func _planet_scenario() -> void:
 	host.preview_planet_orbit(scenario)
 	info.text = "Hypothetical circular orbit · reported semi-major axis %s AU · display scaled; phase and inclination unknown." % scenario["radius_au"]
 
-func _inverse_select(index: int) -> void:
+func _inverse_select(index: int, expected: Dictionary = {}) -> void:
 	if busy or host.web_busy or not mode.begins_with("inverse:") or index < 0: return
 	busy = true
 	_controls()
 	JavaScriptBridge.get_interface("window").possiblyInversePacket = ""
-	await host._web_inverse(mode.trim_prefix("inverse:"),[],index)
+	var observations: Array = expected.get("observations",inverse_state.get("observation_log",[]))
+	await host._web_inverse(mode.trim_prefix("inverse:"),observations,index)
 	var q: Variant = JSON.parse_string(str(JavaScriptBridge.get_interface("window").possiblyInversePacket))
-	if q is Dictionary:
+	if q is Dictionary and (expected.is_empty() or (q.get("state_id")==expected.get("state_id") and q.get("selected_id")==expected.get("candidate_id"))):
 		inverse_state = q
 		info.text = str(q["title"])+" · Alternative "+str(index+1)+" of "+str(q["solver"]["admitted_count"])+" · Edit readings in the web explorer."
 		notebook.text = JSON.stringify({"selected":q["selected"],"measurement_plan":q["measurement_plan"],"limitations":q["limitations"]},"  ")
+		if not inverse_reference.is_empty() and inverse_reference.get("domain")==mode:
+			var reference := inverse_reference.duplicate(true)
+			reference.erase("domain")
+			var current := {"observations":q["observation_log"],"candidate":q["selected_index"],"state_id":q["state_id"],"candidate_id":q["selected_id"]}
+			var comparison: Dictionary = await host._web_api("possibility/compare",{"model":mode.trim_prefix("inverse:"),"reference":reference,"current":current})
+			if comparison.get("schema")=="possibly.comparison.v1":
+				info.text += " · "+str(comparison["changes"].size())+" differences from saved reference"
+				notebook.text += "\n\nREFERENCE COMPARISON\n"+JSON.stringify(comparison,"  ")
 	else: info.text = "This alternative could not be displayed."
 	busy = false
 	_controls()
+
+
+func _inverse_pin() -> void:
+	if busy or inverse_state.get("selected_id")==null: return
+	inverse_reference = {"domain":mode,"observations":inverse_state["observation_log"],"candidate":inverse_state["selected_index"],"state_id":inverse_state["state_id"],"candidate_id":inverse_state["selected_id"]}
+	info.text = "Reference saved. Explore another alternative, then revisit this one."
+	_controls()
+
+func _inverse_revisit() -> void:
+	if busy or inverse_reference.is_empty() or inverse_reference.get("domain")!=mode: return
+	await _inverse_select(int(inverse_reference["candidate"]),inverse_reference)

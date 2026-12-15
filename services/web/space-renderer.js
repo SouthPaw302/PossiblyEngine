@@ -79,7 +79,7 @@ export function createRenderer(canvas){
    const img=new Image();img.onload=()=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);ready++;draw(...last)};img.src='/media/'+name;return t;
  });
  const gpu={mesh:gl.createBuffer(),lines:gl.createBuffer(),points:gl.createBuffer()};
- let radius=1;
+ let radius=1,comparisonRadius=null;
  function draw(orbit=42,pitch=34,zoom=100){
    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
    last=[orbit,pitch,zoom];const dpr=Math.min(quality==='high'?2:1,window.devicePixelRatio||1);
@@ -87,10 +87,10 @@ export function createRenderer(canvas){
    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
    gl.viewport(0,0,width,height);gl.clearColor(.016,.035,.069,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(program);gl.bindVertexArray(vao);
    const radians=Math.PI/180,aspect=width/height;
-   gl.uniform2f(uniform('angles'),orbit*radians,pitch*radians);gl.uniform1f(uniform('scale'),.84/radius*zoom/100*Math.min(1,aspect));gl.uniform1f(uniform('aspect'),aspect);gl.uniform1f(uniform('dpr'),dpr);
+   gl.uniform2f(uniform('angles'),orbit*radians,pitch*radians);gl.uniform1f(uniform('scale'),.84/(comparisonRadius||radius)*zoom/100*Math.min(1,aspect));gl.uniform1f(uniform('aspect'),aspect);gl.uniform1f(uniform('dpr'),dpr);
    gl.uniform1i(uniform('stellar'),stellar?1:0);gl.uniform1i(uniform('detailReady'),ready===3&&quality==='high'?1:0);for(const [i,name] of ['albedoMap','normalMap','roughMap'].entries()){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(uniform(name),i)}
    for(const [i,[name,mode]] of [['mesh',gl.TRIANGLES],['lines',gl.LINES],['points',gl.POINTS]].entries()){const a=geometry[name];if(!a.length)continue;gl.bindBuffer(gl.ARRAY_BUFFER,gpu[name]);for(const [attr,size,offset] of [['position',3,0],['tint',3,12],['pointSize',1,24]])gl.vertexAttribPointer(gl.getAttribLocation(program,attr),size,gl.FLOAT,false,28,offset);gl.uniform1i(uniform('mode'),i);gl.drawArrays(mode,0,a.length/7)}
    canvas.dataset.renderProfile=quality;canvas.dataset.textureMaps=String(ready);
  }
- return {setScene(packet,atlas){geometry=sceneGeometry(packet,atlas);stellar=packet.presentation_profile==='stellar'||['stellar','inverse-stellar','inverse-planet'].includes(packet.domain);radius=1;for(const [key,arr] of Object.entries(geometry)){gl.bindBuffer(gl.ARRAY_BUFFER,gpu[key]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);for(let i=0;i<arr.length;i+=7)radius=Math.max(radius,Math.hypot(arr[i],arr[i+1],arr[i+2]))}return {triangles:geometry.mesh.length/21,segments:geometry.lines.length/14,points:geometry.points.length/7}},setQuality(q){quality=q==='balanced'?'balanced':'high';draw(...last)},draw};
+ return {setScene(packet,atlas){geometry=sceneGeometry(packet,atlas);stellar=packet.presentation_profile==='stellar'||['stellar','inverse-stellar','inverse-planet'].includes(packet.domain);radius=1;for(const [key,arr] of Object.entries(geometry)){gl.bindBuffer(gl.ARRAY_BUFFER,gpu[key]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);for(let i=0;i<arr.length;i+=7)radius=Math.max(radius,Math.hypot(arr[i],arr[i+1],arr[i+2]))}return {triangles:geometry.mesh.length/21,segments:geometry.lines.length/14,points:geometry.points.length/7}},getRadius(){return radius},setComparisonRadius(r){comparisonRadius=Number.isFinite(r)&&r>0?r:null},setQuality(q){quality=q==='balanced'?'balanced':'high';draw(...last)},draw};
 }

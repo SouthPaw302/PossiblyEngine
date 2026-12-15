@@ -2,14 +2,17 @@ import {createRenderer} from './space-renderer.js';
 export function initSpaces(api,route){
  const $=id=>document.getElementById(id),domain=$('spaceDomain'),frame=$('godotFrame');
  let renderer,packet=null,scene=null,busy=false,catalogues=[],loaded=false,handoffEpoch=0,lastCount=null;
- let logs={terrain:[],stellar:[]};
+ let logs={terrain:[],stellar:[]},reference=null,referencePacket=null,referenceRenderer=null,comparisonEpoch=0;
+ const refKey="possibly-saved-inverse-v1";
+ try{const saved=JSON.parse(sessionStorage.getItem(refKey)||"null");if(saved&&typeof saved.model==="string"&&Array.isArray(saved.observations)&&saved.observations.length<=12)reference=saved}catch{}
+ const refOf=q=>({observations:q.observation_log,candidate:q.selected_index,state_id:q.state_id,candidate_id:q.selected_id});
  const status=s=>$('spaceStatus').textContent=s;
  function restore(){try{const x=JSON.parse(sessionStorage.getItem('possibly-observations-v1')||'{}');for(const k of Object.keys(logs))if(Array.isArray(x[k])&&x[k].length<=12)logs[k]=x[k]}catch{}}
  restore();
  const isAtlas=()=>domain.value.startsWith('catalogue-');
  const isInverse=()=>domain.value.startsWith('inverse-');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=String(v);o.textContent=t;return o};
- const draw=()=>renderer?.draw(Number($('spaceOrbit').value),Number($('spacePitch').value),Number($('spaceZoom').value));
+ const draw=()=>{const args=['spaceOrbit','spacePitch','spaceZoom'].map(id=>Number($(id).value));renderer?.draw(...args);if(!$('spaceReferenceView').hidden)referenceRenderer?.draw(...args)};
  try{renderer=createRenderer($('spaceCanvas'));new ResizeObserver(draw).observe($('spaceCanvas'))}catch(e){$('spaceCaption').textContent=e.message}
  for(const id of ['spaceOrbit','spacePitch','spaceZoom'])$(id).oninput=draw;
  let drag=null;const canvas=$('spaceCanvas');
@@ -18,7 +21,7 @@ export function initSpaces(api,route){
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
  const resetCamera=()=>{$('spaceOrbit').value=42;$('spacePitch').value=34;$('spaceZoom').value=100;draw()};
  $('spaceCameraReset').onclick=resetCamera;
- $('spaceQuality').onchange=()=>renderer?.setQuality($('spaceQuality').value);
+ $('spaceQuality').onchange=()=>{renderer?.setQuality($('spaceQuality').value);referenceRenderer?.setQuality($('spaceQuality').value)};
  canvas.addEventListener('keydown',e=>{const keys={ArrowLeft:['spaceOrbit',-12],ArrowRight:['spaceOrbit',12],ArrowUp:['spacePitch',8],ArrowDown:['spacePitch',-8],'+':['spaceZoom',10],'=':['spaceZoom',10],'-':['spaceZoom',-10]};if(e.key==='Home'){e.preventDefault();resetCamera();return}const a=keys[e.key];if(a){e.preventDefault();const el=$(a[0]);el.value=a[0]==='spaceOrbit'?(Number(el.value)+a[1]+360)%360:Math.min(Number(el.max),Math.max(Number(el.min),Number(el.value)+a[1]));draw()}});
  canvas.addEventListener('wheel',e=>{e.preventDefault();$('spaceZoom').value=Math.max(40,Math.min(250,Number($('spaceZoom').value)-e.deltaY*.12));draw()},{passive:false});
  function controls(){const cat=isAtlas();$('spaceConstraint').hidden=cat;$('spaceRecordWrap').hidden=!cat;for(const id of ['spaceDomain','spaceField','spaceValue','spaceKind','spaceSigma','spaceObserve','spaceUndo','spaceReset','spaceOpenRecord','spaceRecord','spaceCandidates'])$(id).disabled=busy;
@@ -29,11 +32,51 @@ export function initSpaces(api,route){
  $('spaceExample').disabled=busy||cat||!packet?.selected||logs[domain.value]?.length>=12;
  for(const b of $('spaceDestinations').querySelectorAll('button')){b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.space===domain.value))}
  $('spaceCanvas').setAttribute('aria-busy',String(busy));
+ $('spaceCompareTools').hidden=!isInverse();
+ $('spacePin').disabled=busy||!isInverse()||!packet?.selected_id||!packet?.solver?.complete;
+ $('spaceRevisit').disabled=busy||!reference||reference.model!==domain.value.slice(8);
+ $('spaceClearReference').disabled=busy||!reference;
  }
- async function refresh(candidate=0,observations=null){
+ function hideComparison(){
+  $('spaceReferenceView').hidden=true;$('spaceCurrentTag').hidden=true;$('spaceViews').classList.remove('comparing');$('spaceCompareDetails').hidden=true;
+  renderer?.setComparisonRadius(null);referenceRenderer?.setComparisonRadius(null);draw();
+ }
+ async function updateComparison(q,key){
+   const epoch=++comparisonEpoch;
+   if(!reference||!key.startsWith('inverse-')||reference.model!==key.slice(8)){hideComparison();$('spaceCompareStatus').textContent=reference?'A reference is saved in another experiment. Return to it to compare.':'Save an alternative to compare it with another.';return}
+   if(!q.selected_id||!q.solver.complete){hideComparison();$('spaceCompareStatus').textContent='No complete current alternative to compare. The saved reference is retained.';return}
+   $('spaceCompareStatus').textContent='Checking saved reference against the current evidence…';
+   try{
+     if(!referencePacket||referencePacket.selected_id!==reference.candidate_id||referencePacket.state_id!==reference.state_id){
+       const a=await api('possibility/reconstruct',{model:reference.model,observations:reference.observations,candidate:reference.candidate});
+       if(a.state_id!==reference.state_id||a.selected_id!==reference.candidate_id)throw Error('Saved reference failed identity verification.');
+       referencePacket=a;
+     }
+     const {model,...ref}=reference;
+     const c=await api('possibility/compare',{model,reference:ref,current:refOf(q)});
+     if(epoch!==comparisonEpoch)return;
+     if(c.reference.candidate_id!==reference.candidate_id||c.current.candidate_id!==q.selected_id||c.current.state_id!==q.state_id)throw Error('Comparison identity mismatch.');
+     if(!referenceRenderer){referenceRenderer=createRenderer($('spaceReferenceCanvas'));new ResizeObserver(draw).observe($('spaceReferenceCanvas'))}
+     referenceRenderer.setScene(referencePacket,false);
+     const radius=Math.max(renderer?.getRadius()||1,referenceRenderer.getRadius());
+     renderer?.setComparisonRadius(radius);referenceRenderer.setComparisonRadius(radius);
+     referenceRenderer.setQuality($('spaceQuality').value);
+     $('spaceViews').classList.add('comparing');$('spaceReferenceView').hidden=false;$('spaceCurrentTag').hidden=false;
+     $('spaceCompareStatus').textContent=(c.same_evidence?'Same readings. ':'Different reading histories. ')+(c.reference_still_admitted?'Saved alternative still fits current readings.':'Saved alternative no longer fits current readings.')+(c.same_candidate?' Same candidate.':' '+c.changes.length+' properties differ.');
+     $('spaceCompareRows').replaceChildren(...c.changes.map(row=>{const tr=document.createElement('tr');for(const val of [row.field.replaceAll('_',' '),row.reference+' '+row.unit,row.current+' '+row.unit]){const td=document.createElement('td');td.textContent=val;tr.append(td)}return tr}));
+     $('spaceCompareDetails').hidden=!c.changes.length;
+     window.possiblyComparison={id:c.comparison_id,same_evidence:c.same_evidence,same_candidate:c.same_candidate,reference_still_admitted:c.reference_still_admitted,changes:c.changes,reference:c.reference,current:c.current};
+     draw();
+   }catch(e){if(epoch===comparisonEpoch){hideComparison();$('spaceCompareStatus').textContent='Reference comparison unavailable: '+e.message}}
+ }
+ $('spacePin').onclick=async()=>{if(busy||!packet?.selected_id||!isInverse())return;reference={model:domain.value.slice(8),...refOf(packet)};referencePacket=packet;try{sessionStorage.setItem(refKey,JSON.stringify(reference))}catch{}busy=true;controls();try{await updateComparison(packet,domain.value)}finally{busy=false;controls()}};
+ $('spaceClearReference').onclick=()=>{if(busy)return;reference=null;referencePacket=null;comparisonEpoch++;try{sessionStorage.removeItem(refKey)}catch{}window.possiblyComparison=null;hideComparison();$('spaceCompareStatus').textContent='Reference cleared.';controls()};
+ $('spaceRevisit').onclick=()=>{if(!busy&&reference?.model===domain.value.slice(8)){refresh(reference.candidate,reference.observations,reference)}};
+ async function refresh(candidate=0,observations=null,expected=null){
   if(busy)return;busy=true;controls();const key=domain.value,cat=isAtlas();status('Computing verified state…');
   try{
    const q=cat?await api('game/atlas',{key:key.slice(10),candidate}):isInverse()?await api('possibility/reconstruct',{model:key.slice(8),observations:observations??logs[key]??[],candidate}):await api('navigate',{domain:key,observations:observations??logs[key],candidate,limit:null,render_extent:32});
+   if(expected&&(q.state_id!==expected.state_id||q.selected_id!==expected.candidate_id))throw Error("Saved reference no longer matches the solver.");
    const previous=scene?.key===key?lastCount:null;
    packet=q;scene={atlas:cat,key,candidate:cat?q.selected_index:q.selected_index??0};
    lastCount=cat?q.rows:q.solver.admitted_count;
@@ -70,7 +113,8 @@ export function initSpaces(api,route){
       $('spaceNextHint').textContent=recommended?'Try measuring '+recommended.field.replaceAll('_',' ')+'. It can distinguish '+recommended.possible_outcomes+' possible outcomes.':count===0?'Undo a reading to recover possible answers.':count===1?'This model has one matching answer. You can compare or reset.':'Choose a reading to test the current alternatives.';
    }
    const counts=renderer?.setScene(q,cat)||null;draw();
-   window.possiblyBrowserSpace={domain:key,atlas:cat,state_id:q.state_id??null,receipt_id:q.receipt_id??null,record_id:q.selected?.id??null,layer_sha256:q.exploration?.evidence?.layer_sha256??null,candidate:q.selected_index,counts,admitted:q.solver?.admitted_count??null};
+   window.possiblyBrowserSpace={domain:key,atlas:cat,candidate_id:q.selected_id??null,state_id:q.state_id??null,receipt_id:q.receipt_id??null,record_id:q.selected?.id??null,layer_sha256:q.exploration?.evidence?.layer_sha256??null,candidate:q.selected_index,counts,admitted:q.solver?.admitted_count??null};
+   await updateComparison(q,key);
   }catch(e){status('Request failed: '+e.message);if(scene?.key!==key){packet=null;scene=null;renderer?.setScene({geometry:{}},false);draw()}}
   finally{busy=false;controls()}
  }
@@ -83,7 +127,7 @@ export function initSpaces(api,route){
    catch(e){status(e.message)}
    await refresh();
  }
- domain.onchange=()=>{packet=null;scene=null;$('spaceRecord').value=0;refresh()};
+ domain.onchange=()=>{packet=null;scene=null;hideComparison();$('spaceRecord').value=0;refresh()};
  $('spaceKind').onchange=()=>$('spaceSigmaWrap').hidden=$('spaceKind').value!=='stddev';
  $('spaceObserve').onclick=()=>{const value=$('spaceValue').value.trim(),kind=$('spaceKind').value;if(!value){status('Enter a reported or hypothetical value.');return}const sigma=kind==='stddev'?$('spaceSigma').value.trim():null;if(kind==='stddev'&&!sigma){status('Enter a positive standard deviation.');return}refresh(0,[...logs[domain.value],{variable:$('spaceField').value,value,kind,sigma}])};
  $('spaceExample').onclick=()=>{if(busy||!packet?.selected||isAtlas())return;const plan=packet.measurement_plan?.find(x=>x.expected_information_bits>0);const field=plan?.field||packet.fields.find(x=>packet.selected[x.name]!=null&&!logs[domain.value].some(o=>o.variable===x.name))?.name||$('spaceField').value;const val=packet.selected[field];if(val==null){status('Choose a measurement available for this candidate.');return}$('spaceField').value=field;$('spaceValue').value=String(val);$('spaceKind').value='exact';$('spaceKind').onchange();$('spaceObserve').click()};
@@ -111,7 +155,7 @@ export function initSpaces(api,route){
           sent=true;
         }else if(sent&&!w.possiblyGodotBusy){
           if(s.atlas&&w.possiblyLabResult){const g=JSON.parse(w.possiblyLabResult);if(g.error)throw Error(g.error);if(g.selected?.id===q.selected?.id&&g.exploration?.evidence?.layer_sha256===q.exploration?.evidence?.layer_sha256&&g.selected_index===q.selected_index){$('spaceHandoff').textContent='Verified same source row and layer revision.';return}}
-          if(!s.atlas){const g=JSON.parse((s.key.startsWith('inverse-')?w.possiblyInverseState:w.possiblyGodotState)||'null');if(g?.game_request_id===token){if(g.state_id!==q.state_id||g.candidate!==q.selected_index||g.admitted!==q.solver.admitted_count)throw Error('Godot state identity differs from browser state.');$('spaceHandoff').textContent='Verified same possibility state, candidate and admitted count.';return}}
+          if(!s.atlas){const g=JSON.parse((s.key.startsWith('inverse-')?w.possiblyInverseState:w.possiblyGodotState)||'null');if(g?.game_request_id===token){if(g.state_id!==q.state_id||g.candidate!==q.selected_index||g.admitted!==q.solver.admitted_count||(s.key.startsWith("inverse-")&&g.candidate_id!==q.selected_id))throw Error('Godot state identity differs from browser state.');$('spaceHandoff').textContent='Verified same possibility state, candidate and admitted count.';return}}
         }
       }catch(e){if(sent){$('spaceHandoff').textContent='Handoff not verified: '+e.message;return}}
       await new Promise(r=>setTimeout(r,250));

@@ -138,7 +138,7 @@ static func terrain_material() -> StandardMaterial3D:
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = 0.9
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_MIPMAP_ANISOTROPIC
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.albedo_texture = detail_map("terrain-albedo.png")
 	var normal := detail_map("terrain-normal.png")
 	if normal != null:

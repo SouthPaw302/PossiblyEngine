@@ -26,7 +26,7 @@ This is the current application roadmap, not a renumbering of the historical res
 24. Molecular, biological and artifact inverse reconstruction — admissible structural alternatives; explicit data gaps, no invented bonds, phylogeny or material identification. — bounded synthetic model tranche submitted; empirical/continuous extensions and qualification remain pending.
 25. Mathematical world generation — parameterized domains, numerical forward models and verification of candidate states; preserve historical synthetic experiments. — bounded synthetic model tranche submitted; empirical/continuous extensions and qualification remain pending.
 26. Shared high-definition render pipeline — shared 2K generated albedo/normal/roughness maps, GPU-resident WebGL geometry, native Godot surface material, 1080p GodRender capture and QC submitted; validation pending. Atmospheric physics, advanced LOD and richer assets remain future refinements.
-27. Navigable alternatives and discovery — compare, move through and revisit admissible states; discovery based on evidence reduction, not only measurement quizzes.
+27. Navigable alternatives and discovery — stable candidate identities, verified reference replay, linked-camera WebGL comparison, Godot reference navigation and evidence membership checks submitted; qualification pending.
 28. Scientific notebook — original observations, assumptions, candidate and solver receipts, render lineage.
 29. Distributed possibility search — NeuralMesh authenticated workers, disjoint coverage, reconciliation, failure recovery and independent solver verification.
 30. Scientific reasoning — Nemotron and other qualified models propose constraints/observations, not authoritative facts.
@@ -41,3 +41,5 @@ Steps 1–17 and all historical evidence are retained. Previous 18–27 tranche 
 
 ## Human-centered interface requirement
 The [HCI design record](GUI_DESIGN.md) governs both interfaces and the Step 26–35 usability gates. Scene-first layout, contextual controls, readable status, explicit synthetic/empirical labels, reversible actions and advanced research on demand. Keep all existing functions and receipts. Automated smoke checks are not user research or WCAG certification.
+
+Step 26 follow-up: finite inverse and legacy solver workflows passed at 967d24e; Godot export failed due to texture filter enum, corrected in Step 27. Historical catalogue restoration still unresolved.

@@ -2,7 +2,7 @@ name: Revised steps 19–25 inverse reconstruction
 on:
   push:
     branches: [main]
-    paths: ['possibly/inverse.py','possibly/solver.py','tests/test_inverse.py','services/engine/main.py','.github/workflows/inverse-reconstruction.yml']
+    paths: ['possibly/inverse.py','possibly/solver.py','tests/test_inverse.py','tests/test_alternative_navigation.py','services/engine/main.py','.github/workflows/inverse-reconstruction.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt httpx==0.28.1
-      - run: python -m unittest tests.test_inverse tests.test_exploration tests.test_observatory -v
+      - run: python -m unittest tests.test_inverse tests.test_alternative_navigation tests.test_exploration tests.test_observatory -v
       - run: |
           python - <<'PY'
           from fastapi.testclient import TestClient
