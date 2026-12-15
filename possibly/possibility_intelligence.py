@@ -58,8 +58,8 @@ def advise(model,ref,question,provider="guide"):
         if not configured():return {**result,"provider_status":"NeuralMesh endpoint not configured; deterministic guide used"}
         try:
             # Fixed synthetic context only. Freeform questions stay local.
-            prompt="Return only JSON keys state_id,candidate_id,count,action,field. Copy exact state facts and allowed action and field. No prose."
-            a=call(payload={"clientRequestId":str(uuid.uuid4()),"message":prompt,"mode":"reasoning","context":json.dumps(ctx),"history":[],"memory":[],"feedback":[],"recordExperience":False})
+            prompt="Compare the possible alternatives under the supplied synthetic evidence and verify the next useful action. Return only JSON keys state_id,candidate_id,count,action,field. Copy exact state facts and allowed action and field. No prose."
+            a=call(payload={"clientRequestId":str(uuid.uuid4()),"message":prompt,"mode":"auto","context":json.dumps(ctx),"history":[],"memory":[],"feedback":[],"recordExperience":False})
             return {**result,"mode":"mesh-pending","request_id":a["id"],"provider_status":"Synthetic proposal submitted; not yet verified."}
         except (OSError,ValueError,KeyError,TypeError):return {**result,"provider_status":"NeuralMesh unavailable; deterministic guide used"}
     return result

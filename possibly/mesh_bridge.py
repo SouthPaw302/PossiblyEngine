@@ -1,18 +1,39 @@
 """Use the existing NeuralMesh cabin, not a competing orchestration stack."""
 import json,os,uuid
-from urllib.request import Request,urlopen
-from urllib.parse import urlencode
+from urllib.request import Request,build_opener,HTTPRedirectHandler
+from urllib.parse import urlencode,urlsplit
 from .guide import retrieve
 
+CABIN_URL="https://neuralmesh-ten.vercel.app/api/mesh"
+
+def credentials():
+    token=os.environ.get("POSSIBLY_MESH_TOKEN") or os.environ.get("NEURALMESH_ACCESS_TOKEN")
+    endpoint=os.environ.get("POSSIBLY_MESH_URL") or os.environ.get("NEURALMESH_URL") or CABIN_URL
+    return endpoint.rstrip("/"),token
+
 def configured():
-    return bool(os.environ.get("POSSIBLY_MESH_URL") and os.environ.get("POSSIBLY_MESH_TOKEN"))
+    return bool(credentials()[1])
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):return None
 
 def call(query="",payload=None):
-    endpoint=os.environ["POSSIBLY_MESH_URL"].rstrip("/")
-    if not endpoint.startswith("https://") and not endpoint.startswith("http://127.0.0.1:"):raise ValueError("Invalid mesh endpoint")
-    headers={"Authorization":"Bearer "+os.environ["POSSIBLY_MESH_TOKEN"],"Content-Type":"application/json"}
-    with urlopen(Request(endpoint+query,data=None if payload is None else json.dumps(payload).encode(),headers=headers),timeout=20) as r:
+    endpoint,token=credentials()
+    if not token:raise ValueError("NeuralMesh owner access is not configured")
+    p=urlsplit(endpoint)
+    if p.username or p.password or p.query or p.fragment or not p.hostname or (p.scheme!="https" and not (p.scheme=="http" and p.hostname in ("127.0.0.1","::1","localhost"))):
+        raise ValueError("Invalid mesh endpoint")
+    if query and not query.startswith("?"):raise ValueError("Invalid mesh query")
+    headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
+    with build_opener(NoRedirect()).open(Request(endpoint+query,data=None if payload is None else json.dumps(payload).encode(),headers=headers),timeout=20) as r:
         return json.loads(r.read(2_000_000))
+
+def health():
+    if not configured():return {"status":"not-configured"}
+    response=call("?health=1")
+    if response.get("status")!="configured" or response.get("mode")!="research" or not response.get("workflow"):
+        raise ValueError("Unexpected NeuralMesh health response")
+    return {k:response.get(k) for k in ("status","mode","workflow","ref","commit")}
 
 def submit(question,state,history):
     refs=retrieve(question,state["domain"])
@@ -23,8 +44,9 @@ def submit(question,state,history):
 def status(request_id):
     uuid.UUID(request_id)
     result=call("?"+urlencode({"id":request_id,"activity":"1","skipPreview":"1"}))
-    if result.get("status")!="completed" and "answer" not in result:
+    if result.get("status") in ("queued","in_progress","awaiting-run","submitted","result-pending","requested","waiting","pending") and "answer" not in result:
         return {"mode":"mesh","request_id":request_id,"activity":result.get("activity"),"run_id":result.get("runId"),"status":result.get("status")}
+    if result.get("status")!="completed" or result.get("conclusion")!="success":raise ValueError("Mesh run has not successfully completed")
     a=result.get("answer")
     if not a or a.get("error") or a.get("quality"):raise ValueError("Mesh result unavailable or rejected")
     output=a.get("output")
@@ -43,7 +65,7 @@ def submit_catalogue(question,layer,index):
     context=json.dumps({"record_id":row["id"],"values":row["values"],"columns":layer["columns"],"frame":layer["frame"],"source":layer["source"],"limitations":layer["limitations"],"research":[{"source":x["source"],"summary":x["summary"]} for x in refs]},ensure_ascii=True)
     if len(context)>4000:raise ValueError("Catalogue context exceeds mesh bound")
     prompt="Use only supplied catalogue evidence. Return ONLY JSON with record_id, facts (copy ALL supplied values exactly as strings or null), explanation (brief conceptual explanation, no new numerical claims). Question: "+question
-    result=call(payload={"clientRequestId":str(uuid.uuid4()),"message":prompt[:2000],"mode":"reasoning","context":context,"history":[],"memory":[],"feedback":[],"recordExperience":False})
+    result=call(payload={"clientRequestId":str(uuid.uuid4()),"message":prompt[:2000],"mode":"auto","context":context,"history":[],"memory":[],"feedback":[],"recordExperience":False})
     return {"mode":"catalogue-mesh","request_id":result["id"],"sources":[x["source"] for x in refs]}
 
 def catalogue_status(request_id,layer,index):

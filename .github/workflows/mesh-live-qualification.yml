@@ -1,0 +1,32 @@
+name: Existing NeuralMesh cabin qualification
+on:
+  push:
+    branches: [main]
+    paths: ['possibly/mesh_bridge.py','tools/check_mesh_connection.py','.github/workflows/mesh-live-qualification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt httpx==0.28.1
+      - run: python -m unittest tests.test_mesh_bridge -v
+      - name: Qualify existing owner-authorized cabin
+        env:
+          POSSIBLY_MESH_TOKEN: ${{ secrets.POSSIBLY_MESH_TOKEN }}
+          NEURALMESH_ACCESS_TOKEN: ${{ secrets.NEURALMESH_ACCESS_TOKEN }}
+        run: python -m tools.check_mesh_connection
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesh-live-qualification
+          path: out/mesh-live-proof.json
+          retention-days: 7

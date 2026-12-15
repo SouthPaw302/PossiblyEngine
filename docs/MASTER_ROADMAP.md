@@ -28,7 +28,7 @@ This is the current application roadmap, not a renumbering of the historical res
 26. Shared HD rendering — native 1080p GodRender and shared 2K map workflow passed 49474720980; actual empirical catalogue cinema passed 49474721065. Advanced atmospheric physics, LOD and human review remain.
 27. Alternative navigation — finite identity/comparison tests passed 49474721015; browser test reached inverse handoff then timed out returning from Godot. Return-route test correction submitted.
 28. Verified synthetic notebook — persistent browser storage, export/import and exact state replay submitted.
-29. Distributed search — 20 disjoint exact search workers using pinned NeuralMesh identities and independent reconciliation submitted; remote live endpoint not qualified.
+29. Distributed search — 20 workers and independent reconciliation passed run 49476151786, 242 visited/14 admitted. Existing cabin auto-mode connection corrected; live conversational qualification separately pending.
 30. Nemotron — extend existing pinned real CPU guide workflow with verified inverse proposals; pending.
 31. Scientific companion — state-bound guide, optional verified local model and remote synthetic mesh proposal submitted.
 32. Adaptive intelligence — conditional information-gain action selection and verified proposals submitted; no automatic evidence changes.
