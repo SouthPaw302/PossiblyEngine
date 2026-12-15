@@ -16,17 +16,17 @@ This is the current application roadmap, not a renumbering of the historical res
 14. All 12 Gaia base regions per release and hierarchical pagination — verified in run 48932762205: 47 layers, 66,686 rows, 49,152 tiled Gaia records, 72 pages and 120 evidence objects; owner-only Drive checkpoint SHA-256 verified.
 15. Expanded Gaia/Roman catalogues — verified in run 48939885040: 73 layers, 123,978 records, 98,304 tiled Gaia records, 12,126 Roman detections, 172 evidence objects; multipart owner-only Drive backup verified.
 16. Cross-catalogue integration — verified in run 48946502242: 20,423 queried records, 2,512 angular candidates, local API and guide verified, private evidence checksum matched in Drive.
-17. Stellar reconstruction — implementation submitted; parallax intervals, band magnitude, tangential motion and bounded photometry enrichment; live qualification pending.
-18. Planetary environments.
-19. Earth reconstruction.
-20. Geological and biological environments.
-21. Molecular environments.
-22. Computational artifact analysis.
-23. Mathematical environments.
-24. GodRender capabilities.
-25. Godot rendering.
-26. Unified navigation.
-27. Gameplay and discovery.
+17. Stellar reconstruction — bulk digest optimization submitted; empirical retry pending.
+18. Planetary environments — integrated exploration tranche submitted; qualification pending.
+19. Earth reconstruction — integrated exploration tranche submitted; qualification pending.
+20. Geological and biological environments — integrated exploration tranche submitted; qualification pending.
+21. Molecular environments — integrated exploration tranche submitted; qualification pending.
+22. Computational artifact analysis — integrated exploration tranche submitted; qualification pending.
+23. Mathematical environments — integrated exploration tranche submitted; qualification pending.
+24. GodRender capabilities — integrated exploration tranche submitted; qualification pending.
+25. Godot rendering — integrated exploration tranche submitted; qualification pending.
+26. Unified navigation — integrated exploration tranche submitted; qualification pending.
+27. Gameplay and discovery — integrated exploration tranche submitted; qualification pending.
 28. Scientific notebook.
 29. Nemotron broader scientific conversations.
 30. NeuralMesh authenticated distributed inference.

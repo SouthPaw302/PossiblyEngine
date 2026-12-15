@@ -360,6 +360,28 @@ def game_atlas(req:Catalogue):
     from possibly.stellar_reconstruction import enrich_atlas
     return enrich_atlas(directory,layer,attach(directory,atlas_geometry(layer,req.candidate)))
 
+@app.get("/api/game/exploration")
+def exploration_stations():
+    from possibly.exploration import stations
+    return {"schema":"possibly.exploration-stations.v1","domains":stations(catalogue_list()),"synthetic_labs":["lost-star","lost-valley","orbit","wave","artifact","solver"]}
+
+class DiscoveryRequest(Strict):
+    key: str=Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
+    candidate: int=Field(ge=0,le=4095)
+    challenge_id: str | None=Field(default=None,max_length=64)
+    answer: str | None=Field(default=None,max_length=80)
+
+@app.post("/api/game/exploration/discovery")
+def discovery_check(req:DiscoveryRequest):
+    from possibly.exploration import discovery,verify_discovery
+    layer=load_layer(catalogue_dir(),req.key)
+    if req.challenge_id is None:
+        result=discovery(layer,req.candidate)
+        if result is None:raise HTTPException(422,"No reported measurements in selected row")
+        return {k:v for k,v in result.items() if k!="answer"}
+    if req.answer is None:raise HTTPException(422,"Answer required")
+    return verify_discovery(layer,req.candidate,req.challenge_id,req.answer)
+
 class AtlasGuideRequest(Strict):
     key: str = Field(min_length=1,max_length=64,pattern=r"^[a-z][a-z0-9-]*$")
     candidate: int = Field(default=0,ge=0,le=4095)

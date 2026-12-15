@@ -57,7 +57,7 @@ def color_proxy(bp_rp):
     for (lo,a),(hi,b) in zip(stops,stops[1:]):
         if v<=hi:
             t=(v-lo)/(hi-lo);return "#"+"".join(f"{round(x+(y-x)*t):02x}" for x,y in zip(a,b))
-def reconstruct(layer,candidate,years=0,phot=None):
+def reconstruct(layer,candidate,years=0,phot=None,*,_verified_digest=None):
     check(type(candidate) is int and 0<=candidate<len(layer["rows"]) and type(years) in (int,float) and math.isfinite(years) and abs(years)<=100,"invalid reconstruction scope")
     r=layer["rows"][candidate];v=r["values"];c=layer["columns"];key=layer["key"];gaia=bool(GAIA.fullmatch(key))
     check(gaia or key in ("hyg","exoplanets") or key.startswith("roman-wfi-sources"),"unsupported stellar record")
@@ -87,7 +87,7 @@ def reconstruct(layer,candidate,years=0,phot=None):
         projected=[distance*(x+years*y) for x,y in zip(u,w)]
         motion=dict(pmra_cosdec_mas_yr=pmra,pmdec_mas_yr=pmdec,total_mas_yr=mu,tangential_speed_km_s=AUYR_KMS*mu*distance/1000,radial_velocity_km_s=None,model="constant tangential velocity; radial component unknown",offset_years=years,projected_epoch=epoch+years,projected_xyz_pc=projected,propagated_covariance=None)
     bp_rp=phot["bp_rp"] if phot else None
-    return dict(schema="possibly.stellar-reconstruction.v1",key=key,candidate=candidate,record_id=r["id"],frame=layer["frame"],layer_sha256=hash_bytes(canonical(layer)),source_sha256=layer["source"]["content_sha256"],
+    return dict(schema="possibly.stellar-reconstruction.v1",key=key,candidate=candidate,record_id=r["id"],frame=layer["frame"],layer_sha256=_verified_digest or hash_bytes(canonical(layer)),source_sha256=layer["source"]["content_sha256"],
         xyz_pc=xyz,distance_pc=distance,distance_sigma_pc=sigma,parallax_one_sigma_distance_interval_pc=bounds,epoch=epoch,
         apparent_magnitude=mag,photometric_band=band,absolute_magnitude_uncorrected=absolute,absolute_magnitude_distance_sigma_only=abs_sigma,
         bolometric_luminosity_solar=None,temperature_k=None,physical_radius_solar=None,extinction_mag=None,
@@ -108,3 +108,10 @@ def enrich_atlas(bundle,layer,a):
         u=[v/info["distance_pc"] for v in xyz]
         a["lines"].append(dict(vertices=[[x*d*SCALE for x in u] for d in bounds],selected=True,kind="parallax_one_sigma"))
     return a
+
+
+def reconstruct_many(layer,years=0,photometry_by_id=None):
+    """Read-only traversal; one source digest, not one serialization per row."""
+    digest=hash_bytes(canonical(layer))
+    for i,row in enumerate(layer["rows"]):
+        yield reconstruct(layer,i,years,(photometry_by_id or {}).get(row["id"]),_verified_digest=digest)

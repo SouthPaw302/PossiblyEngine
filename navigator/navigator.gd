@@ -859,9 +859,13 @@ func _process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_S): movement -= forward
 	if Input.is_physical_key_pressed(KEY_A): movement -= right
 	if Input.is_physical_key_pressed(KEY_D): movement += right
+	if not stream_release.is_empty():
+		if Input.is_physical_key_pressed(KEY_E): movement += Vector3.UP
+		if Input.is_physical_key_pressed(KEY_Q): movement += Vector3.DOWN
 	if movement.length() > 0:
 		game_focus += movement.normalized()*delta*12
-		var bound := 14.0 if not stream_release.is_empty() else 40.0
+		var bound := 28.0 if not stream_release.is_empty() else 40.0
+		game_focus.y = clampf(game_focus.y,-bound,bound)
 		game_focus.x = clampf(game_focus.x,-bound,bound)
 		game_focus.z = clampf(game_focus.z,-bound,bound)
 		_camera()
@@ -1063,3 +1067,31 @@ func _refresh_stellar_stream() -> void:
 	stream_nearest = q["nearest"] if q["nearest"] is Dictionary else {}
 	caption_line.text = "%s · %s / %s nearby records · %s loaded across %s tiles · 120 pc radius" % [stream_release,q["displayed"],q["matching"],q["loaded_rows"],q["tiles"]]
 	JavaScriptBridge.get_interface("window").possiblyStellarStream = JSON.stringify({"loaded":q["loaded_rows"],"displayed":q["displayed"],"center_pc":q["center_pc"],"nearest":stream_nearest,"manifest_sha256":q["manifest_sha256"]})
+
+
+func preview_planet_orbit(scenario: Dictionary) -> void:
+	_clear_lab()
+	AtlasPresentation.configure(atlas_environment,atlas_light,"stellar")
+	var points: Array = scenario.get("points",[])
+	var radius := float(scenario.get("radius_au",0))
+	if radius <= 0 or points.is_empty(): return
+	orbit_positions = []
+	for p in points:
+		orbit_positions.append([float(p[0])/radius,float(p[1])/radius,float(p[2])/radius])
+	var trace_node := MeshInstance3D.new()
+	var trace := ImmediateMesh.new()
+	var mat := _material(Color("#72dfc5"))
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	trace.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,mat)
+	for p in orbit_positions:
+		trace.surface_add_vertex(Vector3(float(p[0]),float(p[2]),-float(p[1]))*10.0)
+	trace.surface_end()
+	trace_node.mesh = trace
+	objects.add_child(trace_node)
+	_marker(Vector3.ZERO,0.65,Color("#ffd27d"))
+	_marker(Vector3(10,0,0),0.24,Color("#9dcfff"))
+	orbit_body = objects.get_child(objects.get_child_count()-1)
+	orbit_index = 0
+	orbit_clock = 0.0
+	orbit_active = true
+	caption_line.text = "Hypothetical circular orbit · not an observed planet position or ephemeris"

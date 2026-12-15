@@ -35,6 +35,14 @@ var open_record: Button
 var ambience_button: Button
 var ambience_player: AudioStreamPlayer
 var ambience_epoch := 0
+var domain_picker: OptionButton
+var domain_names: Array[String] = ["all","space","planet","earth","life","molecule","artifact","math"]
+var discovery_button: Button
+var discovery_answer: LineEdit
+var discovery_state: Dictionary = {}
+var discovered: Dictionary = {}
+var domain_lookup: Dictionary = {}
+var orbit_preview_button: Button
 
 func setup(h: Control) -> void:
 	host = h
@@ -49,6 +57,11 @@ func setup(h: Control) -> void:
 	legacy.pressed.connect(func(): JavaScriptBridge.get_interface("window").location.href = "/?legacy=1")
 	var row = HBoxContainer.new()
 	add_child(row)
+	domain_picker = OptionButton.new()
+	for title in ["All destinations","Space","Planets","Earth","Life / deep time","Molecules","Artifacts","Mathematics"]:
+		domain_picker.add_item(title)
+	row.add_child(domain_picker)
+	domain_picker.item_selected.connect(_filter_domain)
 	stations = OptionButton.new()
 	stations.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(stations)
@@ -115,6 +128,20 @@ func setup(h: Control) -> void:
 	cinema_button = host.button("Render this environment")
 	camera_row.add_child(cinema_button)
 	cinema_button.pressed.connect(_render_environment)
+	var discovery_row = HBoxContainer.new()
+	add_child(discovery_row)
+	discovery_button = host.button("Discover measurement")
+	discovery_row.add_child(discovery_button)
+	discovery_button.pressed.connect(_discover)
+	discovery_answer = LineEdit.new()
+	discovery_answer.placeholder_text = "Reported value"
+	discovery_answer.max_length = 80
+	discovery_answer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	discovery_row.add_child(discovery_answer)
+	discovery_answer.text_submitted.connect(func(_s): _discover())
+	orbit_preview_button = host.button("Orbit scenario")
+	discovery_row.add_child(orbit_preview_button)
+	orbit_preview_button.pressed.connect(_planet_scenario)
 	info = host.label("Choose an expedition. Empirical catalogue layers appear when verified data is provisioned.", 15, host.MUTED)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(info)
@@ -148,6 +175,10 @@ func _add(title: String, key: String) -> void:
 func _controls() -> void:
 	var mission_active = mode == "mission" and not mission_state.is_empty()
 	stations.disabled = busy
+	domain_picker.disabled = busy
+	discovery_button.disabled = busy or not mode.begins_with("atlas:") or atlas_state.is_empty()
+	discovery_answer.editable = not busy and not discovery_state.is_empty()
+	orbit_preview_button.disabled = busy or not mode.begins_with("atlas:exoplanets") or atlas_state.is_empty()
 	ambience_button.disabled = busy or mode.is_empty()
 	scan.disabled = busy or not mission_active or clue_count >= int(mission_state.get("max_clues", 0)) or bool(mission_state.get("solved", false))
 	back.disabled = busy or not mission_active or clue_count == 0
@@ -174,6 +205,10 @@ func _load_catalogues() -> void:
 		info.text = "Catalogue discovery failed: " + str(q["error"])
 	else:
 		layers = q.get("catalogues", [])
+		var destinations: Dictionary = await host._web_api("game/exploration")
+		domain_lookup.clear()
+		for group in destinations.get("domains",[]):
+			for entry in group.get("layers",[]): domain_lookup[str(entry["key"])] = str(group["id"])
 		for entry in layers:
 			var key = "atlas:" + str(entry["key"])
 			if not choices.has(key): _add(str(entry["title"]) + " (" + str(entry["rows"]) + " records)", key)
@@ -209,6 +244,9 @@ func _choose(i: int) -> void:
 	var key = choices[i]
 	_stop_ambience()
 	mission_state = {}
+	discovery_state.clear()
+	discovery_answer.clear()
+	discovery_button.text = "Discover measurement"
 	question_history.clear()
 	records.hide()
 	atlas_state.clear()
@@ -292,6 +330,9 @@ func _advance(count: int, index: int) -> void:
 
 func _record() -> void:
 	if busy or host.web_busy or not mode.begins_with("atlas:"): return
+	discovery_state.clear()
+	discovery_answer.clear()
+	discovery_button.text = "Discover measurement"
 	busy = true
 	_controls()
 	atlas_state.clear()
@@ -499,3 +540,59 @@ func _nearest_star() -> void:
 		await _choose(i)
 	records.value = int(target["candidate"])
 	await _record()
+
+
+func _filter_domain(index: int) -> void:
+	if busy: return
+	var group := domain_names[index]
+	for i in range(choices.size()):
+		var key := choices[i]
+		var hide_item := false
+		if key.begins_with("atlas:") and group != "all":
+			hide_item = str(domain_lookup.get(key.trim_prefix("atlas:"),"")) != group
+		stations.set_item_disabled(i,hide_item)
+	if group != "all":
+		for i in range(choices.size()):
+			if choices[i].begins_with("atlas:") and not stations.is_item_disabled(i):
+				stations.select(i)
+				await _choose(i)
+				return
+		info.text = "No empirical catalogue provisioned for this destination. Existing laboratories remain available."
+
+func _discover() -> void:
+	if busy or atlas_state.is_empty() or not mode.begins_with("atlas:"): return
+	busy = true
+	_controls()
+	var payload := {"key":mode.trim_prefix("atlas:"),"candidate":selected_record}
+	if not discovery_state.is_empty():
+		if discovery_answer.text.strip_edges().is_empty():
+			busy = false
+			_controls()
+			return
+		payload["challenge_id"] = discovery_state["id"]
+		payload["answer"] = discovery_answer.text.strip_edges()
+	var result: Dictionary = await host._web_api("game/exploration/discovery",payload)
+	if result.has("question"):
+		discovery_state = result
+		discovery_button.text = "Check measurement"
+		info.text = str(result["question"]) + " Use the scientific notebook."
+		notebook.show()
+	elif result.get("correct",false):
+		discovered[str(result["id"])] = true
+		info.text = "Discovery verified · %s distinct measurements identified this session." % discovered.size()
+		discovery_state.clear()
+		discovery_answer.clear()
+		discovery_button.text = "Discover measurement"
+	else:
+		info.text = str(result.get("message",result.get("error","Discovery unavailable")))
+	busy = false
+	_controls()
+
+func _planet_scenario() -> void:
+	if busy or atlas_state.is_empty(): return
+	var scenario: Dictionary = atlas_state.get("exploration",{}).get("detail",{}).get("orbit_scenario",{})
+	if scenario.is_empty():
+		info.text = "No reported positive semi-major axis. Orbit unknown."
+		return
+	host.preview_planet_orbit(scenario)
+	info.text = "Hypothetical circular orbit · reported semi-major axis %s AU · display scaled; phase and inclination unknown." % scenario["radius_au"]
