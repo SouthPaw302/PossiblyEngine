@@ -45,6 +45,7 @@ try {
  const a=JSON.parse(await godot().evaluate(()=>window.possiblyArtifactState));
  assert.equal(a.width,128);assert.equal(a.layers,5);assert(Math.abs(a.peak.wavelength_source_px-16)<1e-5);
  await page.screenshot({path:'godot-artifact.png'});
+ await page.locator('#advancedNav summary').click();
  await page.getByRole('button',{name:'Mathematical workbench'}).click();
  await page.getByRole('button',{name:'Calculate exactly'}).click();
  await page.locator('#mathResult').getByText('5/6',{exact:false}).waitFor({timeout:10000});

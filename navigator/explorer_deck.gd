@@ -43,13 +43,22 @@ var discovery_state: Dictionary = {}
 var discovered: Dictionary = {}
 var domain_lookup: Dictionary = {}
 var orbit_preview_button: Button
+var advanced_row: HBoxContainer
+var discovery_row: HBoxContainer
+var nearest_button: Button
+var advanced_open := false
+var reload_button: Button
+var advanced_button: Button
+var inverse_state: Dictionary = {}
+var inverse_prev: Button
+var inverse_next: Button
 
 func setup(h: Control) -> void:
 	host = h
 	add_theme_constant_override("separation", 5)
 	var heading = HBoxContainer.new()
 	add_child(heading)
-	var brand = host.label("POSSIBLY ENGINE  /  EXPLORER", 23, host.ACCENT)
+	var brand = host.label("PossiblyEngine  /  Explore", 23, host.ACCENT)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(brand)
 	var legacy = host.button("Return to web explorer")
@@ -75,9 +84,9 @@ func setup(h: Control) -> void:
 	for model in ["stellar","planet","earth","life","molecule","artifact","math"]:
 		_add("Inverse reconstruction: "+model.capitalize(),"inverse:"+model)
 	stations.item_selected.connect(_choose)
-	var reload = host.button("Refresh scientific data")
-	row.add_child(reload)
-	reload.pressed.connect(_load_catalogues)
+	reload_button = host.button("Refresh data")
+	row.add_child(reload_button)
+	reload_button.pressed.connect(_load_catalogues)
 	records = SpinBox.new()
 	records.min_value = 0
 	records.max_value = 0
@@ -102,9 +111,14 @@ func setup(h: Control) -> void:
 	scan.pressed.connect(func(): _advance(clue_count + 1, 0))
 	back.pressed.connect(func(): _advance(maxi(0, clue_count - 1), 0))
 	next.pressed.connect(func(): _advance(clue_count, candidate + 1))
-	var nearest = host.button("Inspect nearest star")
-	tools.add_child(nearest)
-	nearest.pressed.connect(_nearest_star)
+	nearest_button = host.button("Inspect nearest star")
+	tools.add_child(nearest_button)
+	nearest_button.pressed.connect(_nearest_star)
+	inverse_prev = host.button("Previous alternative")
+	inverse_next = host.button("Next alternative")
+	for b in [inverse_prev,inverse_next]: tools.add_child(b)
+	inverse_prev.pressed.connect(func(): _inverse_select(int(inverse_state.get("selected_index",0))-1))
+	inverse_next.pressed.connect(func(): _inverse_select(int(inverse_state.get("selected_index",0))+1))
 	var inspect = host.button("Scientific notebook")
 	tools.add_child(inspect)
 	inspect.pressed.connect(func(): notebook.visible = not notebook.visible)
@@ -117,20 +131,23 @@ func setup(h: Control) -> void:
 	ambience_player = AudioStreamPlayer.new()
 	add_child(ambience_player)
 	ambience_player.volume_db = -8.0
-	var camera_row = HBoxContainer.new()
-	add_child(camera_row)
+	advanced_button = host.button("More tools")
+	tools.add_child(advanced_button)
+	advanced_button.pressed.connect(func(): advanced_open = not advanced_open; _controls())
+	advanced_row = HBoxContainer.new()
+	add_child(advanced_row)
 	for item in [["Focus object","focus"],["Turn left","left"],["Turn right","right"],["Closer","closer"],["Farther","farther"],["Cinematic tour","tour"],["Stop tour","stop"]]:
 		var control = host.button(item[0])
-		camera_row.add_child(control)
+		advanced_row.add_child(control)
 		var action: String = item[1]
 		control.pressed.connect(func(): _camera_action(action))
 	replay_button = host.button("GodRender research replay")
-	camera_row.add_child(replay_button)
+	advanced_row.add_child(replay_button)
 	replay_button.pressed.connect(_replay)
 	cinema_button = host.button("Render this environment")
-	camera_row.add_child(cinema_button)
+	advanced_row.add_child(cinema_button)
 	cinema_button.pressed.connect(_render_environment)
-	var discovery_row = HBoxContainer.new()
+	discovery_row = HBoxContainer.new()
 	add_child(discovery_row)
 	discovery_button = host.button("Discover measurement")
 	discovery_row.add_child(discovery_button)
@@ -144,7 +161,7 @@ func setup(h: Control) -> void:
 	orbit_preview_button = host.button("Orbit scenario")
 	discovery_row.add_child(orbit_preview_button)
 	orbit_preview_button.pressed.connect(_planet_scenario)
-	info = host.label("Choose an expedition. Empirical catalogue layers appear when verified data is provisioned.", 15, host.MUTED)
+	info = host.label("Choose a destination. Explore a world, collect readings and compare the possible answers.", 16, host.INK)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(info)
 	notebook = RichTextLabel.new()
@@ -186,6 +203,22 @@ func _controls() -> void:
 	back.disabled = busy or not mission_active or clue_count == 0
 	next.disabled = busy or not mission_active or candidate + 1 >= int(mission_state.get("count", 0))
 	var atlas_active := mode.begins_with("atlas:") and not atlas_state.is_empty()
+	var inverse_active := mode.begins_with("inverse:") and not inverse_state.is_empty()
+	scan.visible = mode == "mission"
+	back.visible = mode == "mission"
+	next.visible = mode == "mission"
+	for b in [open_record,prev_record,next_record]: b.visible = mode.begins_with("atlas:")
+	nearest_button.visible = mode.begins_with("atlas:gaia")
+	inverse_prev.visible = inverse_active
+	inverse_next.visible = inverse_active
+	inverse_prev.disabled = busy or int(inverse_state.get("selected_index",0)) <= 0
+	inverse_next.disabled = busy or int(inverse_state.get("selected_index",0))+1 >= int(inverse_state.get("solver",{}).get("admitted_count",0))
+	advanced_row.visible = advanced_open
+	advanced_button.text = "Fewer tools" if advanced_open else "More tools"
+	reload_button.visible = advanced_open
+	discovery_row.visible = atlas_active
+	discovery_answer.visible = not discovery_state.is_empty()
+	orbit_preview_button.visible = mode == "atlas:exoplanets"
 	guide.disabled = busy or not (mission_active or atlas_active)
 	provider_picker.disabled = busy or not (mission_active or atlas_active)
 	if atlas_active and atlas_state.get("source",{}).get("license") != "CC0-1.0":
@@ -246,6 +279,7 @@ func _choose(i: int) -> void:
 	var key = choices[i]
 	_stop_ambience()
 	mission_state = {}
+	inverse_state.clear()
 	discovery_state.clear()
 	discovery_answer.clear()
 	discovery_button.text = "Discover measurement"
@@ -277,13 +311,8 @@ func _choose(i: int) -> void:
 		mode = key
 		busy = true
 		_controls()
-		await host._web_inverse(key.trim_prefix("inverse:"),[],0)
-		var inverse_packet: Variant = JSON.parse_string(str(JavaScriptBridge.get_interface("window").possiblyInversePacket))
-		if inverse_packet is Dictionary:
-			info.text = str(inverse_packet["title"])+" · "+str(inverse_packet["solver"]["admitted_count"])+" alternatives. Use the web explorer to author measurements."
-			notebook.text = JSON.stringify({"selected":inverse_packet["selected"],"measurement_plan":inverse_packet["measurement_plan"],"limitations":inverse_packet["limitations"]},"  ")
-		else: info.text = "Inverse reconstruction unavailable."
 		busy = false
+		await _inverse_select(0)
 	elif key == "orbit":
 		mode = key
 		busy = true
@@ -609,3 +638,18 @@ func _planet_scenario() -> void:
 		return
 	host.preview_planet_orbit(scenario)
 	info.text = "Hypothetical circular orbit · reported semi-major axis %s AU · display scaled; phase and inclination unknown." % scenario["radius_au"]
+
+func _inverse_select(index: int) -> void:
+	if busy or host.web_busy or not mode.begins_with("inverse:") or index < 0: return
+	busy = true
+	_controls()
+	JavaScriptBridge.get_interface("window").possiblyInversePacket = ""
+	await host._web_inverse(mode.trim_prefix("inverse:"),[],index)
+	var q: Variant = JSON.parse_string(str(JavaScriptBridge.get_interface("window").possiblyInversePacket))
+	if q is Dictionary:
+		inverse_state = q
+		info.text = str(q["title"])+" · Alternative "+str(index+1)+" of "+str(q["solver"]["admitted_count"])+" · Edit readings in the web explorer."
+		notebook.text = JSON.stringify({"selected":q["selected"],"measurement_plan":q["measurement_plan"],"limitations":q["limitations"]},"  ")
+	else: info.text = "This alternative could not be displayed."
+	busy = false
+	_controls()

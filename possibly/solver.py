@@ -50,6 +50,13 @@ def _num(x):
     decimal(s)
     return s
 
+def _weight_num(x):
+    """Bounded decimal representation for probabilities below the v1 digit limit."""
+    if 0 < x < 1e-110:
+        return "0"
+    return _num(x)
+
+
 def _int(x, label, lo, hi):
     check(type(x) is int and lo<=x<=hi,"invalid "+label)
     return x
@@ -197,9 +204,9 @@ def _finite(store,state_id,cap,config,limit,timeout_ms,clock):
         if complete and candidates:
             peak=max(scores);weights=[math.exp(x-peak) for x in scores];den=math.fsum(weights)
             posterior={"prior":s["prior"],"likelihood":s["likelihood"],"coverage":"1",
-                       "weights":[_num(x/den) for x in weights],
+                       "weights":[_weight_num(x/den) for x in weights],
                        "map_index":max(range(len(scores)),key=lambda i:scores[i]),
-                       "normalization":"binary64 conditional on full declared finite domain and hard constraints"}
+                       "normalization":"binary64 conditional on full declared finite domain and hard constraints; weights below 1e-110 serialized as zero"}
         else:
             posterior={"prior":s["prior"],"likelihood":s["likelihood"],"coverage":None,"weights":None,"map_index":None,"normalization":None}
     return {**_base(state_id,s,cap,config,limit,timeout_ms),"status":status,"complete":complete,

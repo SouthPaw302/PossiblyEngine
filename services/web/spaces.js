@@ -1,7 +1,7 @@
 import {createRenderer} from './space-renderer.js';
 export function initSpaces(api,route){
  const $=id=>document.getElementById(id),domain=$('spaceDomain'),frame=$('godotFrame');
- let renderer,packet=null,scene=null,busy=false,catalogues=[],loaded=false,handoffEpoch=0;
+ let renderer,packet=null,scene=null,busy=false,catalogues=[],loaded=false,handoffEpoch=0,lastCount=null;
  let logs={terrain:[],stellar:[]};
  const status=s=>$('spaceStatus').textContent=s;
  function restore(){try{const x=JSON.parse(sessionStorage.getItem('possibly-observations-v1')||'{}');for(const k of Object.keys(logs))if(Array.isArray(x[k])&&x[k].length<=12)logs[k]=x[k]}catch{}}
@@ -16,16 +16,29 @@ export function initSpaces(api,route){
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{if(!drag)return;$('spaceOrbit').value=(Number($('spaceOrbit').value)+(e.clientX-drag[0])*.45+360)%360;$('spacePitch').value=Math.max(-70,Math.min(80,Number($('spacePitch').value)+(e.clientY-drag[1])*.4));drag=[e.clientX,e.clientY];draw()};
  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+ const resetCamera=()=>{$('spaceOrbit').value=42;$('spacePitch').value=34;$('spaceZoom').value=100;draw()};
+ $('spaceCameraReset').onclick=resetCamera;
+ canvas.addEventListener('keydown',e=>{const keys={ArrowLeft:['spaceOrbit',-12],ArrowRight:['spaceOrbit',12],ArrowUp:['spacePitch',8],ArrowDown:['spacePitch',-8],'+':['spaceZoom',10],'=':['spaceZoom',10],'-':['spaceZoom',-10]};if(e.key==='Home'){e.preventDefault();resetCamera();return}const a=keys[e.key];if(a){e.preventDefault();const el=$(a[0]);el.value=a[0]==='spaceOrbit'?(Number(el.value)+a[1]+360)%360:Math.min(Number(el.max),Math.max(Number(el.min),Number(el.value)+a[1]));draw()}});
  canvas.addEventListener('wheel',e=>{e.preventDefault();$('spaceZoom').value=Math.max(40,Math.min(250,Number($('spaceZoom').value)-e.deltaY*.12));draw()},{passive:false});
  function controls(){const cat=isAtlas();$('spaceConstraint').hidden=cat;$('spaceRecordWrap').hidden=!cat;for(const id of ['spaceDomain','spaceField','spaceValue','spaceKind','spaceSigma','spaceObserve','spaceUndo','spaceReset','spaceOpenRecord','spaceRecord','spaceCandidates'])$(id).disabled=busy;
  $('spaceObserve').disabled=busy||cat||!packet||logs[domain.value]?.length>=12;$('spaceUndo').disabled=busy||cat||!logs[domain.value]?.length;
  $('spaceGodot').disabled=busy||!packet;$('spaceExport').disabled=busy||!packet;
+ const count=cat?packet?.rows??0:packet?.solver?.admitted_count??0;const i=packet?.selected_index??0;
+ $('spacePrev').disabled=busy||!packet||i<=0;$('spaceNext').disabled=busy||!packet||i+1>=count;
+ $('spaceExample').disabled=busy||cat||!packet?.selected||logs[domain.value]?.length>=12;
+ for(const b of $('spaceDestinations').querySelectorAll('button')){b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.space===domain.value))}
+ $('spaceCanvas').setAttribute('aria-busy',String(busy));
  }
  async function refresh(candidate=0,observations=null){
   if(busy)return;busy=true;controls();const key=domain.value,cat=isAtlas();status('Computing verified state…');
   try{
    const q=cat?await api('game/atlas',{key:key.slice(10),candidate}):isInverse()?await api('possibility/reconstruct',{model:key.slice(8),observations:observations??logs[key]??[],candidate}):await api('navigate',{domain:key,observations:observations??logs[key],candidate,limit:null,render_extent:32});
+   const previous=scene?.key===key?lastCount:null;
    packet=q;scene={atlas:cat,key,candidate:cat?q.selected_index:q.selected_index??0};
+   lastCount=cat?q.rows:q.solver.admitted_count;
+   $('spaceCount').textContent=String(lastCount);
+   $('spaceCountLabel').textContent=cat?'source records':lastCount===1?'possible answer':'possible answers';
+   $('spaceMode').textContent=cat?(q.origin||'Catalogue').toUpperCase()+' · SOURCE RECORD':'SYNTHETIC EXPERIMENT';
    $('spaceTitle').textContent=q.title;
    if(cat){
       $('spaceAlternativesTitle').textContent='Catalogue observation';$('spacePlan').textContent='Catalogue browsing is not inverse reconstruction.';
@@ -44,11 +57,16 @@ export function initSpaces(api,route){
       $('spaceAlternativesTitle').textContent='Admissible alternatives';
       $('spaceCandidates').replaceChildren(...q.solver.candidates.map((x,i)=>opt(i,key.startsWith('inverse-')?'Alternative '+(i+1):key==='terrain'?'Terrain seed '+x.seed:'Star '+(Number(x.index)+1))));
       if(q.selected_index!==null)$('spaceCandidates').value=q.selected_index;
-      $('spaceSelection').textContent=q.selected?JSON.stringify(q.selected):'No candidate is admitted.';
+      $('spaceSelection').textContent=q.selected?'Candidate '+(q.selected_index+1)+' of '+q.solver.admitted_count+' · '+Object.entries(q.selected).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · '):'No candidate matches all readings. Undo a reading or reset to try again.';
+      $('spaceReadingCount').textContent=String(logs[key].length);
+      $('spaceReadingList').replaceChildren(...logs[key].map(o=>{const li=document.createElement('li');li.textContent=o.variable.replaceAll('_',' ')+' = '+o.value+(o.kind==='stddev'?' ± '+o.sigma:'');return li}));
       $('spaceEvidence').textContent=JSON.stringify({state_id:q.state_id,receipt_id:q.receipt_id,evidence:q.evidence,proof:q.solver.proof,complete:q.solver.complete,measurement_plan:q.measurement_plan,limitations:q.limitations},null,2);
-      status(q.solver.admitted_count+' admissible · '+q.solver.status+' · '+(q.solver.complete?'complete bounded search':'incomplete search'));
-      $('spaceCaption').textContent=q.limitations||'Synthetic bounded generator. Gold/cyan markers identify selections or measurement probes; no physical measurements invented.';
+      const count=q.solver.admitted_count;
+      status(!q.solver.complete?'Search incomplete. More possibilities may exist.':count===0?'No answer fits these readings.':count===1?'One answer fits this model.':previous!==null&&previous>count?(previous-count)+' alternatives removed; '+count+' remain.':count+' answers fit the available readings.');
+      $('spaceCaption').textContent=q.limitations?'Bounded model · not a real-world reconstruction. Full limitations are in the scientific notebook.':'Synthetic experiment · selected objects and measurement probes are highlighted.';
+      const recommended=(q.measurement_plan||[]).find(x=>x.expected_information_bits>0);
       $('spacePlan').textContent=(q.measurement_plan||[]).filter(x=>x.expected_information_bits>0).map(x=>x.field.replaceAll('_',' ')+': '+x.expected_information_bits.toFixed(3)+' bits ('+x.possible_outcomes+' outcomes)').join('\n')||'No discriminating perfect measurement in the current model.';
+      $('spaceNextHint').textContent=recommended?'Try measuring '+recommended.field.replaceAll('_',' ')+'. It can distinguish '+recommended.possible_outcomes+' possible outcomes.':count===0?'Undo a reading to recover possible answers.':count===1?'This model has one matching answer. You can compare or reset.':'Choose a reading to test the current alternatives.';
    }
    const counts=renderer?.setScene(q,cat)||null;draw();
    window.possiblyBrowserSpace={domain:key,atlas:cat,state_id:q.state_id??null,receipt_id:q.receipt_id??null,record_id:q.selected?.id??null,layer_sha256:q.exploration?.evidence?.layer_sha256??null,candidate:q.selected_index,counts,admitted:q.solver?.admitted_count??null};
@@ -57,16 +75,23 @@ export function initSpaces(api,route){
  }
  async function load(){
    if(loaded)return;loaded=true;
-   try{const m=await api('possibility/models');const g=document.createElement('optgroup');g.label='Inverse reconstruction experiments';for(const model of m.models){const k='inverse-'+model.id;logs[k]=[];g.append(opt(k,model.title))}domain.append(g);restore();const q=await api('health');catalogues=q.catalogues||[];const group=document.createElement('optgroup');group.label='Scientific observations available on this host';for(const d of catalogues)group.append(opt('catalogue-'+d.key,d.title+' · '+d.rows));if(catalogues.length)domain.append(group)}
+   try{const m=await api('possibility/models');const g=document.createElement('optgroup');g.label='Inverse reconstruction experiments';for(const model of m.models){const k='inverse-'+model.id;logs[k]=[];g.append(opt(k,model.title))}domain.append(g);
+   const titles={stellar:'Stars',planet:'Planets',earth:'Terrain',life:'Deep time',molecule:'Molecules',artifact:'Objects',math:'Mathematics'};
+   for(const model of m.models){const b=document.createElement('button');b.dataset.space='inverse-'+model.id;b.setAttribute('aria-pressed','false');b.textContent=titles[model.id]||model.title;b.title=model.description;b.onclick=()=>{if(busy)return;domain.value=b.dataset.space;domain.onchange()};$('spaceDestinations').append(b)}
+   restore();const q=await api('health');catalogues=q.catalogues||[];const group=document.createElement('optgroup');group.label='Scientific observations available on this host';for(const d of catalogues)group.append(opt('catalogue-'+d.key,d.title+' · '+d.rows));if(catalogues.length)domain.append(group)}
    catch(e){status(e.message)}
    await refresh();
  }
  domain.onchange=()=>{packet=null;scene=null;$('spaceRecord').value=0;refresh()};
  $('spaceKind').onchange=()=>$('spaceSigmaWrap').hidden=$('spaceKind').value!=='stddev';
  $('spaceObserve').onclick=()=>{const value=$('spaceValue').value.trim(),kind=$('spaceKind').value;if(!value){status('Enter a reported or hypothetical value.');return}const sigma=kind==='stddev'?$('spaceSigma').value.trim():null;if(kind==='stddev'&&!sigma){status('Enter a positive standard deviation.');return}refresh(0,[...logs[domain.value],{variable:$('spaceField').value,value,kind,sigma}])};
+ $('spaceExample').onclick=()=>{if(busy||!packet?.selected||isAtlas())return;const plan=packet.measurement_plan?.find(x=>x.expected_information_bits>0);const field=plan?.field||packet.fields.find(x=>packet.selected[x.name]!=null&&!logs[domain.value].some(o=>o.variable===x.name))?.name||$('spaceField').value;const val=packet.selected[field];if(val==null){status('Choose a measurement available for this candidate.');return}$('spaceField').value=field;$('spaceValue').value=String(val);$('spaceKind').value='exact';$('spaceKind').onchange();$('spaceObserve').click()};
+ $('spacePrev').onclick=()=>refresh((packet?.selected_index??0)-1);
+ $('spaceNext').onclick=()=>refresh((packet?.selected_index??0)+1);
  $('spaceUndo').onclick=()=>refresh(0,logs[domain.value].slice(0,-1));
  $('spaceReset').onclick=()=>refresh(0,[]);
  $('spaceCandidates').onchange=()=>{if(!isAtlas())refresh(Number($('spaceCandidates').value))};
+ $('spaceValue').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('spaceObserve').disabled){e.preventDefault();$('spaceObserve').click()}});
  $('spaceOpenRecord').onclick=()=>{const i=Number($('spaceRecord').value);if(Number.isInteger(i)&&i>=0&&i<=Number($('spaceRecord').max))refresh(i);else status('Choose a valid source record.')};
  $('spaceExport').onclick=()=>{if(!packet)return;const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='possibly-space.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  $('spaceGodot').onclick=async()=>{

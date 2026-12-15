@@ -17,7 +17,7 @@ This is the current application roadmap, not a renumbering of the historical res
 15. Expanded Gaia/Roman catalogues — verified in run 48939885040: 73 layers, 123,978 records, 98,304 tiled Gaia records, 12,126 Roman detections, 172 evidence objects; multipart owner-only Drive backup verified.
 16. Cross-catalogue integration — verified in run 48946502242: 20,423 queried records, 2,512 angular candidates, local API and guide verified, private evidence checksum matched in Drive.
 17. Stellar reconstruction — verified in private run 49467983564: 100,352 Gaia records, 100,323 absolute magnitudes, 177 measured colors; API, cinema input and streaming qualified; owner-only Drive evidence SHA-256 verified. Time animation not qualified.
-18. Shared possibility-space access — normal HTML router and independent browser renderer plus full-screen Godot, state-preserving handoff; implementation submitted, qualification pending. (Browser frame-count test correction submitted.)
+18. Shared possibility-space access — synthetic browser/Godot handoff verified in godot-web job 152290773271 (including inverse artifact); empirical catalogue restoration job still fails. Usability redesign submitted; fresh graphical tests pending.
 19. Inverse reconstruction kernel — promote original finite/continuous solvers into a shared typed reconstruction pipeline; preserve admissible alternatives, unknowns and contradictions. — bounded synthetic model tranche submitted; empirical/continuous extensions and qualification remain pending.
 20. Interactive constraint authoring — exact and uncertain observations, undo, contradiction diagnostics and candidate comparison; distinguish assumptions from measurements. — bounded synthetic model tranche submitted; empirical/continuous extensions and qualification remain pending.
 21. Measurement planning — rank informative next observations using bounded, model-conditional information gain; independently verify search coverage. — bounded synthetic model tranche submitted; empirical/continuous extensions and qualification remain pending.
@@ -38,3 +38,6 @@ This is the current application roadmap, not a renumbering of the historical res
 
 ## Reordering rationale
 Steps 1–17 and all historical evidence are retained. Previous 18–27 tranche passed seven-domain API checks in run 49467983564 but is not a completed inverse-reconstruction or graphical qualification. Its evidence and original numbering are archived in [ROADMAP_DECEMBER_ORIGINAL.md](ROADMAP_DECEMBER_ORIGINAL.md). Legacy restore and Godot regression failures are not erased. Prior Step 32 intent is promoted to 19–25, 29 and 32. Rendering is an independent consumer of solver states, never a source of evidence by default. No claim that all physical reality is enumerable.
+
+## Human-centered interface requirement
+The [HCI design record](GUI_DESIGN.md) governs both interfaces and the Step 26–35 usability gates. Scene-first layout, contextual controls, readable status, explicit synthetic/empirical labels, reversible actions and advanced research on demand. Keep all existing functions and receipts. Automated smoke checks are not user research or WCAG certification.

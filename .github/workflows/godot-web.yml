@@ -92,6 +92,8 @@ jobs:
         with:
           name: godot-web-verification
           path: |
+            services/web/browser-possibility-space.png
+            services/web/browser-mobile-space.png
             services/web/standalone-explorer.png
             services/web/godot-stellar.png
             services/web/godot-artifact.png

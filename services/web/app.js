@@ -66,6 +66,7 @@ function route(tab,{historyMode='push'}={}){
  if(tab===activeTab)return;
  if(busy&&tab==='godot'){showError(Error('Finish the current scientific request before switching runtimes'));return}
  activeTab=tab;
+ if($('advancedNav'))$('advancedNav').open=false;
  for(const s of tabs)$(s).hidden=s!==tab;
  for(const t of document.querySelectorAll('[data-tab]')){const yes=t.dataset.tab===tab;t.classList.toggle('active',yes);t.setAttribute('aria-current',yes?'page':'false')}
  if(historyMode!=='none'){const u=new URL(location.href);u.searchParams.delete('legacy');u.searchParams.set('view',tab);history[historyMode==='replace'?'replaceState':'pushState']({},'',u)}
