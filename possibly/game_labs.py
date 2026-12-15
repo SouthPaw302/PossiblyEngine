@@ -89,5 +89,5 @@ def atlas_geometry(layer, candidate=0):
     note=("Angular sky directions only; no radial distances." if kind=="angular" else "Numerical evidence visualization, not physical geometry." if kind in ("plot","intervals") else "Normalized display coordinates; geographic axes scaled independently, not metric terrain. No inferred bonds, fossil lifetimes or missing locations.")
     if layer.get("key","").startswith(("gaia-dr3-tile-","gaia-dr4-tile-")):note="Fixed ICRS display frame: 0.07 units per parsec. Estimated distances; no census or physical size claim."
     from .exploration import interpretation
-    context=interpretation(layer,candidate)
+    context=interpretation(layer,candidate) if "key" in layer else None
     return {"exploration":context,"kind":kind,"lines":lines,"display_axes":display_axes,"surface":terrain_surface(layer,candidate),"presentation_profile":profile,"presentation_note":"Illustrative lighting, marker size/color and artistic audio; not physical properties or observed conditions.","axes":axes,"points":points,"intervals":intervals,"displayed":len(points) or len(intervals),"rows":n,"selected_index":candidate,"selected":rows[candidate],"columns":cols,"title":layer["title"],"origin":layer["origin"],"source":layer["source"],"limitations":layer["limitations"],"interpretation":note}

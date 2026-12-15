@@ -5,7 +5,7 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  page.on('console',m=>console.log('standalone',m.type(),m.text()));
  const errors=[]; page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(process.env.BASE_URL||'http://127.0.0.1:4173');
+ await page.goto((process.env.BASE_URL||'http://127.0.0.1:4173')+'/godot/index.html');
  await page.waitForURL('**/godot/index.html',{timeout:90000});
  await page.waitForFunction(()=>window.possiblyGodotState&&!window.possiblyGodotBusy,{},{timeout:90000});
  await page.waitForFunction(()=>window.possiblyExplorerReady&&!window.possiblyGodotBusy,{},{timeout:90000});

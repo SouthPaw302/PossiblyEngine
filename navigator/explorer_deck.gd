@@ -52,9 +52,9 @@ func setup(h: Control) -> void:
 	var brand = host.label("POSSIBLY ENGINE  /  EXPLORER", 23, host.ACCENT)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(brand)
-	var legacy = host.button("Advanced web workbench")
+	var legacy = host.button("Return to web explorer")
 	heading.add_child(legacy)
-	legacy.pressed.connect(func(): JavaScriptBridge.get_interface("window").location.href = "/?legacy=1")
+	legacy.pressed.connect(func(): JavaScriptBridge.get_interface("window").location.href = "/?view=spaces")
 	var row = HBoxContainer.new()
 	add_child(row)
 	domain_picker = OptionButton.new()

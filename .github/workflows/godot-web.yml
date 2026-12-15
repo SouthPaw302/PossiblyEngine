@@ -62,6 +62,7 @@ jobs:
             sleep 1
           done
           cd services/web
+          node spaces-smoke.mjs
           node standalone-smoke.mjs
           node godot-smoke.mjs
           node game-smoke.mjs

@@ -21,7 +21,7 @@ On the isolated `research/tilma-observatory` branch, the [artifact analysis work
 
 ## Standalone explorer
 
-[Godot application and local Gaia provisioning](docs/EXPLORER.md). The web root opens Godot directly; the advanced workbench remains at `/?legacy=1`.
+[Godot application and local Gaia provisioning](docs/EXPLORER.md). The web root opens the independent browser possibility explorer; full-screen Godot is at `/godot/index.html`, the original workbench at `/?view=navigator`, and other views use `/?view=…`.
 
 ## Current application development roadmap
 [Master roadmap](docs/MASTER_ROADMAP.md) and [persistent scientific store (Step 13)](docs/SCIENTIFIC_STORE.md).

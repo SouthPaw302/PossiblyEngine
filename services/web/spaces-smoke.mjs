@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4173';
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ await page.goto(base);
+ await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===64);
+ assert(!page.url().includes('/godot/'));
+ assert.equal(await page.locator('#spaces').isVisible(),true);
+ const a=await page.evaluate(()=>window.possiblyBrowserSpace);
+ assert(a.counts.triangles===1922&&a.counts.points===3);
+ assert.equal(page.frames().length,1);
+ await page.locator('#spaceDomain').selectOption('stellar');
+ await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===7);
+ await page.locator('#spaceField').selectOption('x');
+ await page.locator('#spaceValue').fill('-4');
+ await page.locator('#spaceObserve').click();
+ await page.waitForFunction(()=>window.possiblyBrowserSpace?.admitted===1);
+ const state=await page.evaluate(()=>window.possiblyBrowserSpace);
+ assert.equal(state.counts.points,7);
+ await page.locator('#spaceGodot').click();
+ await page.locator('#spaceHandoff').getByText('Verified same possibility state',{exact:false}).waitFor({timeout:120000});
+ const g=await page.frameLocator('#godotFrame').locator('canvas').count();assert(g>0);
+ await page.goBack();
+ await page.waitForFunction(()=>!document.getElementById('spaces').hidden);
+ await page.waitForFunction(id=>window.possiblyBrowserSpace?.state_id===id,state.state_id);
+ await page.screenshot({path:'browser-possibility-space.png'});
+ console.log('PASS_INDEPENDENT_BROWSER_AND_GODOT_STATE_HANDOFF');
+}finally{await browser.close()}

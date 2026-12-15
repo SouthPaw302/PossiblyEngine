@@ -1,5 +1,6 @@
 import { initObservatory } from "./observatory.js";
 import { initGame } from "./game.js";
+import { initSpaces } from "./spaces.js";
 const $=id=>document.getElementById(id);
 const showError=e=>{$('error').hidden=false;$('error').textContent=e.message||String(e)};
 const clearError=()=>{$('error').hidden=true};
@@ -58,10 +59,30 @@ for(const id of ['orbit','zoom'])$(id).oninput=draw;
 $('domain').onchange=()=>refresh();$('kind').onchange=()=>$('sigmaWrap').hidden=$('kind').value!=='stddev';
 $('observe').onclick=()=>{if(!packet||busy)return;const d=current(),value=$('value').value.trim(),field=$('field').value;if(!value||!field)return showError(Error('Enter a value and select a variable'));if(isCat())refresh({filter:{column:field,op:$('op').value,value}});else{if(logs[d].length>=12)return showError(Error('Maximum 12 observations per web session'));const kind=$('kind').value;refresh({observations:[...logs[d],{variable:field,value,kind,sigma:kind==='stddev'?$('sigma').value.trim():null}]})}};
 $('full').onclick=()=>refresh(isCat()?{filter:{}}:{});$('partial').onclick=()=>refresh({limit:1});$('undo').onclick=()=>refresh({observations:logs[current()].slice(0,-1)});$('reset').onclick=()=>refresh(isCat()?{filter:{}}:{observations:[]});$('candidate').onchange=()=>refresh({candidate:Number($('candidate').value),limit:packet?.solver?.status==='partial'?1:null});$('history').onchange=()=>{if(!isCat())refresh({observations:logs[current()].slice(0,Math.max(0,logs[current()].length-Number($('history').value)))})};$('export').onclick=()=>{if(packet)download('possibly-state.json',packet)};
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const s of ['game','observatory','godot','navigator','math','artifact','research'])$(s).hidden=s!==b.dataset.tab;for(const t of document.querySelectorAll('[data-tab]'))t.classList.toggle('active',t===b);document.dispatchEvent(new CustomEvent('possibly-tab',{detail:b.dataset.tab}));if(b.dataset.tab==='godot'){if(!busy)$('godotFrame').src='/godot/index.html?embedded=1';else showError(Error('Wait for the current scientific request before switching runtimes'))}else{if($('godotFrame').hasAttribute('src')){$('godotFrame').removeAttribute('src');try{const saved=JSON.parse(sessionStorage.getItem('possibly-observations-v1')||'{}');for(const d of Object.keys(logs))if(Array.isArray(saved[d]))logs[d]=saved[d]}catch{}if(b.dataset.tab==='navigator')refresh()}}};
-document.querySelector('[data-tab="game"]').classList.add('active');
-initGame(api);
-initObservatory(api);
+const tabs=['spaces','game','observatory','godot','navigator','math','artifact','research'];
+let activeTab=null;
+function route(tab,{historyMode='push'}={}){
+ if(!tabs.includes(tab))tab='spaces';
+ if(tab===activeTab)return;
+ if(busy&&tab==='godot'){showError(Error('Finish the current scientific request before switching runtimes'));return}
+ activeTab=tab;
+ for(const s of tabs)$(s).hidden=s!==tab;
+ for(const t of document.querySelectorAll('[data-tab]')){const yes=t.dataset.tab===tab;t.classList.toggle('active',yes);t.setAttribute('aria-current',yes?'page':'false')}
+ if(historyMode!=='none'){const u=new URL(location.href);u.searchParams.delete('legacy');u.searchParams.set('view',tab);history[historyMode==='replace'?'replaceState':'pushState']({},'',u)}
+ if(tab==='godot')$('godotFrame').src='/godot/index.html?embedded=1';
+ else if($('godotFrame').hasAttribute('src')){
+   $('godotFrame').removeAttribute('src');
+   try{const saved=JSON.parse(sessionStorage.getItem('possibly-observations-v1')||'{}');for(const d of Object.keys(logs))if(Array.isArray(saved[d]))logs[d]=saved[d]}catch{}
+ }
+ if(tab==='navigator')refresh();
+ document.dispatchEvent(new CustomEvent('possibly-tab',{detail:tab}));
+}
+const routeFromUrl=()=>{const p=new URLSearchParams(location.search);return p.get('view')||(p.get('legacy')==='1'?'game':'spaces')};
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>route(b.dataset.tab);
+window.addEventListener('popstate',()=>route(routeFromUrl(),{historyMode:'none'}));
+initGame(api);initObservatory(api);
+initSpaces(api,route);
+route(routeFromUrl(),{historyMode:'none'});
 $('calculate').onclick=async()=>{clearError();try{const raw=$('params').value.split(',').map(s=>s.trim());if(raw.some(s=>!/^[-+]?\d+$/.test(s)))throw Error('Use comma-separated integers');const j=await api('math',{group:$('operation').value,parameters:raw.map(Number)});$('mathResult').textContent=pretty(j)}catch(e){showError(e)}};
 $('solve').onclick=async()=>{clearError();try{$('solverResult').textContent='Solving…';$('solverResult').textContent=pretty(await api('solve',JSON.parse($('solverRequest').value)))}catch(e){$('solverResult').textContent='Request failed';showError(e)}};
 function artifactView(){if(!artifact)return;const image=$('artifactImage');image.src=artifact.previews[$('layer').value];image.hidden=false;image.style.width=$('artifactZoom').value+'%';points=[];$('measurement').textContent='Click two points to measure approximate source coordinates from the display preview.'}

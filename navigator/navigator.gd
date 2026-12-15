@@ -772,6 +772,23 @@ func _web_command(args: Array) -> void:
 		_web_route()
 	elif command == "game_mode" and args.size() > 1:
 		_set_game_mode(bool(args[1]))
+	elif command == "space_view" and args.size() == 6:
+		var next_domain := str(args[1])
+		var log: Variant = JSON.parse_string(str(args[2]))
+		if next_domain in ["terrain","stellar"] and log is Array and log.size() <= 12:
+			stop_stellar_stream()
+			stop_camera_tour()
+			wave_active = false
+			orbit_active = false
+			wave_playing = false
+			game_request_id = str(args[5])
+			domain = next_domain
+			domain_picker.select(domain_keys.find(domain))
+			artifact_toggle.select(0)
+			solver_content.show()
+			artifact_panel.hide()
+			_set_game_mode(false)
+			_web_refresh(int(args[3]),int(args[4]),log)
 	elif command == "mission" and args.size() > 2:
 		var next_domain = str(args[1])
 		var log: Variant = JSON.parse_string(str(args[2]))
