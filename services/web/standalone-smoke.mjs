@@ -19,7 +19,14 @@ try {
    assert.equal(layer.presentation_profile,'stellar');
    assert(layer.points.every(p=>p.style&&p.style.radius>0));
    assert(layer.points.length>0 && layer.selected.id && layer.source.content_sha256);
-   if(explorer.station.includes('gaia-')) assert.equal(layer.source.license,'CC-BY-NC-3.0-IGO');
+   if(explorer.station.includes('gaia-')) {
+     assert.equal(layer.source.license,'CC-BY-NC-3.0-IGO');
+     const inverse=layer.empirical_inverse;
+     assert.equal(inverse.record_id,layer.selected.id);
+     assert.equal(inverse.alternatives.length,5);
+     for(const a of inverse.alternatives) assert(Math.abs(a.parallax_mas*a.distance_pc-1000)<1e-7);
+     assert(layer.lines.some(l=>l.kind==='parallax_one_sigma'));
+   }
    await page.evaluate(()=>window.possiblyGodotCommand('explorer_ask','What is the selected record and its distance?'));
    await page.waitForFunction(()=>window.possiblyExplorerGuide,{},{timeout:30000});
    const guide=JSON.parse(await page.evaluate(()=>window.possiblyExplorerGuide));

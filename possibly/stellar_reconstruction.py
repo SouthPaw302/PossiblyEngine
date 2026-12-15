@@ -93,6 +93,19 @@ def reconstruct(layer,candidate,years=0,phot=None,*,_verified_digest=None):
         bolometric_luminosity_solar=None,temperature_k=None,physical_radius_solar=None,extinction_mag=None,
         photometry=phot,bp_rp=bp_rp,display_color=color_proxy(bp_rp),display_color_basis="illustrative observed BP-RP palette" if bp_rp is not None else "neutral marker; color unknown",
         motion=motion,limitations="Inverse-parallax estimates; interval varies parallax by one reported standard error, not a full confidence interval. Absolute magnitude uncorrected for extinction; no bolometric luminosity inferred. Motion excludes radial velocity, acceleration and covariance; no claim of a physical future ephemeris. Roman angular detections have no depth.")
+def parallax_alternatives(layer,info):
+    """Finite sensitivity samples, not a posterior or an exhaustive physical solution."""
+    if not GAIA.fullmatch(layer["key"]) or info["xyz_pc"] is None:return None
+    row=layer["rows"][info["candidate"]]
+    p=num(row["values"]["parallax"]);e=num(row["values"]["parallax_error"])
+    u=[x/info["distance_pc"] for x in info["xyz_pc"]]
+    alternatives=[]
+    for z in (-1,-.5,0,.5,1):
+        predicted=p+z*e
+        d=1000/predicted
+        alternatives.append(dict(offset_sigma=z,parallax_mas=predicted,distance_pc=d,xyz_pc=[x*d for x in u],relative_gaussian_likelihood=math.exp(-.5*z*z)))
+    return dict(schema="possibly.empirical-parallax-alternatives.v1",origin=layer["origin"],record_id=info["record_id"],layer_sha256=info["layer_sha256"],source_sha256=info["source_sha256"],observed_parallax_mas=p,reported_sigma_mas=e,alternatives=alternatives,limitations="Five sensitivity samples across one reported parallax standard error, fixed sky direction. Relative Gaussian likelihood assumes the reported error model; not posterior probabilities, confidence bounds, or a complete set of physical alternatives. No extinction, covariance or radial velocity inferred.")
+
 def enrich_atlas(bundle,layer,a):
     key=layer["key"]
     if not (GAIA.fullmatch(key) or key in ("hyg","exoplanets") or key.startswith("roman-wfi-sources")):return a
@@ -101,12 +114,24 @@ def enrich_atlas(bundle,layer,a):
     for p in a["points"]:
         sample=color_sample(ctx,key,p["id"])
         if GAIA.fullmatch(key):p["style"]["color"]=color_proxy(sample["bp_rp"] if sample else None)
-    # Genuine radial uncertainty segment, only for fixed-scale Gaia layers.
-    bounds=info["parallax_one_sigma_distance_interval_pc"];xyz=info["xyz_pc"]
-    if bounds and xyz and "-tile-" in key and info["distance_pc"]>0:
-        from .stellar_stream import SCALE
-        u=[v/info["distance_pc"] for v in xyz]
-        a["lines"].append(dict(vertices=[[x*d*SCALE for x in u] for d in bounds],selected=True,kind="parallax_one_sigma"))
+    alternatives=parallax_alternatives(layer,info)
+    if alternatives is not None:
+        a["empirical_inverse"]=alternatives
+        chosen=next((x for x in a["points"] if x["selected"]),None)
+        if chosen is not None and info["distance_pc"]>0:
+            from .stellar_stream import TILE,SCALE
+            # Match atlas_geometry's actual Cartesian display transform, including normalized base layers.
+            if TILE.fullmatch(key):scale=SCALE
+            else:
+                import numpy as np
+                arr=np.asarray([[num(r["values"][k]) for k in "xyz"] for r in layer["rows"] if all(r["values"].get(k) is not None for k in "xyz")],dtype=float)
+                span=float(np.ptp(arr,axis=0).max())
+                scale=28/span if span>1e-12 else None
+            if scale is not None:
+                xyz=info["xyz_pc"];center=chosen["xyz"]
+                vertices=[[c+(v-x)*scale for c,v,x in zip(center,s["xyz_pc"],xyz)] for s in alternatives["alternatives"]]
+                a["lines"].append(dict(vertices=[vertices[-1],vertices[0]],selected=True,kind="parallax_one_sigma"))
+                alternatives["display_vertices"]=vertices
     return a
 
 

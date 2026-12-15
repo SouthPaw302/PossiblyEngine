@@ -20,3 +20,22 @@ class StellarReconstruction(unittest.TestCase):
         raw=b"source_id,phot_bp_mean_mag,phot_rp_mean_mag\n123,12,10\n124,,10\n"
         r=photometry(raw,{"123","124"});self.assertEqual(r["123"]["bp_rp"],2);self.assertIsNone(r["124"]["bp_rp"])
         with self.assertRaises(ValueError):photometry(raw,{"123"})
+
+    def test_empirical_parallax_sensitivity(self):
+        from possibly.stellar_reconstruction import parallax_alternatives,enrich_atlas
+        from possibly.game_labs import atlas_geometry
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as t:
+            d=fixture(Path(t)/"g")
+            q=reconstruct(d,0)
+            v=parallax_alternatives(d,q)
+            self.assertEqual(v["record_id"],q["record_id"])
+            self.assertEqual(v["source_sha256"],q["source_sha256"])
+            self.assertEqual(len(v["alternatives"]),5)
+            for x in v["alternatives"]:
+                self.assertAlmostEqual(x["parallax_mas"]*x["distance_pc"],1000)
+                self.assertAlmostEqual(x["relative_gaussian_likelihood"],math.exp(-.5*x["offset_sigma"]**2))
+            with patch("possibly.stellar_reconstruction.photometry_context",return_value={}):
+                a=enrich_atlas(Path(t)/"g",d,atlas_geometry(d,0))
+            self.assertEqual(a["empirical_inverse"]["display_vertices"][2],a["points"][0]["xyz"])
+            self.assertEqual(a["lines"][-1]["kind"],"parallax_one_sigma")

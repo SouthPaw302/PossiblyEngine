@@ -20,7 +20,7 @@ def snapshot(directory,key,candidate):
     from .stellar_reconstruction import enrich_atlas
     a=enrich_atlas(directory,layer,attach(directory,atlas_geometry(layer,candidate)))
     check(a["kind"] in ("cartesian","geographic","angular","plot","intervals") and a["points"] and any(p["selected"] for p in a["points"]),"selected record has no spatial geometry")
-    return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"presentation_profile":a["presentation_profile"],"surface":a.get("surface"),"points":a["points"],"stellar_reconstruction":a.get("stellar_reconstruction"),"exploration":a.get("exploration"),"lines":a.get("lines",[]),"display_axes":a.get("display_axes",[]),"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":a["interpretation"]}
+    return {"schema":"possibly.atlas-cinema.v1","key":key,"candidate":candidate,"record_id":a["selected"]["id"],"title":a["title"],"origin":a["origin"],"kind":a["kind"],"presentation_profile":a["presentation_profile"],"surface":a.get("surface"),"points":a["points"],"stellar_reconstruction":a.get("stellar_reconstruction"),"empirical_inverse":a.get("empirical_inverse"),"exploration":a.get("exploration"),"lines":a.get("lines",[]),"display_axes":a.get("display_axes",[]),"source":a["source"],"layer_sha256":hash_bytes(canonical(layer)),"limitations":a["limitations"],"frame":layer["frame"],"display":a["interpretation"]}
 def score(path,profile="stellar"):
     Path(path).write_bytes(ambience(profile))
 def render(scene,out,godot,godrender,*,resolution=(640,360)):

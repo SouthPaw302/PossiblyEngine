@@ -406,6 +406,10 @@ func _lab_result(prefix: String) -> void:
 			atlas_state = q
 			selected_record = int(q.get("selected_index",0))
 			if q.get("kind") in ["table","intervals"]: notebook.show()
+		if q.get("empirical_inverse") is Dictionary:
+			var samples: Array = q["empirical_inverse"].get("alternatives",[])
+			if samples.size() == 5:
+				info.text += " · Distance estimate %.2f pc · parallax sensitivity %.2f–%.2f pc" % [float(samples[2]["distance_pc"]),float(samples[4]["distance_pc"]),float(samples[0]["distance_pc"])]
 		var summary: Dictionary = q.duplicate()
 		summary.erase("points")
 		summary.erase("surface")
